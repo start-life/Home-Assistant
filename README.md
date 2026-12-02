@@ -1,0 +1,63 @@
+# Home Assistant: בית חכם מקומי על Proxmox
+
+סקריפטים ומדריכים להפעלת בית חכם **מקומי לגמרי**, בלי ענן, על שרת Proxmox ביתי. המטרה: Home Assistant
+עם עוזר קולי בעברית, שכל הרכיבים שלו (מודל שפה, זיהוי דיבור) רצים על המחשב בבית ומנצלים את
+הכרטיס הגרפי המובנה.
+
+## מה יש במאגר
+
+| קובץ | מה הוא |
+|---|---|
+| [`ollama-amd-lxc.sh`](ollama-amd-lxc.sh) | סקריפט שמתקין **Ollama** (מודלי שפה מקומיים) בקונטיינר LXC, עם האצה בכרטיס גרפי מובנה של AMD דרך Vulkan. כולל תפריטים ועדכון |
+| [`ollama-amd-lxc.md`](ollama-amd-lxc.md) | **המדריך המלא לסקריפט:** התקנה, כל מסך בתפריט, כל ערך, תוצאות מדידה, חיבור ל-Home Assistant ופתרון תקלות |
+| [`LICENSE`](LICENSE) | רישיון MIT |
+| `.gitattributes` | שומר את הסקריפטים עם סיומות שורה של לינוקס |
+
+## התקנה מהירה: Ollama עם כרטיס AMD
+
+במעטפת של שרת ה-Proxmox, כ-root:
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistant/main/ollama-amd-lxc.sh)"
+```
+
+אותה פקודה משמשת גם לעדכון. הסבר מלא: [ollama-amd-lxc.md](ollama-amd-lxc.md).
+
+**למה לא הסקריפט של community-scripts:** הסקריפט המקורי מתקין על כרטיסי AMD מובנים את ROCm, שלא
+תומך בהם, ולא מתקין את דרייבר ה-Vulkan. לכן Ollama רץ שם על המעבד. כאן הוא רץ על הכרטיס: עיבוד
+בקשה מהיר פי 5, וכתיבת תשובה מהירה פי 2.
+
+## החומרה שעליה זה נבדק
+
+| רכיב | |
+|---|---|
+| מחשב | GMKtec NucBox K8 Plus |
+| מעבד | AMD Ryzen 7 8845HS (8 ליבות, 16 תהליכונים) |
+| כרטיס גרפי | Radeon 780M מובנה (RDNA3, gfx1103), ‏3GB זיכרון ב-BIOS |
+| זיכרון | ‏16GB DDR5-5600 |
+| וירטואליזציה | Proxmox VE 9.3.1 |
+| Home Assistant | ‏HA OS 18.4 ב-VM |
+| Ollama | ‏0.40.19 בקונטיינר LXC עם Ubuntu 24.04 |
+
+כרטיסים מובנים אחרים של AMD עם הדרייבר `amdgpu` אמורים לעבוד באותה צורה, אבל לא נבדקו.
+
+## בתכנון
+
+- זיהוי דיבור בעברית (Whisper עם מודל של ivrit.ai), על אותו כרטיס גרפי.
+
+## הערות למי שמעתיק או משנה
+
+- **פקודת ההתקנה מורידה את הסקריפט מהענף `main`.** לכן המאגר חייב להיות ציבורי, והסקריפט חייב להישאר
+  בתיקייה הראשית בשם `ollama-amd-lxc.sh`. אם מעבירים אותו, מעדכנים את הכתובת בראש הסקריפט,
+  ב-[ollama-amd-lxc.md](ollama-amd-lxc.md) ובקובץ הזה.
+- **אל תמחקו את `.gitattributes`.** בלעדיו, העלאה מ-Windows עלולה לשמור את הסקריפט עם סיומות שורה של
+  Windows, והוא ייכשל ב-Proxmox עם השגיאה `$'\r': command not found`.
+- **בדיקה אחרי שינוי:** לפתוח בדפדפן
+  `https://raw.githubusercontent.com/start-life/Home-Assistant/main/ollama-amd-lxc.sh`.
+  צריך לראות את הסקריפט כטקסט רגיל.
+
+## רישיון
+
+MIT. ראה [LICENSE](LICENSE).
+הסקריפט מבוסס על [community-scripts/ProxmoxVE](https://github.com/community-scripts/ProxmoxVE), גם הוא
+ברישיון MIT, ולכן הודעת זכויות היוצרים המקורית נשמרת ב-LICENSE.
