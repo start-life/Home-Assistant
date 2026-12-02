@@ -47,12 +47,12 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistan
 |---|---|
 | מחשב | GMKtec NucBox K8 Plus |
 | מעבד | AMD Ryzen 7 8845HS (8 ליבות, 16 תהליכונים) |
-| כרטיס גרפי | Radeon 780M מובנה (RDNA3, gfx1103), ‏3GB זיכרון ב-BIOS |
-| זיכרון | ‏16GB DDR5-5600 |
+| כרטיס גרפי | Radeon 780M מובנה (RDNA3, gfx1103), 3GB זיכרון ב-BIOS |
+| זיכרון | 16GB DDR5-5600 |
 | וירטואליזציה | Proxmox VE 9.3.1 |
-| Home Assistant | ‏HA OS 18.4 ב-VM |
-| Ollama | ‏0.40.19 בקונטיינר LXC עם Ubuntu 24.04 |
-| Whisper | ‏wyoming-vulkan-whisper v0.2.0 עם whisper.cpp 1.9.5, בקונטיינר LXC עם Ubuntu 26.04 |
+| Home Assistant | HA OS 18.4 ב-VM |
+| Ollama | 0.40.19 בקונטיינר LXC עם Ubuntu 24.04 |
+| Whisper | wyoming-vulkan-whisper v0.2.0 עם whisper.cpp 1.9.5, בקונטיינר LXC עם Ubuntu 26.04 |
 
 כרטיסים מובנים אחרים של AMD עם הדרייבר `amdgpu` אמורים לעבוד באותה צורה, אבל לא נבדקו.
 
