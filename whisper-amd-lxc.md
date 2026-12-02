@@ -1,10 +1,10 @@
-# Whisper בעברית על Proxmox עם האצת כרטיס גרפי של AMD (Vulkan)
+# ‏Whisper בעברית על Proxmox עם האצת כרטיס גרפי של AMD (Vulkan)
 
 > חלק מהמאגר [start-life/Home-Assistant](README.md). המדריך הזה מסביר את הסקריפט `whisper-amd-lxc.sh`.
 
 סקריפט שמתקין שרת **זיהוי דיבור** (Speech-to-Text) לעוזר הקולי של Home Assistant, בקונטיינר LXC
 ב-Proxmox. הזיהוי רץ על **הכרטיס הגרפי המובנה של AMD** (Radeon 780M ודומיו), עם מודל עברי של
-[ivrit.ai](https://huggingface.co/ivrit-ai). Home Assistant מתחבר אליו דרך פרוטוקול Wyoming, בדיוק כמו
+[ivrit.ai](https://huggingface.co/ivrit-ai). ‏Home Assistant מתחבר אליו דרך פרוטוקול Wyoming, בדיוק כמו
 לתוסף Whisper.
 
 ## התקנה: פקודה אחת
@@ -27,12 +27,12 @@ faster-whisper (מודלים בפורמט CT2). למנוע הזה אין תמי�
 
 **מדידה** על 20 הקלטות בעברית (0.8 עד 5 שניות כל אחת), אותו לקוח בדיקה לשניהם:
 
-| | התוסף (`medium` על המעבד) | הסקריפט הזה (ivrit-ai, 8 ביט, על הכרטיס) |
+| | התוסף (`medium` על המעבד) | הסקריפט הזה (ivrit-ai, ‏8 ביט, על הכרטיס) |
 |---|---|---|
-| שגיאות במילים (WER) | 16.0% | **7.1%** |
-| משפטים מדויקים לגמרי | 7 מתוך 20 | **11 מתוך 20** |
-| זמן מסוף הדיבור עד הטקסט | 8.2 שניות | **0.77 שניות** |
-| זיכרון | 3.3GB ראם בתוך ה-VM של HA | ~200MB ראם + ~1.1GB בכרטיס |
+| שגיאות במילים (WER) | ‏16.0% | ‏**7.1%** |
+| משפטים מדויקים לגמרי | ‏7 מתוך 20 | ‏**11 מתוך 20** |
+| זמן מסוף הדיבור עד הטקסט | ‏8.2 שניות | ‏**0.77 שניות** |
+| זיכרון | ‏3.3GB ראם בתוך ה-VM של HA | ‏~200MB ראם + ‏~1.1GB בכרטיס |
 
 דוגמאות: "יכול להיות" זוהה בתוסף כ-"יחודיות", ו-"העייפות" כ-"היפות". בסקריפט הזה שתיהן זוהו נכון.
 
@@ -45,7 +45,7 @@ faster-whisper (מודלים בפורמט CT2). למנוע הזה אין תמי�
 - [whisper.cpp](https://github.com/ggml-org/whisper.cpp) (MIT): מנוע הזיהוי. מקומפל בתוך הקונטיינר עם
   `GGML_VULKAN=1`.
 - [ivrit-ai/whisper-large-v3-turbo-ggml](https://huggingface.co/ivrit-ai/whisper-large-v3-turbo-ggml)
-  (Apache-2.0): Whisper large-v3-turbo שאומן מחדש על עברית.
+  (Apache-2.0): ‏Whisper large-v3-turbo שאומן מחדש על עברית.
 
 ### למה התפריטים באנגלית
 תוכנת התפריטים (whiptail) ומסוף Proxmox בדפדפן לא תומכים בכתיבה מימין לשמאל. המדריך מסביר כל מסך בעברית.
@@ -56,7 +56,7 @@ faster-whisper (מודלים בפורמט CT2). למנוע הזה אין תמי�
 
 - Proxmox VE 9 (נבדק על 9.3.1), מעבד amd64.
 - כרטיס AMD עם הדרייבר `amdgpu`.
-- ב-BIOS: זיכרון לכרטיס (UMA Frame Buffer). 3GB מספיקים גם ל-Whisper וגם ל-Ollama, כי כשהזיכרון הזה
+- ב-BIOS: זיכרון לכרטיס (UMA Frame Buffer). ‏3GB מספיקים גם ל-Whisper וגם ל-Ollama, כי כשהזיכרון הזה
   מתמלא, הכרטיס לוקח עוד מהראם (GTT).
 - חיבור אינטרנט, ותבנית Ubuntu 26.04 ברשימת התבניות של Proxmox (`pveam available`).
 
@@ -83,9 +83,9 @@ faster-whisper (מודלים בפורמט CT2). למנוע הזה אין תמי�
 |---|---|
 | מספר קונטיינר | הפנוי הבא |
 | שם | `whisper` |
-| ליבות / ראם / swap / דיסק | 4 / 4096MB / 512MB / 12GB |
+| ליבות / ראם / swap / דיסק | ‏4 / ‏4096MB / ‏512MB / ‏12GB |
 | אחסון | `local-lvm` לדיסק, `local` לתבנית |
-| רשת | `vmbr0`, IPv4 ב-DHCP, IPv6 אוטומטי, פורט 10300 |
+| רשת | `vmbr0`, ‏IPv4 ב-DHCP, ‏IPv6 אוטומטי, פורט 10300 |
 | כניסה | כניסה אוטומטית לקונסולה, בלי סיסמה |
 | מודל | `ivrit-q8_0` (עברית, 8 ביט) |
 | שפה | `he` |
@@ -101,12 +101,12 @@ faster-whisper (מודלים בפורמט CT2). למנוע הזה אין תמי�
 | `Hostname` | שם ברשת | אותיות באנגלית, ספרות ומקף |
 | `CPU cores` | ליבות | משמשות בעיקר לקומפילציה בזמן ההתקנה. הזיהוי עצמו רץ על הכרטיס |
 | `Memory` | ראם ב-MB (מינימום 2048) | תקרה. הקומפילציה צריכה 2 עד 3GB פעם אחת, ואחר כך השרת משתמש בכ-200MB |
-| `Swap` | swap ב-MB | |
+| `Swap` | ‏swap ב-MB | |
 | `Disk size` | דיסק ב-GB | מערכת ושרת כ-2.5GB, מודל 0.6 עד 1.6GB, ועוד 1.6GB זמנית בזמן הורדת מודל |
 | `Container disk storage` / `Template storage` | אחסון | |
 | `Network bridge` | גשר רשת | בדרך כלל `vmbr0` |
-| `IPv4` | DHCP או כתובת קבועה | Home Assistant מתחבר לכתובת קבועה: או כתובת קבועה כאן, או DHCP עם שמירת כתובת בראוטר |
-| `IPv6` | auto / dhcp / none | |
+| `IPv4` | ‏DHCP או כתובת קבועה | ‏Home Assistant מתחבר לכתובת קבועה: או כתובת קבועה כאן, או DHCP עם שמירת כתובת בראוטר |
+| `IPv6` | ‏auto / dhcp / none | |
 | `Wyoming port` | פורט | ברירת מחדל 10300, הפורט הרגיל של Whisper ב-Wyoming |
 | `Root password` | סיסמה | ריק = כניסה אוטומטית לקונסולה בממשק של Proxmox |
 
@@ -114,13 +114,13 @@ faster-whisper (מודלים בפורמט CT2). למנוע הזה אין תמי�
 
 מסך גלילה באנגלית עם תוצאות המדידה. בעברית:
 
-**מודלים עבריים** (ivrit-ai, large-v3-turbo):
+**מודלים עבריים** (ivrit-ai, ‏large-v3-turbo):
 
 | מודל | שגיאות | זמן | זיכרון כרטיס | הערה |
 |---|---|---|---|---|
-| `ivrit-q8_0` | 7.1% | 0.77 ש' | ~1.1GB | **מומלץ.** אותו טקסט בדיוק כמו המקור, מהיר ב-30% |
-| `ivrit-f16` | 7.1% | 1.10 ש' | ~1.9GB | המודל המקורי, 16 ביט |
-| `ivrit-q5_0` | 8.3% | 0.72 ש' | ~0.85GB | הכי קטן. קצת פחות מדויק |
+| `ivrit-q8_0` | ‏7.1% | ‏0.77 ש' | ‏~1.1GB | **מומלץ.** אותו טקסט בדיוק כמו המקור, מהיר ב-30% |
+| `ivrit-f16` | ‏7.1% | ‏1.10 ש' | ‏~1.9GB | המודל המקורי, 16 ביט |
+| `ivrit-q5_0` | ‏8.3% | ‏0.72 ש' | ‏~0.85GB | הכי קטן. קצת פחות מדויק |
 
 **למה 8 ביט מהיר יותר:** בכרטיס מובנה המהירות מוגבלת בעיקר בקצב קריאת הזיכרון. מודל קטן פי 2 נקרא
 מהר יותר, והחישוב עצמו כמעט לא משתנה.
@@ -128,17 +128,17 @@ faster-whisper (מודלים בפורמט CT2). למנוע הזה אין תמי�
 **ל-ivrit-ai אין גרסה מוקטנת מוכנה**, רק המקור (1.6GB). הסקריפט מוריד אותו פעם אחת וממיר אותו בתוך
 הקונטיינר עם `whisper-quantize` של whisper.cpp. ההמרה לוקחת כ-4 שניות, והמקור נמחק אחריה.
 
-**Whisper turbo הרגיל** (של OpenAI, 99 שפות), באותן הקלטות בעברית:
+**‏Whisper turbo הרגיל** (של OpenAI, ‏99 שפות), באותן הקלטות בעברית:
 
 | מודל | שגיאות | זמן | זיכרון כרטיס | הערה |
 |---|---|---|---|---|
-| `turbo-q8_0` | 13.5% | 0.77 ש' | ~1.1GB | |
-| `turbo-f16` | 14.1% | 0.90 ש' | ~1.9GB | |
-| `turbo-q5_0` | 13.5% | 0.72 ש' | ~0.85GB | |
+| `turbo-q8_0` | ‏13.5% | ‏0.77 ש' | ‏~1.1GB | |
+| `turbo-f16` | ‏14.1% | ‏0.90 ש' | ‏~1.9GB | |
+| `turbo-q5_0` | ‏13.5% | ‏0.72 ש' | ‏~0.85GB | |
 
 זה אותו מבנה כמו המודל העברי, ולכן אותה מהירות ואותו זיכרון, אבל **פי 2 שגיאות בעברית**. למשל, "יכול
 להיות" זוהה כ-"יחולגת", ו-"לצלם" כ-"לסלם". הוא מתאים לשפות אחרות, או לבית שמדברים בו בכמה שפות, כי
-הוא מזהה את השפה לבד (`auto`). whisper.cpp מפרסם את שלושת הגדלים מוכנים, ולכן אין המרה, וההורדה של
+הוא מזהה את השפה לבד (`auto`). ‏whisper.cpp מפרסם את שלושת הגדלים מוכנים, ולכן אין המרה, וההורדה של
 q8_0 ו-q5_0 קטנה יותר.
 
 **על זמני ה-16 ביט:** בשני המודלים הם תלויים בזיכרון הפנוי בכרטיס. כשה-3GB מלאים (למשל כשרץ גם מודל
@@ -150,7 +150,7 @@ q8_0 ו-q5_0 קטנה יותר.
 | בחירה | מה קורה |
 |---|---|
 | `ivrit-q8_0` / `ivrit-f16` / `ivrit-q5_0` | המודל העברי. השפה נקבעת אוטומטית ל-`he` |
-| `turbo-q8_0` / `turbo-f16` / `turbo-q5_0` | Whisper turbo הרגיל, כל השפות. אחר כך נשאלים על השפה |
+| `turbo-q8_0` / `turbo-f16` / `turbo-q5_0` | ‏Whisper turbo הרגיל, כל השפות. אחר כך נשאלים על השפה |
 | `other` | מודל אחר. נפתח מסך להקלדת שם |
 
 ### מודל אחר: מה אפשר להקליד
@@ -159,12 +159,12 @@ whisper.cpp עובד רק עם קבצי **ggml** בסיומת `.bin`. מקבלי
 
 | צורה | דוגמה | מאיפה יורד |
 |---|---|---|
-| שם של whisper.cpp | `large-v3-turbo-q8_0`, `medium`, `small.en` | [ggerganov/whisper.cpp](https://huggingface.co/ggerganov/whisper.cpp) |
-| קובץ ב-HuggingFace | `ivrit-ai/whisper-large-v3-ggml/ggml-model.bin` | `huggingface.co/<owner>/<repo>/resolve/main/<file>` |
+| שם של whisper.cpp | `large-v3-turbo-q8_0`, ‏`medium`, ‏`small.en` | [ggerganov/whisper.cpp](https://huggingface.co/ggerganov/whisper.cpp) |
+| קובץ ב-HuggingFace | `ivrit-ai/whisper-large-v3-ggml/ggml-model.bin` | ‏`huggingface.co/<owner>/<repo>/resolve/main/<file>` |
 | כתובת מלאה | `https://example.com/models/my-model.bin` | הכתובת עצמה |
 
-**שמות של whisper.cpp:** `tiny`, `base`, `small`, `medium`, `large-v1`, `large-v2`, `large-v3`,
-`large-v3-turbo`. מוסיפים `.en` למודל שמבין רק אנגלית, ו-`-q5_0`, `-q5_1` או `-q8_0` לגרסה מוקטנת.
+**שמות של whisper.cpp:** `tiny`, ‏`base`, ‏`small`, ‏`medium`, ‏`large-v1`, ‏`large-v2`, ‏`large-v3`,
+‏`large-v3-turbo`. מוסיפים `.en` למודל שמבין רק אנגלית, ו-`-q5_0`, ‏`-q5_1` או `-q8_0` לגרסה מוקטנת.
 
 ### מה קורה אם מקלידים מודל שהוא לא ggml
 
@@ -174,9 +174,9 @@ whisper.cpp עובד רק עם קבצי **ggml** בסיומת `.bin`. מקבלי
 
    | מה הוקלד | ההודעה |
    |---|---|
-   | משהו עם `ct2`, `ctranslate` או `faster-whisper` (למשל `ivrit-ai/whisper-large-v3-turbo-ct2`) | זה מודל CTranslate2 של faster-whisper. הוא רץ רק על מעבד או NVIDIA. צריך את גרסת ה-ggml (בדרך כלל מאגר שנגמר ב-`-ggml`) |
-   | קובץ `.gguf` | GGUF הוא הפורמט של מודלי שפה ל-llama.cpp ול-Ollama, לא של Whisper |
-   | `.safetensors`, `.pt`, `.onnx` | קובץ של PyTorch, transformers או ONNX. צריך המרה ל-ggml |
+   | משהו עם `ct2`, ‏`ctranslate` או `faster-whisper` (למשל `ivrit-ai/whisper-large-v3-turbo-ct2`) | זה מודל CTranslate2 של faster-whisper. הוא רץ רק על מעבד או NVIDIA. צריך את גרסת ה-ggml (בדרך כלל מאגר שנגמר ב-`-ggml`) |
+   | קובץ `.gguf` | ‏GGUF הוא הפורמט של מודלי שפה ל-llama.cpp ול-Ollama, לא של Whisper |
+   | `.safetensors`, ‏`.pt`, ‏`.onnx` | קובץ של PyTorch, transformers או ONNX. צריך המרה ל-ggml |
    | מאגר בלי קובץ (`owner/repo`) | צריך לציין גם את הקובץ: `owner/repo/file.bin` |
 
    אחר כך הסקריפט בודק שהקובץ **קיים ברשת** (בקשת HEAD), עוד לפני שמורידים משהו. שם עם שגיאת כתיב
@@ -206,7 +206,7 @@ whisper.cpp עובד רק עם קבצי **ggml** בסיומת `.bin`. מקבלי
 ### מסך השפה (Language)
 
 מופיע למודלים `turbo-*` ו-`other`:
-- קוד שפה בן 2 או 3 אותיות (`he`, `en`, `ar`, `ru`), או `auto` לזיהוי אוטומטי.
+- קוד שפה בן 2 או 3 אותיות (`he`, ‏`en`, ‏`ar`, ‏`ru`), או `auto` לזיהוי אוטומטי.
 - **מודלים של ivrit-ai:** השפה תמיד `he`, בלי שאלה. באימון על עברית המודל איבד את זיהוי השפה, ובלי
   `he` הוא עלול לתמלל לשפה אחרת.
 - **מודלים עם `.en`:** השפה תמיד `en`, כי השרת מסרב לעלות עם שפה אחרת למודל כזה.
@@ -217,16 +217,16 @@ whisper.cpp עובד רק עם קבצי **ggml** בסיומת `.bin`. מקבלי
 
 | beam | שגיאות | זמן |
 |---|---|---|
-| 1 | 7.1% | 1.10 ש' |
-| **2** | 7.1% | 1.13 ש' |
-| 5 (ברירת המחדל של whisper.cpp) | 7.7% | 1.24 ש' |
+| ‏1 | ‏7.1% | ‏1.10 ש' |
+| **‏2** | ‏7.1% | ‏1.13 ש' |
+| ‏5 (ברירת המחדל של whisper.cpp) | ‏7.7% | ‏1.24 ש' |
 
 **ברירת מחדל 2:** אותו דיוק כמו 1 בהקלטות נקיות, ועולה רק 0.03 שניות. בקהילה ממליצים על 2 כמינימום,
 כי בדיבור עם רעשי רקע הוא עמיד יותר.
 
 ### מסך האופציות (Optional)
 
-**Remove the compiler after the build** (מסומן): whisper.cpp מקומפל בתוך הקונטיינר. אחרי הקומפילציה
+**Remove the compiler after the build** (מסומן): ‏whisper.cpp מקומפל בתוך הקונטיינר. אחרי הקומפילציה
 חבילות הקומפיילר לא נחוצות. הסרה חוסכת כ-0.5GB **בדיסק**, לא בראם. קוד המקור נמחק תמיד, בלי קשר
 לאפשרות הזו. אם עדכון יצטרך לקמפל שוב, הוא מתקין את הקומפיילר זמנית ומסיר אותו בסוף.
 
@@ -260,13 +260,13 @@ whisper.cpp עובד רק עם קבצי **ggml** בסיומת `.bin`. מקבלי
 3. **תבנית Ubuntu 26.04.** המפתח של השרת בונה ובודק עליה, והיא כוללת Mesa חדש. רוב שיפורי המהירות של
    Vulkan בכרטיסים מובנים מגיעים בדרייבר.
 4. **יצירת קונטיינר LXC לא מורשה** (`--unprivileged 1`), עם `nesting=1` ו-`onboot=1`.
-5. **העברת הכרטיס:** `dev0=/dev/dri/renderD128` עם הקבוצה `render` של הקונטיינר, ואתחול. כמה
+5. **העברת הכרטיס:** ‏`dev0=/dev/dri/renderD128` עם הקבוצה `render` של הקונטיינר, ואתחול. כמה
    קונטיינרים (Whisper ו-Ollama) חולקים את אותו כרטיס בו-זמנית.
 6. **קובץ ההגדרות** `/etc/default/wyoming-whisper` נוצר לפי הבחירות. האסימון, אם נבחר, מועבר בקובץ
    נפרד עם הרשאות 600, ולא בשורת פקודה.
 
 ### בתוך הקונטיינר
-7. עדכון המערכת, והתקנת `mesa-vulkan-drivers` (הדרייבר של AMD), Python ו-git.
+7. עדכון המערכת, והתקנת `mesa-vulkan-drivers` (הדרייבר של AMD), ‏Python ו-git.
 8. `vulkaninfo`: בדיקה שהכרטיס נראה. **אם לא, ההתקנה נעצרת.**
 9. התקנת כלי בנייה, הורדת pywhispercpp ו-whisper.cpp בגרסאות מסעיף 2, **וקומפילציה עם Vulkan**.
    זה החלק הארוך (כ-4 דקות עם 4 ליבות). בזמן הקומפילציה מוצגת שורת התקדמות, למשל
@@ -281,7 +281,7 @@ whisper.cpp עובד רק עם קבצי **ggml** בסיומת `.bin`. מקבלי
 14. יצירת השירות `wyoming-whisper.service`, הפעלה, והמתנה עד שהשרת **עונה** בפרוטוקול Wyoming (לא רק
     שהפורט פתוח).
 15. כניסה אוטומטית לקונסולה, אם לא הוגדרה סיסמה.
-16. **ניקוי:** מטמון pip, קבצי הורדה זמניים, `apt clean`. בסוף מוצג כמה מקום תפוס בדיסק (כ-2.4GB
+16. **ניקוי:** מטמון pip, קבצי הורדה זמניים, ‏`apt clean`. בסוף מוצג כמה מקום תפוס בדיסק (כ-2.4GB
     עם המודל העברי ב-8 ביט).
 
 כשהפלט לא הולך למסוף (למשל בהרצה עם `> log.txt`), פס ההורדה לא מוצג, והתקדמות הקומפילציה נכתבת
@@ -325,7 +325,7 @@ echo "GTT:  $(( $(cat /sys/class/drm/card0/device/mem_info_gtt_used)/1048576 ))M
 ## חיבור ל-Home Assistant
 
 1. **הגדרות ← מכשירים ושירותים ← הוספת אינטגרציה ← Wyoming Protocol**.
-2. Host: כתובת הקונטיינר (הסקריפט מציג אותה בסוף), Port: `10300`.
+2. ‏Host: כתובת הקונטיינר (הסקריפט מציג אותה בסוף), ‏Port: ‏`10300`.
 3. **הגדרות ← עוזרים קוליים ←** העוזר שלך:
    - **שפה:** עברית.
    - **המרת דיבור לטקסט:** השירות החדש (לא Whisper של התוסף, אם הוא עדיין מותקן).
@@ -358,8 +358,8 @@ exit
 
 | משתנה | ערך בהתקנה | מה הוא עושה |
 |---|---|---|
-| `WYO_WHISPER_URI` | `tcp://0.0.0.0:10300` | כתובת והפורט להאזנה. `0.0.0.0` = מכל הרשת |
-| `WYO_WHISPER_DEVICE` | `vulkan` | ריצה על הכרטיס. `cpu` = על המעבד |
+| `WYO_WHISPER_URI` | `tcp://0.0.0.0:10300` | כתובת והפורט להאזנה. ‏`0.0.0.0` = מכל הרשת |
+| `WYO_WHISPER_DEVICE` | `vulkan` | ריצה על הכרטיס. ‏`cpu` = על המעבד |
 | `WYO_WHISPER_DATA_DIR` | `/var/lib/wyoming-whisper` | תיקיית הנתונים |
 | `WYO_WHISPER_MODEL` | נתיב לקובץ המודל | **להחלפה עדיף "Change the model"**, שמוריד, בודק וממיר |
 | `WYO_WHISPER_LANGUAGE` | `he` | שפת הזיהוי. מבוטל = זיהוי אוטומטי |
@@ -369,7 +369,7 @@ exit
 | `WYO_WHISPER_VAD_CLIP` | מבוטל | חיתוך שקט בתחילת ההקלטה ובסופה. **לא נמדד** |
 | `WYO_WHISPER_VAD_ENDPOINTING` | מבוטל | השרת מזהה בעצמו את סוף הדיבור (בשניות שקט) ומחזיר מיד, במקום לחכות ל-Home Assistant. **לא נמדד** |
 | `WYO_WHISPER_LOCAL_FILES_ONLY` | `true` | השרת לא מוריד כלום בהפעלה. מודלים מורידים רק דרך הסקריפט, שבודק אותם |
-| `HF_HOME`, `XDG_CACHE_HOME` | בתוך תיקיית הנתונים | מטמונים, אם יהיו |
+| `HF_HOME`, ‏`XDG_CACHE_HOME` | בתוך תיקיית הנתונים | מטמונים, אם יהיו |
 
 **להוסיף שמות מ-Home Assistant אחרי ההתקנה:**
 ```bash
@@ -382,7 +382,7 @@ systemctl restart wyoming-whisper
 journalctl -u wyoming-whisper -n 20 --no-pager   # צפוי: Loaded names from Home Assistant
 exit
 ```
-`read -rsp` לא מציג את האסימון על המסך, והוא לא נשמר בהיסטוריית הפקודות.
+‏`read -rsp` לא מציג את האסימון על המסך, והוא לא נשמר בהיסטוריית הפקודות.
 
 ---
 
@@ -391,7 +391,7 @@ exit
 מריצים את פקודת ההתקנה ובוחרים `Change the model in an existing container`:
 1. בוחרים את הקונטיינר. מוצגים המודל והשפה הנוכחיים.
 2. בוחרים מודל, בדיוק כמו בהתקנה (כולל הבדיקות של [מודל אחר](#מה-קורה-אם-מקלידים-מודל-שהוא-לא-ggml)).
-3. **למחוק את המודל הקודם?** Yes (ברירת מחדל) מוחק אותו **רק אחרי** שהחדש עלה ועובד.
+3. **למחוק את המודל הקודם?** ‏Yes (ברירת מחדל) מוחק אותו **רק אחרי** שהחדש עלה ועובד.
 4. מאשרים.
 
 **מה קורה:**
@@ -428,7 +428,7 @@ DELETE_OLD=0 MODEL=ivrit-f16 bash whisper-amd-lxc.sh model <CTID>    # לשמו�
 ### בדיקת הגרסה
 - הסקריפט משווה את הגרסה המותקנת (נשמרת ב-`/opt/wyoming-whisper/.installed`) לגרסה האחרונה, לפי
   ההפניה של `github.com/.../releases/latest`. זו לא קריאה ל-API של GitHub, ולכן אין הגבלה על מספר הבדיקות.
-- **אם הכל עדכני:** מופיע `Already up to date`. **No** (ברירת מחדל) יוצא. **Yes** מתקין וקומפל מחדש.
+- **אם הכל עדכני:** מופיע `Already up to date`. ‏**No** (ברירת מחדל) יוצא. ‏**Yes** מתקין וקומפל מחדש.
 
 ### מה קורה
 1. אם צריך לקמפל: התקנת כלי בנייה (אם הוסרו), קומפילציה. **השרת הישן ממשיך לעבוד בזמן הזה.**
@@ -462,11 +462,11 @@ FORCE=1 bash whisper-amd-lxc.sh update <CTID>    # התקנה וקומפילצי
 | `No AMD GPU with the amdgpu driver was found` | אין כרטיס AMD פעיל בשרת. לבדוק `ls -l /dev/dri` |
 | `Ubuntu 26.04 template not found` | לרענן: `pveam update`, ולבדוק `pveam available --section system` |
 | בלוג `ggml_vulkan: No devices found` | הקונטיינר לא מגיע לכרטיס. `pct config <CTID>` צריך להראות `dev0`. אחר כך `pct reboot <CTID>` |
-| `Vulkan does not see an AMD GPU (RADV)` בהתקנה | חסר דרייבר או שהכרטיס לא הועבר. כמו בשורה הקודמת |
+| ‏`Vulkan does not see an AMD GPU (RADV)` בהתקנה | חסר דרייבר או שהכרטיס לא הועבר. כמו בשורה הקודמת |
 | `not a whisper.cpp ggml model` | הקובץ אינו ggml (למשל CT2 של faster-whisper). צריך את גרסת ה-ggml של המודל |
 | `The model file was not found` | שגיאת כתיב בשם (יש הבדל בין אותיות גדולות לקטנות), או שהקובץ לא קיים במאגר |
-| `the server did not start` | הלוג מוצג מתחת. סיבה נפוצה: שפה שלא מתאימה למודל, או חוסר זיכרון בכרטיס |
-| HA לא מתחבר | `pct exec <CTID> -- ss -ltnp \| grep 10300`. אם השרת מאזין, לבדוק כתובת IP ופורט ב-HA |
+| ‏`the server did not start` | הלוג מוצג מתחת. סיבה נפוצה: שפה שלא מתאימה למודל, או חוסר זיכרון בכרטיס |
+| ‏HA לא מתחבר | ‏`pct exec <CTID> -- ss -ltnp \| grep 10300`. אם השרת מאזין, לבדוק כתובת IP ופורט ב-HA |
 | זיהוי שגוי של שפה | לוודא `WYO_WHISPER_LANGUAGE=he`. עם ivrit-ai זה חובה |
 | הפקודה הראשונה אחרי הפעלה איטית | נורמלי: הדרייבר מקמפל את תוכניות הכרטיס בפעם הראשונה ושומר אותן |
 
@@ -496,41 +496,41 @@ YES=1 CTID=120 NET_IP=192.168.8.60/24 GATEWAY=192.168.8.1 bash -c "$(curl -fsSL 
 | `CT_HOSTNAME` | `whisper` | שם הקונטיינר |
 | `CORES` | `4` | ליבות (תקרה). משמשות בעיקר לקומפילציה |
 | `RAM` | `4096` | ראם ב-MB (תקרה). הקומפילציה צריכה 2 עד 3GB, השרת כ-200MB |
-| `SWAP` | `512` | swap ב-MB |
+| `SWAP` | `512` | ‏swap ב-MB |
 | `DISK` | `12` | דיסק ב-GB. ב-`local-lvm` תופס רק את מה שכתוב בפועל |
 | `STORAGE` | `local-lvm` | אחסון הדיסק |
 | `TEMPLATE_STORAGE` | `local` | אחסון התבנית |
 | `BRIDGE` | `vmbr0` | גשר רשת |
 | `NET_IP` | `dhcp` | או כתובת קבועה, למשל `192.168.8.60/24` |
 | `GATEWAY` | ריק | הראוטר. חובה עם כתובת קבועה |
-| `IPV6` | `auto` | `auto`, `dhcp` או `none` |
+| `IPV6` | `auto` | ‏`auto`, ‏`dhcp` או `none` |
 | `ROOT_PW` | ריק | ריק = כניסה אוטומטית לקונסולה |
 | `PORT` | `10300` | פורט Wyoming |
-| `MODEL` | `ivrit-q8_0` | `ivrit-q8_0`, `ivrit-f16`, `ivrit-q5_0`, `turbo-q8_0`, `turbo-f16`, `turbo-q5_0`, שם של whisper.cpp, `owner/repo/file.bin` או `https://...bin` |
-| `MODEL_QUANT` | `none` | למודל אחר: `none`, `q8_0` או `q5_0` |
+| `MODEL` | `ivrit-q8_0` | ‏`ivrit-q8_0`, ‏`ivrit-f16`, ‏`ivrit-q5_0`, ‏`turbo-q8_0`, ‏`turbo-f16`, ‏`turbo-q5_0`, שם של whisper.cpp, ‏`owner/repo/file.bin` או `https://...bin` |
+| `MODEL_QUANT` | `none` | למודל אחר: `none`, ‏`q8_0` או `q5_0` |
 | `LANGUAGE` | `he` | קוד שפה או `auto` |
-| `BEAM_SIZE` | `2` | 1, 2 או 5 |
+| `BEAM_SIZE` | `2` | ‏1, 2 או 5 |
 | `OPT_REMOVE_BUILD` | `1` | הסרת הקומפיילר אחרי הבנייה |
 | `HASS_API` | ריק | כתובת ה-API של Home Assistant |
 | `HASS_TOKEN` | ריק | אסימון. ריק = בלי שמות |
 | `DELETE_OLD` | `1` | בהחלפת מודל: למחוק את הקודם |
-| `YES` | `0` | `1` = בלי תפריטים |
+| `YES` | `0` | ‏`1` = בלי תפריטים |
 | `FORCE` | `0` | עם `update`: התקנה מחדש גם בגרסה זהה |
 
 ### ערכים קבועים
 
 | ערך | למה |
 |---|---|
-| LXC לא מורשה, `nesting=1`, `onboot=1`, `timezone=host` | כמו בסקריפט של Ollama |
+| ‏LXC לא מורשה, `nesting=1`, ‏`onboot=1`, ‏`timezone=host` | כמו בסקריפט של Ollama |
 | `tags=ai;whisper;vulkan` | תגיות ברשימה של Proxmox |
 | `dev0=renderD128` עם קבוצת `render` | רק הכרטיס, בלי `/dev/kfd` של ROCm |
 | `GGML_NATIVE=ON` | החלק שרץ על המעבד מותאם למעבד הזה, כי הקומפילציה רצה עליו. אם מעבירים את הקונטיינר למחשב עם מעבד ישן יותר, מריצים `FORCE=1 ... update` |
-| `BUILD_SHARED_LIBS=OFF` | whisper.cpp נכרך בתוך המודול של Python. כך הוא לא מתנגש בגרסה אחרת של ggml שמגיעה עם ספריית ה-VAD (כמו ב-Dockerfile של השרת) |
+| `BUILD_SHARED_LIBS=OFF` | ‏whisper.cpp נכרך בתוך המודול של Python. כך הוא לא מתנגש בגרסה אחרת של ggml שמגיעה עם ספריית ה-VAD (כמו ב-Dockerfile של השרת) |
 | השירות רץ כ-root | בקונטיינר לא מורשה זה בטוח, וחוסך בעיות הרשאה לכרטיס |
-| `Restart=always`, `RestartSec=5` | אם השרת קורס, הוא עולה מחדש אחרי 5 שניות |
-| `/opt/wyoming-whisper` | השרת וסביבת ה-Python שלו |
-| `/opt/wyoming-whisper-wheel` | whisper.cpp המקומפל (כ-15MB), לעדכונים בלי קומפילציה |
-| `/var/lib/wyoming-whisper/models` | המודלים |
+| `Restart=always`, ‏`RestartSec=5` | אם השרת קורס, הוא עולה מחדש אחרי 5 שניות |
+| ‏`/opt/wyoming-whisper` | השרת וסביבת ה-Python שלו |
+| ‏`/opt/wyoming-whisper-wheel` | ‏whisper.cpp המקומפל (כ-15MB), לעדכונים בלי קומפילציה |
+| ‏`/var/lib/wyoming-whisper/models` | המודלים |
 
 ---
 
@@ -538,8 +538,8 @@ YES=1 CTID=120 NET_IP=192.168.8.60/24 GATEWAY=192.168.8.1 bash -c "$(curl -fsSL 
 
 - הסקריפט: MIT, ראה [LICENSE](LICENSE). המבנה זהה ל-[ollama-amd-lxc.sh](ollama-amd-lxc.sh).
 - השרת: [frauhottelmann/wyoming-vulkan-whisper](https://github.com/frauhottelmann/wyoming-vulkan-whisper),
-  MIT. מבוסס על [OHF-Voice/wyoming-faster-whisper](https://github.com/OHF-Voice/wyoming-faster-whisper).
-- [whisper.cpp](https://github.com/ggml-org/whisper.cpp) ו-[pywhispercpp](https://github.com/absadiki/pywhispercpp): MIT.
-- המודל: [ivrit-ai/whisper-large-v3-turbo-ggml](https://huggingface.co/ivrit-ai/whisper-large-v3-turbo-ggml), Apache-2.0.
+  ‏MIT. מבוסס על [OHF-Voice/wyoming-faster-whisper](https://github.com/OHF-Voice/wyoming-faster-whisper).
+- ‏[whisper.cpp](https://github.com/ggml-org/whisper.cpp) ו-[pywhispercpp](https://github.com/absadiki/pywhispercpp): ‏MIT.
+- המודל: [ivrit-ai/whisper-large-v3-turbo-ggml](https://huggingface.co/ivrit-ai/whisper-large-v3-turbo-ggml), ‏Apache-2.0.
 
 הסקריפט לא מעתיק קוד מהפרויקטים האלה. הוא מוריד אותם מהמקור בזמן ההתקנה.

@@ -1,4 +1,4 @@
-# Home Assistant: בית חכם מקומי על Proxmox
+# ‏Home Assistant: בית חכם מקומי על Proxmox
 
 סקריפטים ומדריכים להפעלת בית חכם **מקומי לגמרי**, בלי ענן, על שרת Proxmox ביתי. המטרה: Home Assistant
 עם עוזר קולי בעברית, שכל הרכיבים שלו (מודל שפה, זיהוי דיבור) רצים על המחשב בבית ומנצלים את
@@ -12,6 +12,8 @@
 | [`ollama-amd-lxc.md`](ollama-amd-lxc.md) | **המדריך המלא לסקריפט:** התקנה, כל מסך בתפריט, כל ערך, תוצאות מדידה, חיבור ל-Home Assistant ופתרון תקלות |
 | [`whisper-amd-lxc.sh`](whisper-amd-lxc.sh) | סקריפט שמתקין **Whisper** (זיהוי דיבור) בקונטיינר LXC על אותו כרטיס, עם מודל עברי של ivrit.ai. כולל תפריטים, עדכון והחלפת מודל |
 | [`whisper-amd-lxc.md`](whisper-amd-lxc.md) | **המדריך המלא לסקריפט של Whisper:** כל מסך, המודלים והמדידות, חיבור ל-Home Assistant, עדכון והחלפת מודל |
+| [הפרדת רשת IoT ושליטה מלאה מהרשת הראשית בנתב](<הפרדת רשת IoT ושליטה מלאה מהרשת הראשית בנתב.md>) | **מדריך לנתב GL.iNet:** רשת נפרדת למכשירי הבית החכם, חוקי חומת אש מצומצמים ל-Home Assistant, שיקוף גילוי (mDNS), בדיקות וחזרה אחורה |
+| [אימות שרת זמן (NTP), יירוט בקשות זמן והסרה בראוטר](<אימות שרת זמן (NTP), יירוט בקשות זמן והסרה בראוטר.md>) | **מדריך לנתב GL.iNet:** הנתב כשרת זמן גם לרשת ה-IoT, ויירוט של בקשות זמן למכשירים עם שרת קבוע בקוד |
 | [`LICENSE`](LICENSE) | רישיון MIT |
 | `.gitattributes` | שומר את הסקריפטים עם סיומות שורה של לינוקס |
 
@@ -41,18 +43,31 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistan
 על 20 הקלטות בעברית, הסקריפט הזה (מודל של ivrit.ai על הכרטיס) עשה **פחות ממחצית השגיאות**
 (7.1% לעומת 16%), והיה **מהיר פי 10** (0.77 שניות לעומת 8.2).
 
+## הרשת: נתב GL.iNet
+
+שני מדריכים להגדרת הנתב (נבדקו מול GL-MT3000, קושחה 4.x), בסדר הזה:
+
+1. **[הפרדת רשת IoT](<הפרדת רשת IoT ושליטה מלאה מהרשת הראשית בנתב.md>):** מכשירי הבית החכם עוברים לרשת
+   Wi-Fi נפרדת, בלי גישה למחשבים ולטלפונים. ‏Home Assistant ממשיך לשלוט בהם ולגלות אותם.
+2. **[שרת זמן ויירוט NTP](<אימות שרת זמן (NTP), יירוט בקשות זמן והסרה בראוטר.md>):** מכשירים ברשת שחסומה
+   לאינטרנט מקבלים שעה מהנתב.
+
+כל מה שאפשר נעשה בממשק הרגיל של הנתב. רק חוקי חומת האש והגיבוי נעשים בממשק המתקדם (LuCI), והשיקוף
+וההרשאות בשרת הזמן ב-SSH.
+
 ## החומרה שעליה זה נבדק
 
 | רכיב | |
 |---|---|
 | מחשב | GMKtec NucBox K8 Plus |
-| מעבד | AMD Ryzen 7 8845HS (8 ליבות, 16 תהליכונים) |
-| כרטיס גרפי | Radeon 780M מובנה (RDNA3, gfx1103), 3GB זיכרון ב-BIOS |
-| זיכרון | 16GB DDR5-5600 |
+| מעבד | ‏AMD Ryzen 7 8845HS (8 ליבות, 16 תהליכונים) |
+| כרטיס גרפי | ‏Radeon 780M מובנה (RDNA3, gfx1103), ‏3GB זיכרון ב-BIOS |
+| זיכרון | ‏16GB DDR5-5600 |
 | וירטואליזציה | Proxmox VE 9.3.1 |
-| Home Assistant | HA OS 18.4 ב-VM |
-| Ollama | 0.40.19 בקונטיינר LXC עם Ubuntu 24.04 |
-| Whisper | wyoming-vulkan-whisper v0.2.0 עם whisper.cpp 1.9.5, בקונטיינר LXC עם Ubuntu 26.04 |
+| Home Assistant | ‏HA OS 18.4 ב-VM |
+| Ollama | ‏0.40.19 בקונטיינר LXC עם Ubuntu 24.04 |
+| Whisper | ‏wyoming-vulkan-whisper v0.2.0 עם whisper.cpp 1.9.5, בקונטיינר LXC עם Ubuntu 26.04 |
+| נתב | ‏GL.iNet GL-MT3000 (Beryl AX), קושחה 4.x |
 
 כרטיסים מובנים אחרים של AMD עם הדרייבר `amdgpu` אמורים לעבוד באותה צורה, אבל לא נבדקו.
 
@@ -69,7 +84,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistan
 
 ## רישיון
 
-MIT. ראה [LICENSE](LICENSE).
+‏MIT. ראה [LICENSE](LICENSE).
 הסקריפט של Ollama מבוסס על [community-scripts/ProxmoxVE](https://github.com/community-scripts/ProxmoxVE),
 גם הוא ברישיון MIT, ולכן הודעת זכויות היוצרים המקורית נשמרת ב-LICENSE.
 הסקריפט של Whisper מתקין את [wyoming-vulkan-whisper](https://github.com/frauhottelmann/wyoming-vulkan-whisper)
