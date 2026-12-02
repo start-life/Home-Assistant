@@ -10,6 +10,8 @@
 |---|---|
 | [`ollama-amd-lxc.sh`](ollama-amd-lxc.sh) | סקריפט שמתקין **Ollama** (מודלי שפה מקומיים) בקונטיינר LXC, עם האצה בכרטיס גרפי מובנה של AMD דרך Vulkan. כולל תפריטים ועדכון |
 | [`ollama-amd-lxc.md`](ollama-amd-lxc.md) | **המדריך המלא לסקריפט:** התקנה, כל מסך בתפריט, כל ערך, תוצאות מדידה, חיבור ל-Home Assistant ופתרון תקלות |
+| [`whisper-amd-lxc.sh`](whisper-amd-lxc.sh) | סקריפט שמתקין **Whisper** (זיהוי דיבור) בקונטיינר LXC על אותו כרטיס, עם מודל עברי של ivrit.ai. כולל תפריטים, עדכון והחלפת מודל |
+| [`whisper-amd-lxc.md`](whisper-amd-lxc.md) | **המדריך המלא לסקריפט של Whisper:** כל מסך, המודלים והמדידות, חיבור ל-Home Assistant, עדכון והחלפת מודל |
 | [`LICENSE`](LICENSE) | רישיון MIT |
 | `.gitattributes` | שומר את הסקריפטים עם סיומות שורה של לינוקס |
 
@@ -27,6 +29,18 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistan
 תומך בהם, ולא מתקין את דרייבר ה-Vulkan. לכן Ollama רץ שם על המעבד. כאן הוא רץ על הכרטיס: עיבוד
 בקשה מהיר פי 5, וכתיבת תשובה מהירה פי 2.
 
+## התקנה מהירה: Whisper בעברית עם כרטיס AMD
+
+```bash
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistant/main/whisper-amd-lxc.sh)"
+```
+
+אותה פקודה משמשת גם לעדכון ולהחלפת מודל. הסבר מלא: [whisper-amd-lxc.md](whisper-amd-lxc.md).
+
+**למה לא התוסף Whisper של Home Assistant:** התוסף רץ על המעבד, בתוך ה-VM של Home Assistant. במדידה
+על 20 הקלטות בעברית, הסקריפט הזה (מודל של ivrit.ai על הכרטיס) עשה **פחות ממחצית השגיאות**
+(7.1% לעומת 16%), והיה **מהיר פי 10** (0.77 שניות לעומת 8.2).
+
 ## החומרה שעליה זה נבדק
 
 | רכיב | |
@@ -38,18 +52,15 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistan
 | וירטואליזציה | Proxmox VE 9.3.1 |
 | Home Assistant | ‏HA OS 18.4 ב-VM |
 | Ollama | ‏0.40.19 בקונטיינר LXC עם Ubuntu 24.04 |
+| Whisper | ‏wyoming-vulkan-whisper v0.2.0 עם whisper.cpp 1.9.5, בקונטיינר LXC עם Ubuntu 26.04 |
 
 כרטיסים מובנים אחרים של AMD עם הדרייבר `amdgpu` אמורים לעבוד באותה צורה, אבל לא נבדקו.
 
-## בתכנון
-
-- זיהוי דיבור בעברית (Whisper עם מודל של ivrit.ai), על אותו כרטיס גרפי.
-
 ## הערות למי שמעתיק או משנה
 
-- **פקודת ההתקנה מורידה את הסקריפט מהענף `main`.** לכן המאגר חייב להיות ציבורי, והסקריפט חייב להישאר
-  בתיקייה הראשית בשם `ollama-amd-lxc.sh`. אם מעבירים אותו, מעדכנים את הכתובת בראש הסקריפט,
-  ב-[ollama-amd-lxc.md](ollama-amd-lxc.md) ובקובץ הזה.
+- **פקודות ההתקנה מורידות את הסקריפטים מהענף `main`.** לכן המאגר חייב להיות ציבורי, והסקריפטים חייבים
+  להישאר בתיקייה הראשית בשמות `ollama-amd-lxc.sh` ו-`whisper-amd-lxc.sh`. אם מעבירים אותם, מעדכנים את
+  הכתובת בראש הסקריפט, במדריך שלו ובקובץ הזה.
 - **אל תמחקו את `.gitattributes`.** בלעדיו, העלאה מ-Windows עלולה לשמור את הסקריפט עם סיומות שורה של
   Windows, והוא ייכשל ב-Proxmox עם השגיאה `$'\r': command not found`.
 - **בדיקה אחרי שינוי:** לפתוח בדפדפן
@@ -59,5 +70,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistan
 ## רישיון
 
 MIT. ראה [LICENSE](LICENSE).
-הסקריפט מבוסס על [community-scripts/ProxmoxVE](https://github.com/community-scripts/ProxmoxVE), גם הוא
-ברישיון MIT, ולכן הודעת זכויות היוצרים המקורית נשמרת ב-LICENSE.
+הסקריפט של Ollama מבוסס על [community-scripts/ProxmoxVE](https://github.com/community-scripts/ProxmoxVE),
+גם הוא ברישיון MIT, ולכן הודעת זכויות היוצרים המקורית נשמרת ב-LICENSE.
+הסקריפט של Whisper מתקין את [wyoming-vulkan-whisper](https://github.com/frauhottelmann/wyoming-vulkan-whisper)
+(MIT) ואת המודל של [ivrit.ai](https://huggingface.co/ivrit-ai) (Apache-2.0), ומוריד אותם מהמקור בזמן ההתקנה.
