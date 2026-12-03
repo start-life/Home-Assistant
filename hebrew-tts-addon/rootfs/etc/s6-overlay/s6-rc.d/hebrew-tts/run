@@ -1,0 +1,43 @@
+#!/command/with-contenv bashio
+# vim: ft=bash
+# shellcheck shell=bash
+# ==============================================================================
+# Starts the Hebrew TTS server: Wyoming on 10200, settings page on 10201 (ingress).
+# The voice settings are on the settings page (Home Assistant side panel) and
+# are kept in /data/settings.json.
+# ==============================================================================
+
+# Ingress connects to the container's address, not to loopback, so the page has to listen on every
+# interface - which also puts it in reach of the other add-ons. Only the ingress proxy may open it.
+export HTTS_URI='tcp://0.0.0.0:10200'
+export HTTS_WEB_PORT=10201
+export HTTS_WEB_ALLOW='172.30.32.2'
+export HTTS_MODELS='/data/bluev3'
+export HTTS_SETTINGS='/data/settings.json'
+export HTTS_HTML='/opt/hebrew-tts/index.html'
+# The add-on's options turn engines on and off; the page can only delete an engine that is off
+export HTTS_MANAGED=1
+engines=()
+for option in bluetts phonikud kokoro; do
+    if bashio::config.true "${option}"; then engines+=("${option/bluetts/blue}"); fi
+done
+HTTS_ENGINES="$(IFS=,; echo "${engines[*]}")"
+export HTTS_ENGINES
+# The name Home Assistant reaches the add-on by, shown on the page
+HTTS_HOST="$(hostname)"
+export HTTS_HOST
+
+# Never download while running: the models service does that before the start
+export HF_HUB_OFFLINE=1
+export XDG_CACHE_HOME='/data/cache'
+
+threads="$(bashio::config 'threads')"
+if [[ "${threads}" -gt 0 ]]; then
+    export ORT_NUM_THREADS="${threads}"
+fi
+
+if bashio::config.true 'debug_logging'; then
+    export HTTS_DEBUG=1
+fi
+
+exec /opt/hebrew-tts/.venv/bin/python /opt/hebrew-tts/server.py

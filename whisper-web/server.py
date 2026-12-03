@@ -5,7 +5,8 @@ Runs next to wyoming-vulkan-whisper, as the same unprivileged user (whisper). In
 whisper-amd-lxc.sh (github.com/start-life/Home-Assistant).
 
   http://0.0.0.0:10301  - status, try a recording, models (switch / download / convert / delete), beam size,
-                          optional password for changes
+                          names from Home Assistant, optional password for changes
+  /health               - 200 when Whisper answers, 503 when it does not (for monitoring)
 
 Changes are written to /etc/default/wyoming-whisper (owned by the whisper user). To apply them the page stops
 the Whisper process (same user, so no root is needed) and systemd starts it again (Restart=always). If the server
@@ -25,6 +26,7 @@ import signal
 import subprocess
 import threading
 import time
+import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -34,7 +36,7 @@ from wyoming.client import AsyncTcpClient
 from wyoming.error import Error
 from wyoming.info import Describe, Info
 
-VERSION = "1.0.0"
+VERSION = "1.1.1"
 LOG = logging.getLogger("whisper-web")
 
 SERVICE = "wyoming-whisper"
@@ -45,13 +47,21 @@ WCPP = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main"
 UA = "whisper-web/" + VERSION
 
 # Measured on a Radeon 780M with 20 Hebrew recordings (see whisper-amd-lxc.md)
+# name: shown on the page; kind: the quantization in words; wer/sec: Hebrew word error rate and latency;
+# vram: graphics memory while loaded (same architecture, so the same for both families)
 PRESETS = [
-    {"id": "ivrit-q8_0", "group": "he", "label": "עברית, 8 ביט", "note": "מומלץ · שגיאות 7.1% · ‏0.77 שנ' · ‏~1.1GB", "size_mb": 874},
-    {"id": "ivrit-f16", "group": "he", "label": "עברית, מלא", "note": "שגיאות 7.1% · ‏1.10 שנ' · ‏~1.9GB", "size_mb": 1625},
-    {"id": "ivrit-q5_0", "group": "he", "label": "עברית, 5 ביט", "note": "שגיאות 8.3% · ‏0.72 שנ' · ‏~0.85GB", "size_mb": 574},
-    {"id": "turbo-q8_0", "group": "all", "label": "כל השפות, 8 ביט", "note": "בעברית: שגיאות 13.5% · ‏0.77 שנ'", "size_mb": 874},
-    {"id": "turbo-f16", "group": "all", "label": "כל השפות, מלא", "note": "בעברית: שגיאות 14.1% · ‏0.90 שנ'", "size_mb": 1625},
-    {"id": "turbo-q5_0", "group": "all", "label": "כל השפות, 5 ביט", "note": "בעברית: שגיאות 13.5% · ‏0.72 שנ'", "size_mb": 574},
+    {"id": "ivrit-q8_0", "group": "he", "file": "ivrit-large-v3-turbo-q8_0.bin", "name": "ivrit-ai turbo Q8_0",
+     "kind": "כימות 8 ביט", "best": True, "wer": "7.1%", "sec": "0.77", "vram": "1.1GB", "size_mb": 874},
+    {"id": "ivrit-f16", "group": "he", "file": "ivrit-large-v3-turbo.bin", "name": "ivrit-ai turbo F16",
+     "kind": "ללא כימות (16 ביט)", "wer": "7.1%", "sec": "1.10", "vram": "1.9GB", "size_mb": 1625},
+    {"id": "ivrit-q5_0", "group": "he", "file": "ivrit-large-v3-turbo-q5_0.bin", "name": "ivrit-ai turbo Q5_0",
+     "kind": "כימות 5 ביט", "wer": "8.3%", "sec": "0.72", "vram": "0.85GB", "size_mb": 574},
+    {"id": "turbo-q8_0", "group": "all", "file": "large-v3-turbo-q8_0.bin", "name": "Whisper turbo Q8_0",
+     "kind": "כימות 8 ביט", "wer": "13.5%", "sec": "0.77", "vram": "1.1GB", "size_mb": 874},
+    {"id": "turbo-f16", "group": "all", "file": "large-v3-turbo.bin", "name": "Whisper turbo F16",
+     "kind": "ללא כימות (16 ביט)", "wer": "14.1%", "sec": "0.90", "vram": "1.9GB", "size_mb": 1625},
+    {"id": "turbo-q5_0", "group": "all", "file": "large-v3-turbo-q5_0.bin", "name": "Whisper turbo Q5_0",
+     "kind": "כימות 5 ביט", "wer": "13.5%", "sec": "0.72", "vram": "0.85GB", "size_mb": 574},
 ]
 FTYPES = {0: "f32", 1: "f16", 2: "q4_0", 3: "q4_1", 7: "q8_0", 8: "q5_0", 9: "q5_1"}
 
@@ -95,6 +105,14 @@ class EnvFile:
                     break
             else:
                 lines.append(f"{key}={value}")
+            self.write_text("\n".join(lines) + "\n")
+
+    def unset(self, key: str):
+        """Turns a setting off by commenting it out (its value stays visible in the file)."""
+        with self.lock:
+            lines = self.text().splitlines()
+            rx = re.compile(rf"^{re.escape(key)}=")
+            lines = ["#" + line if rx.match(line) else line for line in lines]
             self.write_text("\n".join(lines) + "\n")
 
 
@@ -154,6 +172,57 @@ def remote_size(url: str) -> int:
     req = urllib.request.Request(url, method="HEAD", headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=30) as r:
         return int(r.headers.get("Content-Length") or 0)
+
+
+# =============================================================================
+#  Names from Home Assistant (the server biases Whisper toward the names exposed to Assist)
+# =============================================================================
+def hass_api_url(given: str) -> str:
+    """'http://192.168.8.171:8123' or '.../api' -> 'http://192.168.8.171:8123/api'; raises ValueError (Hebrew)."""
+    m = re.fullmatch(r"(https?://[^/\s]+)(/api)?/?", (given or "").strip())
+    if not m:
+        raise ValueError("כתובת לא תקינה. למשל: http://192.168.1.10:8123")
+    return m.group(1) + "/api"
+
+
+def hass_check(api: str, token: str):
+    """Asks Home Assistant whether the token works; raises RuntimeError (Hebrew) if not."""
+    req = urllib.request.Request(api + "/", headers={"Authorization": "Bearer " + token, "User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            r.read(200)
+    except urllib.error.HTTPError as ex:
+        if ex.code == 401:
+            raise RuntimeError("Home Assistant דחה את האסימון. צרו אסימון חדש ונסו שוב.") from ex
+        raise RuntimeError(f"Home Assistant ענה {ex.code} בכתובת {api}.") from ex
+    except (OSError, ValueError) as ex:
+        raise RuntimeError(f"אין חיבור ל-Home Assistant בכתובת {api}. עדיף IP ולא שם. ({ex})") from ex
+
+
+def proc_vram_mb(pid: int, proc: str = "/proc"):
+    """Graphics memory of one process, from the driver's per-client counters (Linux 6.x); None if unknown."""
+    seen, total = set(), 0
+    try:
+        fds = os.listdir(f"{proc}/{pid}/fdinfo")
+    except OSError:
+        return None
+    for fd in fds:
+        try:
+            with open(f"{proc}/{pid}/fdinfo/{fd}", encoding="utf-8") as f:
+                info = dict(line.split(":", 1) for line in f if ":" in line)
+        except OSError:
+            continue
+        vram = info.get("drm-total-vram") or info.get("drm-memory-vram")
+        if not vram:
+            continue
+        # one GPU client can be open on several descriptors: count it once
+        client = info.get("drm-client-id", "").strip() or vram.strip()
+        if client in seen:
+            continue
+        seen.add(client)
+        num, _, unit = vram.strip().partition(" ")
+        total += int(num) * {"KiB": 1024, "MiB": 1048576, "GiB": 1073741824}.get(unit.strip(), 1)
+    return total // 1048576 if seen else None
 
 
 # =============================================================================
@@ -388,11 +457,17 @@ class App:
         except ValueError:
             uptime = 0
         du = shutil.disk_usage(self.models_dir if os.path.isdir(self.models_dir) else "/")
+        vram = self.vram()
+        if vram is not None:
+            vram["whisper_mb"] = proc_vram_mb(pid) if pid else None
+        hass_on = bool(e.get("WYO_WHISPER_HASS_API") and (e.get("WYO_WHISPER_HASS_TOKEN_FILE")
+                                                          or e.get("WYO_WHISPER_HASS_TOKEN")))
         return {
             "version": VERSION, "running": bool(pid), "ready": bool(loaded) or (busy and bool(pid)),
             "loaded": loaded, "active": os.path.basename(active), "active_type": ggml_type(active) if active else None,
             "beam": e.get("WYO_WHISPER_BEAM_SIZE", "5"), "language": e.get("WYO_WHISPER_LANGUAGE", ""),
-            "hass_names": bool(e.get("WYO_WHISPER_HASS_API")), "port": port, "gpu": self.gpu, "vram": self.vram(),
+            "hass_names": hass_on, "hass_api": e.get("WYO_WHISPER_HASS_API", "") if hass_on else "",
+            "port": port, "gpu": self.gpu, "vram": vram,
             "uptime": uptime, "installed": self.installed(), "models": self.models(active),
             "disk_free_mb": du.free // 1048576, "presets": PRESETS, "job": self.job.public() if self.job else None,
             "password": self.password_on(),
@@ -422,7 +497,10 @@ class App:
         port = wyoming_port(self.env.read())
         backup = self.env.text()
         for k, v in changes.items():
-            self.env.set(k, v)
+            if v is None:
+                self.env.unset(k)               # None = turn the setting off
+            else:
+                self.env.set(k, v)
         job.msg = f"מפעיל מחדש את Whisper עם {what} ובודק תמלול…"
         old = restart_whisper()
         if wait_back(port, old, 180):
@@ -447,6 +525,33 @@ class App:
 
     def job_beam(self, job: Job, beam: str):
         self._apply(job, {"WYO_WHISPER_BEAM_SIZE": beam}, f"beam {beam}")
+
+    def hass_token_path(self) -> str:
+        """The token file the server reads. A page-made one lives in the data folder: the whisper user owns it,
+        while /etc is root's."""
+        given = self.env.read().get("WYO_WHISPER_HASS_TOKEN_FILE", "")
+        if given and os.access(os.path.dirname(given) or "/", os.W_OK):
+            return given
+        return os.path.join(self.data_dir, "hass-token")
+
+    def job_hass_on(self, job: Job, api: str, token: str):
+        job.msg = "בודק את האסימון מול Home Assistant…"
+        hass_check(api, token)
+        path = self.hass_token_path()
+        tmp = path + ".tmp"
+        fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(token)
+        os.replace(tmp, path)
+        self._apply(job, {"WYO_WHISPER_HASS_API": api, "WYO_WHISPER_HASS_TOKEN_FILE": path},
+                    "שמות מ-Home Assistant")
+
+    def job_hass_off(self, job: Job):
+        path = self.env.read().get("WYO_WHISPER_HASS_TOKEN_FILE", "")
+        self._apply(job, {"WYO_WHISPER_HASS_API": None, "WYO_WHISPER_HASS_TOKEN_FILE": None,
+                          "WYO_WHISPER_HASS_TOKEN": None}, "בלי שמות מ-Home Assistant")
+        if path and os.path.dirname(path) == self.data_dir and os.path.exists(path):
+            os.remove(path)                     # a token the page saved: not needed any more
 
     def job_download(self, job: Job, model: str, quant: str, activate: bool):
         url, base, q = model_source(model, quant)
@@ -512,6 +617,8 @@ class App:
         return p
 
     def delete_model(self, name: str):
+        if self.job and self.job.state == "running":
+            raise RuntimeError("פעולה אחרת עדיין רצה: " + self.job.title + ". מוחקים אחריה.")
         p = self.model_path(name)
         if os.path.realpath(p) == os.path.realpath(self.env.read().get("WYO_WHISPER_MODEL", "")):
             raise RuntimeError("אי אפשר למחוק את המודל הפעיל. עברו קודם למודל אחר.")
@@ -573,11 +680,20 @@ def make_handler(app: App):
                 self._json(app.state())
             elif path == "/api/job":
                 self._json(app.job.public() if app.job else None)
+            elif path == "/health":
+                ok = bool(main_pid()) and bool(describe(wyoming_port(app.env.read())))
+                self._send(200 if ok else 503, b"ok" if ok else b"whisper is not answering", "text/plain")
             else:
                 self._send(404, b"not found", "text/plain")
 
         def do_POST(self):
             path = self.path.split("?", 1)[0]
+            # Only the types the page sends. A browser sends them from another site only after asking this
+            # server first (CORS preflight), and this server never agrees. So a web page elsewhere cannot
+            # change anything here, even with no password.
+            ctype = self.headers.get("Content-Type", "").split(";")[0].strip().lower()
+            if ctype != ("application/octet-stream" if path == "/api/transcribe" else "application/json"):
+                return self._json({"error": "Content-Type לא נתמך"}, 415)
             try:
                 if path == "/api/transcribe":                 # open: trying a recording changes nothing
                     pcm = self._read(16000 * 2 * 120)        # up to 2 minutes of 16 kHz mono
@@ -605,6 +721,15 @@ def make_handler(app: App):
                     if beam not in ("1", "2", "5"):
                         raise ValueError("beam חייב להיות 1, 2 או 5")
                     app.start_job("beam", f"beam {beam}", app.job_beam, beam)
+                elif path == "/api/hass":
+                    if body.get("on"):
+                        api = hass_api_url(str(body.get("api", "")))
+                        token = re.sub(r"\s", "", str(body.get("token", "")))
+                        if len(token) < 20:
+                            raise ValueError("הדביקו את האסימון (long-lived access token) מ-Home Assistant.")
+                        app.start_job("hass", "שמות מ-Home Assistant", app.job_hass_on, api, token)
+                    else:
+                        app.start_job("hass", "ביטול השמות מ-Home Assistant", app.job_hass_off)
                 elif path == "/api/password":
                     app.set_password(str(body.get("new", "")))
                 else:

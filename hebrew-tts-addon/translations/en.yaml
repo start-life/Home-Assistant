@@ -1,0 +1,42 @@
+---
+configuration:
+  bluetts:
+    name: BlueTTS
+    description: >-
+      15 voices, the most natural (~1.8 GB download, ~2.0 GB RAM). MIT license.
+      An engine that is on is downloaded on the first start. Turning it off
+      keeps its files, so turning it on again needs no download.
+  phonikud:
+    name: Piper + Phonikud
+    description: >-
+      3 male voices, 4x faster and lighter (~0.5 GB download, ~0.8 GB RAM),
+      sounds more robotic. For non-commercial use.
+  kokoro:
+    name: Kokoro
+    description: >-
+      1 male voice (~0.6 GB download, ~0.9 GB RAM, or only ~0.15 GB more next
+      to Piper + Phonikud). For non-commercial use.
+  delete_models:
+    name: Delete models
+    description: >-
+      Engines to delete from the disk on the add-on's next start. Only an
+      engine that is off is deleted (an engine that is on stays). The choice
+      clears itself after the delete.
+  update_voices:
+    name: Check for updates
+    description: >-
+      On every start, check the engines that are on for updated files. Only
+      changed files are downloaded. Without internet the add-on starts with the
+      files it has.
+  threads:
+    name: CPU threads
+    description: >-
+      Threads for the model. 0 = automatic (the machine's cores, at most 8).
+      More threads give faster replies.
+  debug_logging:
+    name: Debug logging
+    description: Log every sentence and its timing.
+network:
+  10200/tcp: >-
+    Wyoming. Not needed for Home Assistant itself - only to use the voice from
+    another server.

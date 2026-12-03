@@ -59,6 +59,9 @@
   .bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 8px; }
   .bar > span { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width .3s; }
   .bar.full > span { background: var(--warn); }
+  .warnbox { display: none; margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; font-size: .9rem;
+             background: color-mix(in srgb, var(--warn) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--warn) 40%, var(--line)); }
+  .warnbox.show { display: block; }
 
   /* buttons */
   .primary { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--on-accent);
@@ -83,9 +86,13 @@
 
   /* models */
   .models { list-style: none; margin: 0; padding: 0; }
-  .models li { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-top: 1px solid var(--line); flex-wrap: wrap; }
-  .models li:first-child { border-top: 0; }
-  .models .name { flex: 1; min-width: 180px; font-weight: 600; overflow-wrap: anywhere; }
+  .models li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px;
+               margin-bottom: 8px; flex-wrap: wrap; }
+  .models li.on { border-color: var(--accent); background: var(--accent-2); }
+  .models .who { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 2px; }
+  .models .who .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .models .name { font-weight: 600; overflow-wrap: anywhere; }
+  .models .file { color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
   .chip { font-size: .78rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
   .chip.active { background: var(--accent); color: var(--on-accent); }
   .chip.q { background: var(--accent-2); color: var(--accent); }
@@ -96,8 +103,13 @@
   .preset:disabled { opacity: .6; }
   .preset:disabled .chip { background: var(--accent-2); color: var(--accent); }
   .preset.sel { border-color: var(--accent); background: var(--accent-2); }
-  .preset .t { font-weight: 600; display: flex; justify-content: space-between; gap: 6px; }
+  .preset .t { font-weight: 600; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .preset .t .ltr { overflow-wrap: anywhere; }
+  .preset .kind { font-size: .85rem; margin-top: 2px; }
+  .preset .kind .best { color: var(--accent); font-weight: 600; }
   .preset .n { color: var(--muted); font-size: .8rem; margin-top: 2px; }
+  .preset .chip.active { background: var(--accent); color: var(--on-accent); }
+  .preset.cur { opacity: 1; border-color: var(--accent); }
   .group-label { font-size: .8rem; color: var(--muted); font-weight: 600; margin: 12px 0 8px; }
   .other { display: none; margin-top: 10px; gap: 8px; flex-wrap: wrap; }
   .other.show { display: flex; }
@@ -105,7 +117,7 @@
     font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid transparent; border-radius: 10px;
     padding: 8px 12px; outline: none; }
   input[type=text]:focus, input[type=password]:focus, select:focus { border-color: var(--accent); background: var(--surface); }
-  input[type=text] { flex: 1; min-width: 220px; direction: ltr; text-align: left; }
+  input[type=text], #hassToken { flex: 1; min-width: 220px; direction: ltr; text-align: left; }
   .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
   .check { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; cursor: pointer; }
   .check input { accent-color: var(--accent); width: 16px; height: 16px; }
@@ -168,10 +180,11 @@
     <div class="tiles">
       <div class="tile"><div class="k">מודל פעיל</div><div class="v ltr" id="stModel">…</div><div class="k" id="stType"></div></div>
       <div class="tile"><div class="k">כרטיס גרפי</div><div class="v" id="stGpu">…</div><div class="k">Vulkan</div></div>
-      <div class="tile"><div class="k">זיכרון גרפי</div><div class="v" id="stVram">…</div>
+      <div class="tile"><div class="k">זיכרון גרפי של Whisper</div><div class="v" id="stVram">…</div>
         <div class="bar" id="stVramBar"><span style="width:0"></span></div><div class="k" id="stGtt"></div></div>
       <div class="tile"><div class="k">פעיל</div><div class="v" id="stUp">…</div><div class="k" id="stVer"></div></div>
     </div>
+    <p class="warnbox" id="vramWarn"></p>
   </section>
 
   <section class="card">
@@ -181,6 +194,8 @@
       <div><b>בחרו קובץ הקלטה</b> או גררו אותו לכאן</div>
       <div class="hint" style="margin-top:4px">ההקלטה נשלחת ל-Whisper בדיוק כמו מ-Home Assistant, ולא נשמרת.</div>
     </label>
+    <p class="hint" style="margin:8px 0 0">אין כאן הקלטה מהמיקרופון: דפדפנים מרשים מיקרופון רק בכתובת https, והדף הזה
+      ב-http. מקליטים בטלפון (למשל בהקלטה קולית) ומעלים את הקובץ.</p>
     <div class="result" id="result">
       <div class="text" id="resText"></div>
       <div class="meta" id="resMeta"></div>
@@ -193,18 +208,20 @@
     <ul class="models" id="models"></ul>
 
     <h3>הורדת מודל</h3>
+    <p class="hint" style="margin:0">בוחרים מודל, ואז "הורד". שגיאות = אחוז המילים השגויות בעברית; זמן = עד שהטקסט מוכן;
+      זיכרון = זיכרון גרפי בזמן שהמודל פעיל. נמדד על Radeon 780M עם 20 הקלטות.</p>
     <div id="presets"></div>
-    <div class="group-label">אחר</div>
-    <div class="presets"><button class="preset" data-id="other"><div class="t">מודל אחר</div>
-      <div class="n">שם של whisper.cpp, ‏owner/repo/file.bin או קישור https</div></button></div>
+    <div class="group-label">מקור אחר</div>
+    <div class="presets"><button class="preset" data-id="other"><div class="t">מודל מותאם</div>
+      <div class="n">שם מודל של whisper.cpp, נתיב owner/repo/file.bin או קישור https</div></button></div>
     <div class="other" id="other">
       <input type="text" id="otherModel" placeholder="large-v3-turbo-q8_0  ·  owner/repo/file.bin  ·  https://…/file.bin">
       <select id="otherQuant" title="המרה אחרי ההורדה">
-        <option value="">בלי המרה</option><option value="q8_0">המרה ל-8 ביט</option><option value="q5_0">המרה ל-5 ביט</option>
+        <option value="">ללא כימות</option><option value="q8_0">כימות ל-Q8_0 (8 ביט)</option><option value="q5_0">כימות ל-Q5_0 (5 ביט)</option>
       </select>
     </div>
     <div class="row">
-      <button class="primary" id="download">הורד</button>
+      <button class="primary" id="download">הורד</button><span class="hint" id="dlWhat"></span>
       <label class="check"><input type="checkbox" id="activate" checked> להפעיל אחרי ההורדה</label>
     </div>
     <div class="job" id="job">
@@ -228,6 +245,19 @@
       <li><b>5</b> · ברירת המחדל של whisper.cpp: שגיאות 7.7%, ‏1.24 שנ'</li>
     </ul>
     <p class="hint" style="margin:6px 0 0">נמדד עם המודל העברי המלא. החלה מפעילה את Whisper מחדש (כ-10 שניות).</p>
+
+    <h3>שמות מ-Home Assistant</h3>
+    <p class="hint" style="margin:0 0 8px" id="hassState"></p>
+    <div class="row" style="margin-top:0">
+      <input type="text" id="hassApi" placeholder="http://192.168.1.10:8123" autocomplete="off">
+      <input type="password" id="hassToken" placeholder="אסימון גישה (long-lived access token)" autocomplete="off">
+      <button class="primary" id="hassOn">הפעל</button>
+      <button class="ghost danger" id="hassOff">כבה</button>
+    </div>
+    <p class="hint" style="margin:10px 0 0">Whisper מקבל כרמז את השמות של המכשירים, החדרים והקומות שחשופים ל-Assist,
+      וכך מזהה טוב יותר שמות לא שגרתיים. זו קריאה בלבד: הוא לא מפעיל שום דבר. השמות מתעדכנים לבד לפני כל תמלול.
+      <b>לא נמדד עדיין בעברית.</b> האסימון: בפרופיל שלכם ב-Home Assistant ← אבטחה ← אסימוני גישה לטווח ארוך. הוא
+      נבדק מול Home Assistant לפני השמירה, ונשמר בקובץ שרק Whisper קורא.</p>
 
     <h3>סיסמה לשינויים</h3>
     <p class="hint" style="margin:0 0 8px" id="pwState"></p>
@@ -273,13 +303,13 @@
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
-const TYPE = { q8_0: "8 ביט", q5_0: "5 ביט", q5_1: "5 ביט", q4_0: "4 ביט", q4_1: "4 ביט", f16: "מלא (16 ביט)", f32: "32 ביט" };
-const PRESET_FILE = {
-  "ivrit-q8_0": "ivrit-large-v3-turbo-q8_0.bin", "ivrit-q5_0": "ivrit-large-v3-turbo-q5_0.bin",
-  "ivrit-f16": "ivrit-large-v3-turbo.bin", "turbo-q8_0": "large-v3-turbo-q8_0.bin",
-  "turbo-q5_0": "large-v3-turbo-q5_0.bin", "turbo-f16": "large-v3-turbo.bin",
-};
-let state = null, preset = "ivrit-q8_0", beamSel = null, jobDismissed = null, timer = null;
+// quantization: the standard short name, and in words
+const TYPE = { q8_0: "Q8_0", q5_0: "Q5_0", q5_1: "Q5_1", q4_0: "Q4_0", q4_1: "Q4_1", f16: "F16", f32: "F32" };
+const BITS = { q8_0: "כימות 8 ביט", q5_0: "כימות 5 ביט", q5_1: "כימות 5 ביט", q4_0: "כימות 4 ביט", q4_1: "כימות 4 ביט",
+               f16: "ללא כימות (16 ביט)", f32: "ללא כימות (32 ביט)" };
+const typeName = (t) => TYPE[t] || t || "";
+// nothing is selected until the user picks a card, so a selection is never mistaken for the active model
+let state = null, preset = null, beamSel = null, jobDismissed = null, timer = null;
 let password = sessionStorage.getItem("whisperPw") || "";
 
 let toastTimer;
@@ -334,19 +364,31 @@ function render() {
   if (busy()) { dot.className = "dot warn"; txt.textContent = s.job.title + "…"; }
   else if (!s.running) { dot.className = "dot err"; txt.textContent = "Whisper לא רץ"; }
   else if (!s.loaded) { dot.className = "dot warn"; txt.textContent = "Whisper עולה…"; }
-  else { dot.className = "dot ok"; txt.textContent = "פעיל · " + (TYPE[s.active_type] || s.active_type || ""); }
+  else { dot.className = "dot ok"; txt.textContent = "פעיל · " + typeName(s.active_type); }
 
   // status tiles
-  $("stModel").textContent = s.active || "—";
-  $("stType").textContent = s.active_type ? (TYPE[s.active_type] || s.active_type) + " · beam " + s.beam : "";
+  const ap = s.presets.find(p => p.file === s.active);
+  $("stModel").textContent = ap ? ap.name : (s.active || "—");
+  $("stType").textContent = s.active_type ? (BITS[s.active_type] || typeName(s.active_type)) + " · beam " + s.beam : "";
   $("stGpu").textContent = (s.gpu || "?").replace(/\s*\(RADV[^)]*\)/, "").replace(/^AMD\s+/, "");
+  const warn = $("vramWarn");
   if (s.vram) {
-    const p = Math.round(s.vram.used_mb * 100 / s.vram.total_mb);
-    $("stVram").textContent = `${mb(s.vram.used_mb)} מתוך ${mb(s.vram.total_mb)}`;
+    const v = s.vram, p = Math.round(v.used_mb * 100 / v.total_mb);
+    const own = v.whisper_mb === null || v.whisper_mb === undefined ? null : v.whisper_mb;
+    $("stVram").textContent = own !== null ? mb(own) : (s.running ? "לא ידוע" : "—");
     $("stVramBar").firstElementChild.style.width = Math.min(100, p) + "%";
-    $("stVramBar").classList.toggle("full", p > 92);
-    $("stGtt").textContent = s.vram.gtt_mb > 200 ? `ועוד ${mb(s.vram.gtt_mb)} מהראם (כל הקונטיינרים יחד)` : "כל הקונטיינרים יחד";
-  } else { $("stVram").textContent = "לא ידוע"; }
+    $("stVramBar").classList.toggle("full", p > 90);
+    $("stGtt").textContent = `בכרטיס כולו: ${mb(v.used_mb)} מתוך ${mb(v.total_mb)}`
+      + (v.gtt_mb > 200 ? `, ועוד ${mb(v.gtt_mb)} מהראם` : "");
+    // nearly full: a model that does not fit spills into normal RAM and gets much slower
+    warn.classList.toggle("show", p > 90);
+    if (p > 90) {
+      const others = own !== null ? Math.max(0, v.used_mb - own) : null;
+      warn.textContent = `הזיכרון הגרפי כמעט מלא: ${mb(v.used_mb)} מתוך ${mb(v.total_mb)}. `
+        + (others !== null ? `‏Whisper תופס ${mb(own)}, ו-${mb(others)} תפוסים בקונטיינרים אחרים על אותו כרטיס (למשל Ollama, או עוד Whisper). ` : "")
+        + "מודל שלא ייכנס יעבור לזיכרון הרגיל ויהיה איטי בהרבה. אפשר לעצור שרת שלא בשימוש, או לעבור למודל קטן יותר.";
+    }
+  } else { $("stVram").textContent = "לא ידוע"; warn.classList.remove("show"); }
   const h = Math.floor(s.uptime / 3600), m = Math.floor(s.uptime / 60) % 60;
   $("stUp").textContent = !s.running ? "לא רץ" : (h ? `${h} שע' ${m} דק'` : `${m} דק'`);
   const v = s.installed || {};
@@ -356,15 +398,21 @@ function render() {
   // models
   const ul = $("models"); ul.innerHTML = "";
   if (!s.models.length) ul.innerHTML = '<li class="hint">אין מודלים בדיסק.</li>';
-  s.models.forEach(md => {
-    const li = document.createElement("li");
-    const n = document.createElement("span"); n.className = "name ltr"; n.textContent = md.file;
-    const t = document.createElement("span"); t.className = "chip q"; t.textContent = TYPE[md.type] || md.type;
+  [...s.models].sort((a, b) => b.active - a.active).forEach(md => {
+    const li = document.createElement("li"); li.className = md.active ? "on" : "";
+    const p = s.presets.find(x => x.file === md.file);
+    const who = document.createElement("div"); who.className = "who";
+    const top = document.createElement("div"); top.className = "top";
+    const n = document.createElement("span"); n.className = "name ltr"; n.textContent = p ? p.name : md.file;
+    top.append(n);
+    if (md.active) { const a = document.createElement("span"); a.className = "chip active"; a.textContent = "פעיל"; top.append(a); }
+    const f = document.createElement("span"); f.className = "file";
+    f.textContent = (BITS[md.type] || typeName(md.type)) + " · ";
+    const fn = document.createElement("span"); fn.className = "ltr"; fn.textContent = md.file; f.append(fn);
+    who.append(top, f);
     const z = document.createElement("span"); z.className = "size ltr"; z.textContent = mb(md.size_mb);
-    li.append(n, t, z);
-    if (md.active) {
-      const a = document.createElement("span"); a.className = "chip active"; a.textContent = "פעיל"; li.append(a);
-    } else {
+    li.append(who, z);
+    if (!md.active) {
       const go = document.createElement("button"); go.className = "ghost"; go.textContent = "הפעל"; go.disabled = busy();
       go.onclick = () => run("activate", { file: md.file }, `עובר ל-${md.file}. Whisper יופעל מחדש.`);
       const del = document.createElement("button"); del.className = "ghost danger"; del.textContent = "מחק"; del.disabled = busy();
@@ -382,23 +430,25 @@ function render() {
   // presets
   const box = $("presets");
   if (!box.childElementCount) {
-    for (const [g, label] of [["he", "עברית (ivrit-ai)"], ["all", "כל השפות (Whisper turbo)"]]) {
+    for (const [g, label] of [["he", "מכוונים לעברית · ivrit-ai"], ["all", "רב-לשוניים · OpenAI Whisper"]]) {
       const l = document.createElement("div"); l.className = "group-label"; l.textContent = label;
       const grid = document.createElement("div"); grid.className = "presets";
       s.presets.filter(p => p.group === g).forEach(p => {
         const b = document.createElement("button"); b.className = "preset"; b.dataset.id = p.id;
-        b.innerHTML = '<div class="t"><span></span><span class="chip"></span></div><div class="n"></div>';
-        b.querySelector(".t span").textContent = p.label;
+        b.innerHTML = '<div class="t"><span class="ltr"></span><span class="chip"></span></div><div class="kind"></div><div class="n"></div>';
+        b.querySelector(".t span").textContent = p.name;
         b.querySelector(".chip").textContent = mb(p.size_mb);
-        b.querySelector(".n").textContent = p.note;
+        b.querySelector(".kind").textContent = p.kind;
+        if (p.best) { const r = document.createElement("span"); r.className = "best"; r.textContent = " · מומלץ"; b.querySelector(".kind").append(r); }
+        b.querySelector(".n").textContent = `שגיאות ${p.wer} · ‏${p.sec} שנ' · זיכרון ${p.vram}`;
         grid.appendChild(b);
       });
       box.append(l, grid);
     }
     document.querySelectorAll(".preset").forEach(b => b.onclick = () => { preset = b.dataset.id; drawPresets(); });
   }
-  drawPresets();
   $("download").disabled = busy();
+  drawPresets();
 
   // job
   const j = s.job, jb = $("job");
@@ -427,6 +477,15 @@ function render() {
     : password
       ? "פעילה. הלשונית הזו פתוחה לשינויים, כי הסיסמה כבר הוזנה בה. \"נעל\" יבקש אותה שוב."
       : "פעילה: הורדה, מחיקה, מעבר מודל ושינוי הגדרות מבקשים סיסמה. המצב והניסוי פתוחים.";
+  $("hassState").textContent = s.hass_names
+    ? `פעיל: Whisper קורא את השמות מ-${s.hass_api}. אפשר להחליף כתובת או אסימון, או לכבות.`
+    : "כבוי. כדי להפעיל: כתובת Home Assistant ואסימון גישה.";
+  if (s.hass_names && !$("hassApi").value && document.activeElement !== $("hassApi"))
+    $("hassApi").value = s.hass_api.replace(/\/api$/, "");
+  $("hassOn").textContent = s.hass_names ? "עדכן" : "הפעל";
+  $("hassOn").disabled = busy();
+  $("hassOff").style.display = s.hass_names ? "" : "none";
+  $("hassOff").disabled = busy();
   $("pwOff").style.display = s.password ? "" : "none";
   $("pwLock").style.display = s.password && password ? "" : "none";
   $("pwSet").textContent = s.password ? "שנה סיסמה" : "הגדר סיסמה";
@@ -434,26 +493,40 @@ function render() {
 }
 
 function drawPresets() {
-  const onDisk = new Set((state ? state.models : []).map(m => m.file));
-  // the selection moves off a model that is already on disk (e.g. after a download)
-  if (PRESET_FILE[preset] && onDisk.has(PRESET_FILE[preset])) {
-    const free = Object.keys(PRESET_FILE).find(id => !onDisk.has(PRESET_FILE[id]));
-    preset = free || "other";
-  }
+  const models = state ? state.models : [];
+  const fileOf = (id) => ((state && state.presets.find(x => x.id === id)) || {}).file;
+  // a model that is already on disk cannot be picked (e.g. right after its download)
+  if (preset && preset !== "other" && models.some(m => m.file === fileOf(preset))) preset = null;
   document.querySelectorAll(".preset").forEach(b => {
-    const f = PRESET_FILE[b.dataset.id];
-    b.disabled = !!(f && onDisk.has(f));
-    b.classList.toggle("sel", b.dataset.id === preset && !b.disabled);
-    const chip = b.querySelector(".chip"), p = state && state.presets.find(x => x.id === b.dataset.id);
-    if (chip && p) chip.textContent = b.disabled ? "כבר בדיסק" : mb(p.size_mb);
+    const p = state && state.presets.find(x => x.id === b.dataset.id);
+    const m = p && models.find(x => x.file === p.file);
+    b.disabled = !!m;
+    b.classList.toggle("cur", !!(m && m.active));
+    b.classList.toggle("sel", b.dataset.id === preset);
+    const chip = b.querySelector(".chip");
+    if (chip && p) {
+      chip.textContent = !m ? mb(p.size_mb) : m.active ? "פעיל" : "מותקן";
+      chip.classList.toggle("active", !!(m && m.active));
+    }
+    b.title = !m ? "" : m.active ? "זה המודל הפעיל עכשיו" : "כבר בדיסק: מפעילים אותו מהרשימה למעלה";
   });
   $("other").classList.toggle("show", preset === "other");
+  const p = preset && preset !== "other" && state && state.presets.find(x => x.id === preset);
+  $("dlWhat").textContent = p ? `${p.name} · ${mb(p.size_mb)}` : preset === "other" ? "" : "בחרו מודל מהרשימה";
+  if (!busy()) $("download").disabled = !preset;
 }
 
+let lastJob = null;
 async function load() {
   clearTimeout(timer);
   try { state = await (await fetch("api/state", { cache: "no-store" })).json(); }
   catch (e) { state = null; }
+  // an action just ended: say how, wherever on the page you are (its box is in the models card)
+  const j = state && state.job;
+  if (j && lastJob && lastJob.id === j.id && lastJob.state === "running" && j.state !== "running")
+    toast(j.state === "error" ? "נכשל: " + j.error : j.state === "cancelled" ? "בוטל." : j.msg,
+          j.state === "done" ? "ok" : "err");
+  lastJob = j ? { id: j.id, state: j.state } : null;
   render();
   timer = setTimeout(load, busy() ? 1500 : 10000);
 }
@@ -515,6 +588,17 @@ $("download").onclick = () => {
 $("jobCancel").onclick = () => post("api/cancel").then(s => { state = s; render(); }).catch(e => toast(e.message, "err"));
 document.querySelectorAll("#beam button").forEach(b => b.onclick = () => { beamSel = b.dataset.v; render(); });
 $("beamApply").onclick = () => run("beam", { beam: beamSel }, `beam ${beamSel}: Whisper יופעל מחדש`);
+$("hassOn").onclick = async () => {
+  const api = $("hassApi").value.trim(), token = $("hassToken").value.trim();
+  if (!api) return toast("כתבו את הכתובת של Home Assistant", "err");
+  if (!token) return toast("הדביקו אסימון גישה", "err");
+  await run("hass", { on: true, api, token }, "בודק את האסימון ומפעיל את Whisper מחדש…");
+  $("hassToken").value = "";
+};
+$("hassOff").onclick = () => {
+  if (!confirm("לכבות את השמות מ-Home Assistant? ‏Whisper יופעל מחדש, והאסימון יימחק מהקונטיינר.")) return;
+  run("hass", { on: false }, "מכבה את השמות. Whisper יופעל מחדש");
+};
 // After saving or removing the password the page reloads. An action in progress runs on the server and
 // continues; after the reload its progress is shown again. So only a warning, no block.
 function okToReload() {

@@ -1,0 +1,47 @@
+name: Hebrew TTS
+version: 1.1.0
+slug: hebrew_tts
+description: Local Hebrew text-to-speech (BlueTTS, Piper + Phonikud, Kokoro) over the Wyoming protocol
+url: https://github.com/start-life/Home-Assistant/tree/main/hebrew-tts-addon
+arch:
+  - amd64
+  - aarch64
+init: false
+# Only to clear the "delete models" option after the models are deleted
+hassio_api: true
+discovery:
+  - wyoming
+# The engines' files (up to ~2.9 GB) can be downloaded again: keep them out of the backups.
+# The settings (settings.json, web.json) are backed up.
+backup_exclude:
+  - "*/bluev3"
+  - "*/phonikud"
+  - "*/piper-phonikud"
+  - "*/kokoro"
+  - "*/cache"
+ingress: true
+ingress_port: 10201
+panel_icon: mdi:account-voice
+panel_title: קול עברי
+options:
+  bluetts: true
+  phonikud: false
+  kokoro: false
+  delete_models: []
+  update_voices: true
+  threads: 0
+  debug_logging: false
+schema:
+  bluetts: bool
+  phonikud: bool
+  kokoro: bool
+  delete_models:
+    - "list(BlueTTS|Piper + Phonikud|Kokoro)"   # the names of the toggles above
+  update_voices: bool
+  threads: int(0,16)
+  debug_logging: bool
+ports:
+  10200/tcp: null
+ports_description:
+  10200/tcp: Wyoming (only for servers outside Home Assistant)
+homeassistant: 2024.1.0

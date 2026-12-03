@@ -1,0 +1,70 @@
+#!/command/with-contenv bashio
+# vim: ft=bash
+# shellcheck shell=bash
+# ==============================================================================
+# Brings the engines in line with the add-on's options, before the server starts:
+#   on              -> downloaded on the first start, checked for updates on later starts
+#   off             -> nothing happens: its files stay, so turning it on again needs no download
+#   "delete models" -> deleted, if it is off; then the option is cleared
+# The files are in /data (bluev3, phonikud, piper-phonikud, kokoro); backups leave them out.
+# ==============================================================================
+readonly server=(/opt/hebrew-tts/.venv/bin/python /opt/hebrew-tts/server.py --models /data/bluev3)
+readonly log=/tmp/engines.log
+export HF_HUB_DISABLE_PROGRESS_BARS=1 HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_OFFLINE=0 XDG_CACHE_HOME=/data/cache
+
+declare -a on=()
+for option in bluetts phonikud kokoro; do
+    if bashio::config.true "${option}"; then on+=("${option/bluetts/blue}"); fi
+done
+
+if [[ ${#on[@]} -eq 0 ]]; then
+    bashio::exit.nok "No engine is turned on. Turn on at least one in the add-on's options."
+fi
+
+# Runs server.py and prints its output as it comes (the download progress), without the HTTP noise;
+# returns its exit code
+run_server() {
+    local rc
+    { "${server[@]}" "$@" 2>&1 && echo 0 >"${log}" || echo "$?" >"${log}"; } \
+        | grep --line-buffered -vE 'HTTP Request|Fetching [0-9]+ files|unauthenticated requests|^$' || true
+    rc="$(cat "${log}" 2>/dev/null)"
+    rm -f "${log}"
+    return "${rc:-1}"
+}
+
+# ---- delete models ----
+# The list shows the engines by name; the option behind each name and the server's engine id
+declare -A toggle=([BlueTTS]=bluetts ["Piper + Phonikud"]=phonikud [Kokoro]=kokoro)
+declare -A engine=([BlueTTS]=blue ["Piper + Phonikud"]=phonikud [Kokoro]=kokoro)
+declare -a remove=()
+mapfile -t delete < <(bashio::config 'delete_models' | grep -vx 'null')
+for name in "${delete[@]}"; do
+    [[ -z "${name}" || -z "${toggle[${name}]:-}" ]] && continue
+    if bashio::config.true "${toggle[${name}]}"; then
+        bashio::log.warning "${name} is on, so it was not deleted. Turn it off, then choose it in \"delete models\" again."
+    else
+        remove+=("${engine[${name}]}")
+    fi
+done
+if [[ ${#remove[@]} -gt 0 ]]; then
+    run_server --remove "$(IFS=,; echo "${remove[*]}")" || true
+fi
+if [[ ${#delete[@]} -gt 0 ]]; then
+    set_option=bashio::app.option                          # bashio::addon.option before 2026
+    declare -F "${set_option}" >/dev/null || set_option=bashio::addon.option
+    "${set_option}" 'delete_models' '^[]' >/dev/null \
+        || bashio::log.warning "Could not clear \"delete models\" in the options - clear it by hand."
+fi
+
+# ---- download / update the engines that are on ----
+flags=(--fetch "$(IFS=,; echo "${on[*]}")")
+if bashio::config.true 'update_voices'; then
+    bashio::log.info "Engines on: ${on[*]} - downloading what is missing and checking for updates"
+else
+    bashio::log.info "Engines on: ${on[*]} - downloading what is missing (checking for updates is off)"
+    flags+=(--missing-only)
+fi
+if ! run_server "${flags[@]}"; then
+    bashio::log.warning "Not every engine could be downloaded (no internet?). The server starts with what is there."
+fi
+bashio::log.info "Engine files on the disk: $(du -sh /data 2>/dev/null | cut -f1)"

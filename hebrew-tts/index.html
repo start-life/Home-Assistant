@@ -124,6 +124,21 @@
                 color: var(--muted); transition: all .15s; white-space: nowrap; }
   .seg button.on { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
   .field .hint { margin-top: 6px; }
+  .field.off { opacity: .45; }
+
+  /* engines */
+  .eng { display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .eng:first-child { border-top: 0; padding-top: 0; }
+  .eng .body { flex: 1; min-width: 0; }
+  .eng .title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 600; }
+  .eng .about { color: var(--text); font-size: .9rem; margin: 2px 0; }
+  .eng .meta { color: var(--muted); font-size: .8rem; }
+  .eng .error { color: var(--err); font-size: .85rem; margin-top: 4px; }
+  .eng .actions { display: flex; gap: 6px; flex: none; align-items: center; }
+  .tag { font-size: .75rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--surface-2);
+         color: var(--muted); }
+  .tag.ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
+  .tag.warn { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
 
   /* save bar */
   .savebar { position: fixed; inset-inline: 0; bottom: 0; display: flex; justify-content: center; padding: 12px 16px;
@@ -152,6 +167,8 @@
   .ghost-btn { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 7px 14px; font-size: .9rem; }
   .ghost-btn:hover { border-color: var(--accent); color: var(--accent); }
   .ghost-btn.danger:hover { border-color: var(--err); color: var(--err); }
+  .ghost-btn.blocked { opacity: .55; }
+  .ghost-btn.blocked:hover { border-color: var(--line); color: inherit; }
   code.inline { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; direction: ltr; unicode-bidi: isolate; }
   dialog { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--text); padding: 20px; width: min(360px, 90vw); }
   dialog::backdrop { background: rgba(0,0,0,.35); }
@@ -233,10 +250,10 @@
         <input type="range" id="speed" min="0.5" max="1.5" step="0.05">
         <div class="scale"><span>איטי <b>×0.5</b></span><span>טבעי <b>×1.0</b></span><span>מהיר <b>×1.5</b></span></div>
       </div>
-      <div class="field">
+      <div class="field" id="stepsField">
         <div class="field-top"><span class="field-label">צעדים</span><span class="badge" id="stepsV"></span></div>
         <div class="seg" id="steps"></div>
-        <div class="hint">יותר צעדים: צליל נקי יותר, עיבוד ארוך יותר. 16 מומלץ.</div>
+        <div class="hint">יותר צעדים: צליל נקי יותר, עיבוד ארוך יותר. 16 מומלץ. רק ב-BlueTTS.</div>
       </div>
       <div class="field">
         <div class="field-top"><label for="pause">הפסקה בין משפטים</label><span class="badge" id="pauseV"></span></div>
@@ -248,15 +265,23 @@
         <input type="range" id="volume" min="0.5" max="1.5" step="0.05">
         <div class="scale"><span>שקט <b>50%</b></span><span>רגיל <b>100%</b></span><span>חזק <b>150%</b></span></div>
       </div>
-      <div class="field">
+      <div class="field" id="precisionField">
         <div class="field-top"><span class="field-label">דיוק המודל</span></div>
         <div class="seg" id="precision">
           <button data-v="int8">int8 · חסכוני</button>
           <button data-v="fp32">fp32 · מלא</button>
         </div>
-        <div class="hint">נשמעים כמעט אותו דבר. int8 מהיר בערך פי 1.5. החלפה טוענת את המודל מחדש (כ-10 שניות), אחרי שמירה.</div>
+        <div class="hint">נשמעים כמעט אותו דבר. int8 מהיר בערך פי 1.5. החלפה טוענת את המודל מחדש (כ-10 שניות), אחרי שמירה. רק ב-BlueTTS.</div>
       </div>
     </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>מנועי הקראה</h2><span class="hint" id="engHint"></span></div>
+    <div id="engines"></div>
+    <p class="hint" style="margin:12px 0 0">כמה מנועים יכולים להיות פעילים יחד, וכל אחד נטען לזיכרון רק כשמשתמשים בקול שלו.
+      מנוע כבוי שומר את הקבצים, כך שהפעלה מחדש לא מורידה אותו שוב. מוחקים רק מנוע כבוי.
+      אחרי שינוי, כדי ש-Home Assistant יראה את רשימת הקולות החדשה: מכשירים ושירותים ← Wyoming Protocol ← ⋮ ← <b>טעינה מחדש</b>.</p>
   </section>
 
   <section class="card">
@@ -300,7 +325,9 @@ data:
     <div class="details-body"><dl class="about" id="about"></dl></div>
   </details>
 
-  <footer>המודל: <a href="https://github.com/maxmelichov/BlueTTS" target="_blank" rel="noopener">BlueTTS</a> (MIT) ·
+  <footer>המנועים: <a href="https://github.com/maxmelichov/BlueTTS" target="_blank" rel="noopener">BlueTTS</a> (MIT) ·
+    <a href="https://github.com/thewh1teagle/phonikud" target="_blank" rel="noopener">Phonikud</a> ·
+    <a href="https://huggingface.co/thewh1teagle/kokoro-hebrew-nc" target="_blank" rel="noopener">Kokoro</a> ·
     <a href="https://github.com/start-life/Home-Assistant" target="_blank" rel="noopener">start-life/Home-Assistant</a></footer>
 </main>
 
@@ -334,10 +361,12 @@ const EXAMPLES = [
 ];
 const KEYS = ["voice", "speed", "steps", "precision", "pause", "volume"];
 let state = null, saved = null, cur = null, history = [], pollTimer = null, restarting = false, busy = false;
-let password = sessionStorage.getItem("ttsPw") || "", leaving = false;
+let password = sessionStorage.getItem("ttsPw") || "", leaving = false, voicesSig = "", prevJobs = {};
 
 const fmt = (n) => String(Math.round(n * 100) / 100);
 const voiceName = (id) => (state.voices.find(v => v.id === id) || {}).name || id;
+const engineOf = (id) => (state.voices.find(v => v.id === id) || {}).engine || "blue";
+const engineName = (id) => (state.engines.find(e => e.id === id) || {}).name || id;
 const dirty = () => saved && cur && KEYS.some(k => cur[k] !== saved[k]);
 
 let toastTimer;
@@ -346,15 +375,23 @@ function toast(text, kind = "ok") {
   $("toast").querySelector(".dot").className = "dot " + kind;
   $("toast").classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 3500);
+  // long messages stay longer, so there is time to read them
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), Math.max(3500, text.length * 70));
 }
 
 /* ---------- render ---------- */
 function renderVoices() {
   const box = $("voices"); box.innerHTML = "";
-  for (const [g, label] of [["m", "גברים"], ["f", "נשים"], ["", "אחרים"]]) {
-    const vs = state.voices.filter(v => v.gender === g);
-    if (!vs.length) continue;
+  const engines = [...new Set(state.voices.map(v => v.engine))];
+  const groups = [];
+  for (const e of engines) {
+    const prefix = engines.length > 1 ? engineName(e) + " · " : "";
+    for (const [g, label] of [["m", "גברים"], ["f", "נשים"], ["", "אחרים"]]) {
+      const vs = state.voices.filter(v => v.engine === e && v.gender === g);
+      if (vs.length) groups.push([prefix + label, vs]);
+    }
+  }
+  for (const [label, vs] of groups) {
     const l = document.createElement("div"); l.className = "group-label"; l.textContent = label;
     const grid = document.createElement("div"); grid.className = "voices";
     for (const v of vs) {
@@ -394,6 +431,8 @@ function sync() {   // cur -> controls
   for (const id of SLIDERS) if (document.activeElement !== $(id)) $(id).value = cur[id];
   $("steps").querySelectorAll("button").forEach(b => b.classList.toggle("on", parseInt(b.dataset.v, 10) === cur.steps));
   $("precision").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === cur.precision));
+  const blue = engineOf(cur.voice) === "blue";
+  $("stepsField").classList.toggle("off", !blue); $("precisionField").classList.toggle("off", !blue);
   $("speedV").textContent = "×" + fmt(cur.speed);
   $("stepsV").textContent = cur.steps;
   $("pauseV").textContent = fmt(cur.pause) + " שנ'";
@@ -409,7 +448,7 @@ function showStatus() {
   if (!state) { cls = restarting ? "warn" : "err"; text = restarting ? "השרת עולה מחדש…" : "אין חיבור לשרת"; }
   else if (state.error) { cls = "err"; text = "שגיאה: " + state.error; }
   else if (state.loading) { cls = "warn"; text = "טוען את המודל…"; }
-  else text = `פעיל · ${state.loaded} · ${state.requests} הקראות`;
+  else text = `פעיל · ${state.loaded || "ממתין לבקשה"} · ${state.requests} הקראות`;
   dot.className = "dot " + cls; txt.textContent = text;
   $("speak").disabled = busy || !state || !!state.loading;
 }
@@ -417,6 +456,7 @@ function showStatus() {
 function renderAbout() {
   const v = state.versions || {}, h = Math.floor(state.uptime / 3600), m = Math.floor(state.uptime / 60) % 60;
   const rows = [["hebrew-tts", state.version], ["blue-onnx", v["blue-onnx"]], ["renikud-plus", v["renikud-plus"]],
+    ...["phonikud", "piper-onnx", "kokoro-onnx"].filter(p => v[p]).map(p => [p, v[p]]),
     ["onnxruntime", v["onnxruntime"]], ["wyoming", v["wyoming"]], ["Wyoming", state.wyoming],
     ["איכות שמע", state.sample_rate + " Hz"], ["פעיל", h ? `${h} שעות ${m} דק'` : `${m} דק'`]];
   $("about").innerHTML = "";
@@ -425,6 +465,93 @@ function renderAbout() {
     const dd = document.createElement("dd"); dd.textContent = val || "?";
     $("about").append(dt, dd);
   });
+}
+
+function renderEngines() {
+  const box = $("engines"); box.innerHTML = "";
+  $("engHint").textContent = state.managed ? "מפעילים ומכבים באפשרויות התוסף" : "";
+  const busyJob = state.engines.some(e => e.job);
+  const active = state.engines.filter(e => e.active).length;
+  // blocked = [reason]: the button stays clickable and says why instead of doing nothing
+  const button = (text, cls, action, e, blocked) => {
+    const b = document.createElement("button"); b.className = "ghost-btn" + (cls ? " " + cls : "") + (blocked ? " blocked" : "");
+    b.textContent = text; b.disabled = busyJob;
+    if (blocked) { b.title = blocked; b.setAttribute("aria-disabled", "true"); }
+    b.onclick = () => blocked ? toast(blocked, "warn") : engineAction(e, action); return b;
+  };
+  for (const e of state.engines) {
+    const row = document.createElement("div"); row.className = "eng";
+    const body = document.createElement("div"); body.className = "body";
+    const title = document.createElement("div"); title.className = "title";
+    const name = document.createElement("span"); name.textContent = e.name;
+    const tag = document.createElement("span");
+    if (e.job === "download") {
+      tag.className = "tag warn";
+      tag.textContent = `מוריד… ${Math.round(e.bytes / 1e6)}MB מתוך כ-${e.download}`;
+    } else if (e.installed && e.active) {
+      tag.className = "tag ok"; tag.textContent = `פעיל · ${e.voices} קולות` + (e.loaded ? " · בזיכרון" : "");
+    } else if (e.installed) {
+      tag.className = "tag"; tag.textContent = `כבוי · מותקן (${e.voices} קולות)`;
+    } else if (e.partial) {
+      tag.className = "tag warn"; tag.textContent = "ההורדה לא הושלמה";
+    } else {
+      tag.className = "tag"; tag.textContent = "לא מותקן";
+    }
+    title.append(name, tag);
+    const about = document.createElement("div"); about.className = "about"; about.textContent = e.about;
+    const meta = document.createElement("div"); meta.className = "meta";
+    meta.textContent = `הורדה ${e.download} · זיכרון כ-${e.ram} · רישיון: ${e.license}`;
+    body.append(title, about, meta);
+    if (e.error) { const er = document.createElement("div"); er.className = "error"; er.textContent = "ההורדה נכשלה: " + e.error; body.append(er); }
+    const actions = document.createElement("div"); actions.className = "actions";
+    if (!e.job) {
+      if (!state.managed) {
+        if (!e.installed) actions.append(button(e.partial ? "הורד שוב" : "הורד", "", "download", e));
+        else if (e.active) actions.append(button("כבה", "", "disable", e,
+          active < 2 ? `אי אפשר לכבות את ${e.name}: זה המנוע היחיד שפעיל, ובלעדיו אין הקראה. מפעילים קודם מנוע אחר, ואז מכבים את זה.` : ""));
+        else actions.append(button("הפעל", "", "enable", e));
+      }
+      // Only an engine that is off can be deleted
+      if ((e.installed && !e.active) || e.partial) actions.append(button("מחק", "danger", "delete", e));
+    }
+    row.append(body, actions); box.appendChild(row);
+  }
+}
+
+async function engineAction(e, action) {
+  if (action === "delete" &&
+      !confirm(`למחוק את ${e.name}?
+
+הקבצים שלו יימחקו מהדיסק. כדי להשתמש בו שוב צריך להוריד אותו מחדש (${e.download}).`)) return;
+  try {
+    state = await post("api/engine", { id: e.id, action });
+    const done = { download: [`מוריד את ${e.name}…`, "warn"], enable: [`${e.name} פעיל. ב-Home Assistant: טעינה מחדש של Wyoming כדי לראות את הקולות`],
+                   disable: [`${e.name} כבוי. הקבצים נשמרו, ואפשר להפעיל אותו שוב בלי הורדה`], delete: [`${e.name} נמחק`] }[action];
+    toast(...done);
+    afterState();
+  } catch (err) { if (err.message !== "בוטל") toast(err.message, "err"); }
+}
+
+// A download that ended since the last poll: tell, and show the new voices
+function afterState() {
+  for (const e of state.engines) {
+    if (prevJobs[e.id] && !e.job) {
+      if (e.error) toast(`ההורדה של ${e.name} נכשלה`, "err");
+      else toast(`${e.name} הותקן והופעל. ב-Home Assistant: טעינה מחדש של Wyoming כדי לראות את הקולות`);
+    }
+    prevJobs[e.id] = e.job;
+  }
+  const sig = state.voices.map(v => v.id).join();
+  if (saved && sig !== voicesSig) {
+    voicesSig = sig;
+    renderVoices();
+    if (!state.voices.some(v => v.id === saved.voice)) saved.voice = state.settings.voice;
+    if (!state.voices.some(v => v.id === cur.voice)) cur.voice = state.settings.voice;
+    sync();
+  }
+  renderEngines(); renderAbout(); showStatus(); renderPw();
+  clearTimeout(pollTimer);
+  pollTimer = setTimeout(load, state.loading || state.engines.some(e => e.job) ? 2000 : 15000);
 }
 
 /* ---------- server ---------- */
@@ -440,16 +567,16 @@ async function load() {
   }
   if (restarting && !state.loading) { restarting = false; toast("המודל נטען (" + state.loaded + ")"); }
   if (!saved) {
+    voicesSig = state.voices.map(v => v.id).join();
     renderVoices();
     renderSeg($("steps"), state.steps, "steps");
     $("precision").querySelectorAll("button").forEach(b => b.onclick = () => { cur.precision = b.dataset.v; sync(); });
     saved = Object.assign({}, state.settings); cur = Object.assign({}, saved);
     try { $("port").textContent = new URL(state.wyoming.replace("tcp://", "http://")).port || "10200"; } catch (e) {}
-    $("host").textContent = location.hostname;
+    $("host").textContent = state.host || location.hostname;
     sync();
   }
-  renderAbout(); showStatus(); renderPw();
-  pollTimer = setTimeout(load, state.loading ? 2000 : 15000);
+  afterState();
 }
 
 /* ---------- password ---------- */
@@ -528,7 +655,7 @@ async function speak(text, voice, tag) {
     const url = URL.createObjectURL(await r.blob());
     const item = {
       url, text: tag || text,
-      voice: `${voiceName(body.voice)} · ×${fmt(cur.speed)} · ${cur.steps} צעדים`,
+      voice: `${voiceName(body.voice)} · ×${fmt(cur.speed)}` + (engineOf(body.voice) === "blue" ? ` · ${cur.steps} צעדים` : ""),
       time: `נוצר ב-${r.headers.get("X-Synth-Seconds")} שנ' · ${r.headers.get("X-Audio-Seconds")} שנ' דיבור`,
       name: `${body.voice}-x${fmt(cur.speed)}-${cur.steps}steps-${new Date().toTimeString().slice(0, 8).replace(/:/g, "")}.wav`,
     };

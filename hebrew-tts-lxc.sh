@@ -16,6 +16,11 @@ BACKTITLE="Proxmox VE - Hebrew text-to-speech LXC (BlueTTS)"
 REPO_RAW="https://raw.githubusercontent.com/start-life/Home-Assistant/main"
 MODEL_REPO="notmax123/BlueV3-onnx"
 SERVER_FILES="server.py index.html"
+# The optional engines' packages. Both declare an older Python as their limit but run on 3.14 (tested),
+# so they are installed without that check - and without their dependencies, which would pull in
+# PyTorch (several GB) or a second copy of phonemizer.
+PHONIKUD_VERSION="0.4.1"
+KOKORO_VERSION="0.6.1"
 
 # ---------- output helpers ----------
 GN=$'\e[32m'; YW=$'\e[33m'; RD=$'\e[31m'; BL=$'\e[36m'; CL=$'\e[0m'
@@ -51,6 +56,7 @@ VOICE="${VOICE:-david}"
 SPEED="${SPEED:-1.15}"
 STEPS="${STEPS:-16}"
 PRECISION="${PRECISION:-int8}"         # int8 | fp32
+EXTRA_ENGINES="${EXTRA_ENGINES:-}"     # optional engines to download too: phonikud,kokoro (also later, on the page)
 SERVER_SRC="${SERVER_SRC:-}"           # local folder with server.py + index.html (testing); empty = GitHub
 YES="${YES:-0}"                        # 1 = no menus: install with defaults / env values
 
@@ -88,6 +94,13 @@ default_storages() {
   fi
   [[ -n "$STORAGE" ]] || die "No active storage that supports containers (rootdir) was found"
   [[ -n "$TEMPLATE_STORAGE" ]] || die "No active storage that supports templates (vztmpl) was found"
+}
+
+check_engines() {
+  local e
+  for e in ${EXTRA_ENGINES//,/ }; do
+    [[ "$e" == phonikud || "$e" == kokoro ]] || die "EXTRA_ENGINES: unknown engine '$e' (phonikud, kokoro)"
+  done
 }
 
 check_voice_settings() {
@@ -204,9 +217,9 @@ advanced_settings() {
   done
 
   ask_number CORES "CPU cores" "Number of CPU cores. The voice is computed on the CPU, so more\ncores answer faster (measured: a short sentence ~0.7 s on 6 cores\nwith 16 steps). The cores are shared, not reserved. Default: 4" 1
-  ask_number RAM "Memory" "RAM limit in MB. This is a ceiling, not a reservation.\nThe server uses ~1.9 GB (int8) or ~2.2 GB (fp32).\nDefault: 3072" 2560
+  ask_number RAM "Memory" "RAM limit in MB. This is a ceiling, not a reservation.\nThe server uses ~1.9 GB (int8) or ~2.2 GB (fp32), plus ~0.6 GB\nfor Piper + Phonikud and ~0.8 GB for Kokoro once their voices are used.\nDefault: 3072 (4096 with the extra engines)" 2560
   ask_number SWAP "Swap" "Swap in MB:" 0
-  ask_number DISK "Disk size" "Disk size in GB.\nSystem ~1 GB, Python packages ~0.3 GB, voices + Hebrew\npronunciation model ~1.8 GB. Default: 8" 5
+  ask_number DISK "Disk size" "Disk size in GB.\nSystem ~1 GB, Python packages ~0.3 GB, BlueTTS ~1.8 GB,\nPiper + Phonikud ~0.5 GB, Kokoro ~0.6 GB. Default: 8" 5
 
   pick_storage rootdir STORAGE "Container disk storage"
   pick_storage vztmpl TEMPLATE_STORAGE "Template storage"
@@ -310,6 +323,22 @@ voice_settings() {
   PRECISION=$(wt --title "Precision" --radiolist "\nPrecision of the main model part:" 13 72 2 \
     "int8" "Recommended: ~1.9 GB RAM, ~1.5x faster" "$(radio "$PRECISION" int8)" \
     "fp32" "Original: ~2.2 GB RAM" "$(radio "$PRECISION" fp32)") || cancelled
+
+  engine_settings
+}
+
+engine_settings() {
+  local val text
+  text="\nBlueTTS is always installed: it sounded the most natural in the tests.\n"
+  text+="Two more Hebrew engines can be downloaded too, to compare or for less RAM.\n"
+  text+="Each one can also be downloaded or deleted later, on the settings page.\n\n"
+  text+="Space = select, Enter = continue"
+  val=$(wt --title "More engines (optional)" --separate-output --checklist "$text" 18 78 2 \
+    "phonikud" "Piper + Phonikud: 3 voices, 4x faster, 0.5 GB, non-commercial" \
+      "$([[ ",$EXTRA_ENGINES," == *,phonikud,* ]] && echo ON || echo OFF)" \
+    "kokoro" "Kokoro: 1 voice, 0.6 GB, non-commercial" \
+      "$([[ ",$EXTRA_ENGINES," == *,kokoro,* ]] && echo ON || echo OFF)") || cancelled
+  EXTRA_ENGINES="$(echo "$val" | paste -sd, -)"
 }
 
 summary_text() {
@@ -322,6 +351,7 @@ Ports:       Wyoming $PORT, settings page $([[ "$WEB_PORT" == 0 ]] && echo "off"
 Root login:  $([[ -n "$ROOT_PW" ]] && echo "password" || echo "automatic console login")
 
 Engine:      BlueTTS (blue-onnx $BLUE_VERSION), voices $MODEL_REPO
+More:        $([[ -n "$EXTRA_ENGINES" ]] && echo "${EXTRA_ENGINES//,/, } (downloaded too)" || echo "none (can be downloaded later on the settings page)")
 Voice:       ${VOICE_HE[$VOICE]:-$VOICE} ($VOICE), speed $SPEED, $STEPS steps, $PRECISION
              (all changeable later on the settings page)
 EOF
@@ -404,6 +434,30 @@ make_venv() { # dir
   quiet "$1/.venv/bin/pip" install -q "blue-onnx==$BLUE_VERSION" wyoming huggingface_hub
   "$1/.venv/bin/python" -c "import blue_onnx, wyoming" || { echo "ERROR: the Python packages did not install"; exit 3; }
 }
+
+# The optional engines' packages (~30 MB; their voices are downloaded separately, only when chosen)
+install_extras() { # dir
+  quiet "$1/.venv/bin/pip" install -q phonikud-onnx piper-onnx colorlog regex
+  quiet "$1/.venv/bin/pip" install -q --no-deps --ignore-requires-python \
+    "phonikud==$PHONIKUD_VERSION" "kokoro-onnx==$KOKORO_VERSION"
+  "$1/.venv/bin/python" -c "import phonikud, phonikud_onnx, piper_onnx, kokoro_onnx" \
+    || echo "WARNING: the packages of the extra engines did not install - BlueTTS works, the others will not"
+}
+
+# Downloads or updates optional engines with the server itself (the same code as the settings page).
+# Not fatal: BlueTTS keeps working, and the engine can be downloaded again from the page.
+fetch_extras() { # dir engines [--installed-only]
+  [[ -n "$2" ]] || return 0
+  local rc=0 log=/root/hebrew-tts-fetch.log
+  echo "==> Extra engines: $2"
+  HF_HUB_DISABLE_PROGRESS_BARS=1 HF_HUB_OFFLINE=0 XDG_CACHE_HOME="$DATA_DIR/cache" \
+    "$1/.venv/bin/python" "$1/server.py" --models "$MODELS" --fetch "$2" ${3:-} >"$log" 2>&1 || rc=$?
+  grep -vE 'HTTP Request|Fetching [0-9]+ files' "$log" | sed 's/^/    /' || true
+  rm -f "$log"
+  [[ "$rc" == 0 ]] || echo "WARNING: not all extra engines were downloaded - try again from the settings page"
+}
+
+blue_installed() { [[ -s "$MODELS/onnx/text_encoder.onnx" ]]; }
 
 # Downloads (or updates) the voice bundle. Unchanged files are not downloaded again.
 fetch_models() {
@@ -489,8 +543,10 @@ id "$SVC_USER" >/dev/null 2>&1 || useradd --system --home-dir "$DATA_DIR" --shel
 echo "==> Installing BlueTTS (blue-onnx $BLUE_VERSION) and the server"
 mkdir -p "$APP_DIR" "$DATA_DIR/cache"
 make_venv "$APP_DIR"
+install_extras "$APP_DIR"
 install_server_files "$APP_DIR"
 fetch_models "$APP_DIR"
+fetch_extras "$APP_DIR" "${EXTRA_ENGINES:-}"
 [[ -f "$DATA_DIR/settings.json" ]] || install -m 644 /root/hebrew-tts-src/settings.json "$DATA_DIR/settings.json"
 chown -R "$SVC_USER:$SVC_USER" "$DATA_DIR"
 write_info
@@ -560,16 +616,22 @@ else
   echo "==> blue-onnx $BLUE_VERSION is unchanged"
   cp -a "$APP_DIR/.venv" "$APP_DIR.new/.venv"
 fi
+echo "==> Packages of the extra engines"
+install_extras "$APP_DIR.new"
 install_server_files "$APP_DIR.new"
 
 echo "==> Replacing the server"
 systemctl stop hebrew-tts
-if [[ "${FORCE:-0}" == "1" || "$OLD_MODEL" != "$MODEL_SHA" ]]; then
+if ! blue_installed; then
+  echo "==> BlueTTS was deleted on the settings page - not downloading it again"
+elif [[ "${FORCE:-0}" == "1" || "$OLD_MODEL" != "$MODEL_SHA" ]]; then
   fetch_models "$APP_DIR.new"
-  chown -R "$SVC_USER:$SVC_USER" "$DATA_DIR"
 else
   echo "==> The voices are unchanged"
 fi
+# Only the engines that are installed; unchanged files are not downloaded again
+fetch_extras "$APP_DIR.new" "phonikud,kokoro" --installed-only
+chown -R "$SVC_USER:$SVC_USER" "$DATA_DIR"
 rm -rf "$APP_DIR.old"; mv "$APP_DIR" "$APP_DIR.old"; mv "$APP_DIR.new" "$APP_DIR"
 write_info
 systemctl start hebrew-tts
@@ -615,7 +677,8 @@ push_server_files() {
 }
 
 inner_env() { # common variables for the inner scripts
-  echo BLUE_VERSION="$BLUE_VERSION" MODEL_SHA="$MODEL_SHA" SERVER_SHA="$SERVER_SHA"
+  echo BLUE_VERSION="$BLUE_VERSION" MODEL_SHA="$MODEL_SHA" SERVER_SHA="$SERVER_SHA" \
+    PHONIKUD_VERSION="$PHONIKUD_VERSION" KOKORO_VERSION="$KOKORO_VERSION"
 }
 
 do_install() {
@@ -627,6 +690,7 @@ do_install() {
   fi
   if [[ "$NET_IP" != "dhcp" && -z "$GATEWAY" ]]; then die "A static IP needs GATEWAY as well"; fi
   check_voice_settings
+  check_engines
 
   echo
   echo -e "${GN}Installing $APP in container $CTID${CL}"
@@ -682,7 +746,7 @@ do_install() {
   msg "Installing inside the container (~5 minutes, mostly the 1.8 GB download)"
   # shellcheck disable=SC2046
   pct exec "$CTID" -- env $(inner_env) \
-    AUTOLOGIN="$([[ -z "$ROOT_PW" ]] && echo 1 || echo 0)" \
+    AUTOLOGIN="$([[ -z "$ROOT_PW" ]] && echo 1 || echo 0)" EXTRA_ENGINES="$EXTRA_ENGINES" \
     bash /root/hebrew-tts-install.sh
   pct exec "$CTID" -- rm -f /root/hebrew-tts-install.sh /root/hebrew-tts-lib.sh
   ok "Installation finished"

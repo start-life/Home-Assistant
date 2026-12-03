@@ -1,3 +1,5 @@
 # Shell scripts must keep Linux line endings (LF), even when committed from Windows.
 # A script with Windows line endings (CRLF) fails on Proxmox with "$'\r': command not found".
 *.sh text eol=lf
+# The add-on's service scripts have no .sh extension and run in a Linux container.
+hebrew-tts-addon/** text eol=lf

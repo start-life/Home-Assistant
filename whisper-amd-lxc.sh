@@ -575,7 +575,7 @@ write_env_file() {
     echo "# Candidate sentences compared (1 fastest, 2 recommended, 5 whisper.cpp default)"
     echo "WYO_WHISPER_BEAM_SIZE=$BEAM_SIZE"
     echo
-    echo "# Home Assistant names as a hint (token file: chmod 600, root only)"
+    echo "# Home Assistant names as a hint (token file: chmod 600, readable only by the whisper user)"
     if [[ -n "$HASS_TOKEN" ]]; then
       echo "WYO_WHISPER_HASS_API=$HASS_API"
       echo "WYO_WHISPER_HASS_TOKEN_FILE=/etc/wyoming-whisper/hass-token"
@@ -584,7 +584,7 @@ write_env_file() {
       echo "#WYO_WHISPER_HASS_TOKEN_FILE=/etc/wyoming-whisper/hass-token"
     fi
     echo
-    echo "# Not measured yet - see the guide before enabling"
+    echo "# Silence trimming / end-of-speech detection (VAD): measured, kept off - see the guide"
     echo "#WYO_WHISPER_VAD_CLIP=true"
     echo "#WYO_WHISPER_VAD_ENDPOINTING=0.7"
     echo

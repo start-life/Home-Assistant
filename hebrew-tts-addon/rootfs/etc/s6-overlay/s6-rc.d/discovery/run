@@ -1,0 +1,24 @@
+#!/command/with-contenv bashio
+# vim: ft=bash
+# shellcheck shell=bash
+# ==============================================================================
+# Tells Home Assistant about the server, so it offers to add it (Wyoming).
+# ==============================================================================
+declare config
+
+# Wait for the server (loading the model takes a few seconds)
+bash -c \
+    "until
+        echo '{ \"type\": \"describe\" }' > /dev/tcp/localhost/10200; do sleep 0.5;
+    done" > /dev/null 2>&1 || true
+
+config=$(\
+    bashio::var.json \
+        uri "tcp://$(hostname):10200" \
+)
+
+if bashio::discovery "wyoming" "${config}" > /dev/null; then
+    bashio::log.info "Sent the discovery information to Home Assistant"
+else
+    bashio::log.error "The discovery message to Home Assistant failed"
+fi
