@@ -11,6 +11,7 @@
 | [`ollama-amd-lxc.sh`](ollama-amd-lxc.sh) | סקריפט שמתקין **Ollama** (מודלי שפה מקומיים) בקונטיינר LXC, עם האצה בכרטיס גרפי מובנה של AMD דרך Vulkan. כולל תפריטים ועדכון |
 | [`ollama-amd-lxc.md`](ollama-amd-lxc.md) | **המדריך המלא לסקריפט:** התקנה, כל מסך בתפריט, כל ערך, תוצאות מדידה, חיבור ל-Home Assistant ופתרון תקלות |
 | [`whisper-amd-lxc.sh`](whisper-amd-lxc.sh) | סקריפט שמתקין **Whisper** (זיהוי דיבור) בקונטיינר LXC על אותו כרטיס, עם מודל עברי של ivrit.ai. כולל תפריטים, עדכון והחלפת מודל |
+| [`whisper-web/`](whisper-web/) | דף ההגדרות של Whisper (`server.py`, ‏`index.html`) שהסקריפט מתקין: מצב, ניסוי של הקלטה, החלפה, הורדה ומחיקה של מודלים |
 | [`whisper-amd-lxc.md`](whisper-amd-lxc.md) | **המדריך המלא לסקריפט של Whisper:** כל מסך, המודלים והמדידות, חיבור ל-Home Assistant, עדכון והחלפת מודל |
 | [`hebrew-tts-lxc.sh`](hebrew-tts-lxc.sh) | סקריפט שמתקין **הקראה בעברית** (BlueTTS, 15 קולות) בקונטיינר LXC, על המעבד. כולל דף הגדרות בדפדפן לבחירת קול, מהירות ואיכות ולניסוי משפטים |
 | [`hebrew-tts-lxc.md`](hebrew-tts-lxc.md) | **המדריך המלא לסקריפט ההקראה:** השוואת הקולות שנבדקו, כל מסך, דף ההגדרות, חיבור ל-Home Assistant ועדכון |
@@ -40,7 +41,8 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistan
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistant/main/whisper-amd-lxc.sh)"
 ```
 
-אותה פקודה משמשת גם לעדכון ולהחלפת מודל. הסבר מלא: [whisper-amd-lxc.md](whisper-amd-lxc.md).
+אותה פקודה משמשת גם לעדכון ולהחלפת מודל. אחרי ההתקנה יש גם דף הגדרות בדפדפן (פורט 10301): ניסוי של
+הקלטה, והחלפה, הורדה ומחיקה של מודלים. הסבר מלא: [whisper-amd-lxc.md](whisper-amd-lxc.md).
 
 **למה לא התוסף Whisper של Home Assistant:** התוסף רץ על המעבד, בתוך ה-VM של Home Assistant. במדידה
 על 20 הקלטות בעברית, הסקריפט הזה (מודל של ivrit.ai על הכרטיס) עשה **פחות ממחצית השגיאות**
@@ -91,7 +93,8 @@ BlueTTS נשמע הכי טבעי, קורא מספרים ושעות כמילים,
 
 - **פקודות ההתקנה מורידות את הסקריפטים מהענף `main`.** לכן המאגר חייב להיות ציבורי, והסקריפטים חייבים
   להישאר בתיקייה הראשית בשמות `ollama-amd-lxc.sh`, ‏`whisper-amd-lxc.sh` ו-`hebrew-tts-lxc.sh`. סקריפט
-  ההקראה מוריד גם את `hebrew-tts/server.py` ו-`hebrew-tts/index.html`. אם מעבירים אותם, מעדכנים את
+  ההקראה מוריד גם את `hebrew-tts/server.py` ו-`hebrew-tts/index.html`, וסקריפט ה-Whisper את `whisper-web/server.py`
+  ו-`whisper-web/index.html`. אם מעבירים אותם, מעדכנים את
   הכתובת בראש הסקריפט, במדריך שלו ובקובץ הזה.
 - **אל תמחקו את `.gitattributes`.** בלעדיו, העלאה מ-Windows עלולה לשמור את הסקריפט עם סיומות שורה של
   Windows, והוא ייכשל ב-Proxmox עם השגיאה `$'\r': command not found`.

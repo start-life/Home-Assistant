@@ -6,18 +6,22 @@ for the settings and for trying sentences. Installed by hebrew-tts-lxc.sh
 (github.com/start-life/Home-Assistant).
 
   Wyoming (Home Assistant):  tcp://0.0.0.0:10200   - one voice per BlueTTS voice + "default"
-  Settings page:             http://0.0.0.0:10201  - voice, speed, steps, precision, pause, volume
+  Settings page:             http://0.0.0.0:10201  - voice, speed, steps, precision, pause, volume,
+                                                    optional password for changes (web.json next to settings.json)
 
 Per-request overrides from Home Assistant go in the voice's "speaker" field, e.g. "speed=1.3,steps=8".
 """
 import argparse
 import asyncio
 import gc
+import hashlib
+import hmac
 import io
 import json
 import logging
 import os
 import re
+import secrets
 import threading
 import time
 import wave
@@ -179,6 +183,45 @@ class Engine:
         self.settings = validate(self._read_settings(), defaults, self.voices)
         self.started = time.time()
         self.requests = 0
+        self.conf_path = os.path.join(os.path.dirname(os.path.abspath(settings_path)), "web.json")
+
+    # ---- optional password for changes (the settings page) ----
+    def _conf(self) -> dict:
+        try:
+            with open(self.conf_path, encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            return {}
+
+    def password_on(self) -> bool:
+        return bool(self._conf().get("password"))
+
+    def check_password(self, given: str) -> bool:
+        stored = self._conf().get("password")
+        if not stored:
+            return True
+        try:
+            _, it, salt, digest = stored.split("$")
+            calc = hashlib.pbkdf2_hmac("sha256", (given or "").encode(), bytes.fromhex(salt), int(it)).hex()
+            return hmac.compare_digest(calc, digest)
+        except ValueError:
+            return False
+
+    def set_password(self, new: str):
+        c = self._conf()
+        if new:
+            if len(new) < 4:
+                raise ValueError("סיסמה של 4 תווים לפחות")
+            salt, it = secrets.token_bytes(16), 200_000
+            c["password"] = f"pbkdf2${it}${salt.hex()}${hashlib.pbkdf2_hmac('sha256', new.encode(), salt, it).hex()}"
+        else:
+            c.pop("password", None)
+        tmp = self.conf_path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(c, f)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, self.conf_path)
+        LOG.info("Password %s", "set" if new else "removed")
 
     # ---- settings ----
     def _read_settings(self) -> dict:
@@ -420,7 +463,7 @@ def make_web_handler(engine: Engine, html_path: str, wyoming_uri: str):
                     "steps": STEPS, "loaded": engine.loaded, "loading": engine.loading, "error": engine.error,
                     "version": VERSION, "versions": versions, "wyoming": wyoming_uri,
                     "sample_rate": engine.sample_rate, "uptime": int(time.time() - engine.started),
-                    "requests": engine.requests, "max_text": MAX_TEXT}
+                    "requests": engine.requests, "max_text": MAX_TEXT, "password": engine.password_on()}
 
         def do_GET(self):
             path = self.path.split("?", 1)[0]
@@ -440,7 +483,15 @@ def make_web_handler(engine: Engine, html_path: str, wyoming_uri: str):
         def do_POST(self):
             try:
                 body = self._body()
-                if self.path == "/api/settings":
+                # Trying a sentence changes nothing: open. Everything else needs the password, if one is set.
+                if self.path != "/api/synthesize" and not engine.check_password(self.headers.get("X-Password", "")):
+                    return self._json({"error": "סיסמה שגויה", "auth": True}, 401)
+                if self.path == "/api/login":
+                    self._json({"ok": True})
+                elif self.path == "/api/password":
+                    engine.set_password(str(body.get("new", "")))
+                    self._json(self.state())
+                elif self.path == "/api/settings":
                     engine.save_settings(body)
                     self._json(self.state())
                 elif self.path == "/api/synthesize":
@@ -459,6 +510,8 @@ def make_web_handler(engine: Engine, html_path: str, wyoming_uri: str):
                                {"X-Synth-Seconds": f"{sec:.2f}", "X-Audio-Seconds": f"{len(audio) / rate:.2f}"})
                 else:
                     self._send(404, b"not found", "text/plain")
+            except ValueError as e:
+                self._json({"error": str(e)}, 400)
             except Exception as e:  # noqa: BLE001
                 LOG.exception("Web request failed")
                 self._json({"error": str(e)}, 500)

@@ -144,6 +144,20 @@
            opacity: 0; transform: translateY(-10px); transition: all .2s; pointer-events: none; z-index: 20; }
   .toast.show { opacity: 1; transform: none; }
 
+  /* password */
+  .pw-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  input[type=password] { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid transparent;
+                         border-radius: 10px; padding: 8px 12px; outline: none; min-width: 200px; }
+  input[type=password]:focus { border-color: var(--accent); background: var(--surface); }
+  .ghost-btn { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 7px 14px; font-size: .9rem; }
+  .ghost-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ghost-btn.danger:hover { border-color: var(--err); color: var(--err); }
+  code.inline { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; direction: ltr; unicode-bidi: isolate; }
+  dialog { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--text); padding: 20px; width: min(360px, 90vw); }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog input[type=password] { width: 100%; margin: 10px 0 14px; }
+  dialog .pw-row { justify-content: flex-end; }
+
   /* details */
   details.card { padding: 0; }
   details summary { list-style: none; cursor: pointer; padding: 16px 20px; display: flex; align-items: center;
@@ -245,6 +259,20 @@
     </div>
   </section>
 
+  <section class="card">
+    <div class="card-head"><h2>סיסמה לשינויים</h2></div>
+    <p class="hint" style="margin:0 0 10px" id="pwState"></p>
+    <div class="pw-row">
+      <input type="password" id="pwNew" placeholder="סיסמה חדשה" autocomplete="new-password">
+      <button class="ghost-btn" id="pwSet">הגדר סיסמה</button>
+      <button class="ghost-btn danger" id="pwOff">בטל סיסמה</button>
+      <button class="ghost-btn" id="pwLock">נעל</button>
+    </div>
+    <p class="hint" style="margin:10px 0 0">שכחתם את הסיסמה? במעטפת של Proxmox:
+      <code class="inline">pct exec &lt;מספר הקונטיינר&gt; -- rm /var/lib/hebrew-tts/web.json</code>
+      ואז לרענן את הדף. הסיסמה נמחקת, וההגדרות נשארות.</p>
+  </section>
+
   <details class="card">
     <summary>חיבור ל-Home Assistant</summary>
     <div class="details-body">
@@ -283,6 +311,14 @@ data:
     <button class="primary" id="save">שמור כברירת מחדל</button>
   </div>
 </div>
+<dialog id="pwDialog">
+  <form method="dialog">
+    <b>נדרשת סיסמה</b>
+    <div class="hint" id="pwDlgMsg">השינוי הזה מוגן בסיסמה.</div>
+    <input type="password" id="pwInput" autocomplete="current-password" placeholder="סיסמה">
+    <div class="pw-row"><button class="ghost-btn" value="cancel">ביטול</button><button class="primary" value="ok">אישור</button></div>
+  </form>
+</dialog>
 <div class="toast" id="toast"><span class="dot"></span><span id="toastText"></span></div>
 
 <script>
@@ -298,6 +334,7 @@ const EXAMPLES = [
 ];
 const KEYS = ["voice", "speed", "steps", "precision", "pause", "volume"];
 let state = null, saved = null, cur = null, history = [], pollTimer = null, restarting = false, busy = false;
+let password = sessionStorage.getItem("ttsPw") || "", leaving = false;
 
 const fmt = (n) => String(Math.round(n * 100) / 100);
 const voiceName = (id) => (state.voices.find(v => v.id === id) || {}).name || id;
@@ -411,22 +448,71 @@ async function load() {
     $("host").textContent = location.hostname;
     sync();
   }
-  renderAbout(); showStatus();
+  renderAbout(); showStatus(); renderPw();
   pollTimer = setTimeout(load, state.loading ? 2000 : 15000);
+}
+
+/* ---------- password ---------- */
+function askPassword(wrong) {
+  return new Promise((resolve) => {
+    const d = $("pwDialog"); $("pwInput").value = "";
+    $("pwDlgMsg").textContent = wrong ? "הסיסמה שגויה. נסו שוב." : "השינוי הזה מוגן בסיסמה.";
+    $("pwDlgMsg").style.color = wrong ? "var(--err)" : "";
+    d.returnValue = "";
+    d.onclose = () => resolve(d.returnValue === "ok" ? $("pwInput").value : null);
+    d.showModal(); $("pwInput").focus();
+  });
+}
+// POST with the password; asks for it when the server says it is needed
+async function post(path, body) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Password": password },
+                                  body: JSON.stringify(body || {}) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 && j.auth) {
+      const p = await askPassword(attempt > 0 || !!password);
+      if (p === null) throw new Error("בוטל");
+      password = p; sessionStorage.setItem("ttsPw", p);
+      continue;
+    }
+    if (!r.ok) throw new Error(j.error || r.status);
+    return j;
+  }
+  throw new Error("סיסמה שגויה");
+}
+function renderPw() {
+  if (!state) return;
+  $("pwState").textContent = !state.password
+    ? "כבויה: כל מי שברשת הביתית יכול לשנות את הקול וההגדרות. אפשר להגדיר סיסמה לשינויים."
+    : password
+      ? "פעילה. הלשונית הזו פתוחה לשינויים, כי הסיסמה כבר הוזנה בה. \"נעל\" יבקש אותה שוב."
+      : "פעילה: שמירת הגדרות מבקשת סיסמה. הניסוי פתוח.";
+  $("pwSet").textContent = state.password ? "שנה סיסמה" : "הגדר סיסמה";
+  $("pwOff").style.display = state.password ? "" : "none";
+  $("pwLock").style.display = state.password && password ? "" : "none";
+}
+// After saving or removing the password the page reloads, with a warning first if that loses something
+function okToReload() {
+  if (dirty()) return confirm("יש שינויים בהגדרות שלא נשמרו. אחרי הטעינה הם יאבדו.\n\nלהמשיך?");
+  if (busy) return confirm("יש הקראה באמצע. אחרי הטעינה היא לא תוצג.\n\nלהמשיך?");
+  if (restarting) return confirm("המודל נטען כרגע. הטעינה תמשיך בשרת.\n\nלהמשיך?");
+  return true;
+}
+function reloadWith(msg) {
+  sessionStorage.setItem("ttsToast", msg);
+  leaving = true;
+  location.reload();
 }
 
 async function save() {
   try {
-    const r = await fetch("api/settings", { method: "POST", headers: { "Content-Type": "application/json" },
-                                            body: JSON.stringify(cur) });
-    const s = await r.json();
-    if (!r.ok) throw new Error(s.error || r.status);
+    const s = await post("api/settings", cur);
     state = s; saved = Object.assign({}, s.settings); cur = Object.assign({}, saved);
     restarting = !!s.loading;
-    sync(); showStatus();
+    sync(); showStatus(); renderPw();
     toast(restarting ? "נשמר. השרת עולה מחדש עם המודל החדש…" : "נשמר. Home Assistant משתמש בזה מעכשיו", restarting ? "warn" : "ok");
     pollTimer = setTimeout(load, 2000);
-  } catch (e) { toast("השמירה נכשלה: " + e.message, "err"); }
+  } catch (e) { if (e.message !== "בוטל") toast("השמירה נכשלה: " + e.message, "err"); }
 }
 
 async function speak(text, voice, tag) {
@@ -488,7 +574,31 @@ $("revert").onclick = () => { cur = Object.assign({}, saved); sync(); };
 $("factory").onclick = () => { cur = Object.assign({}, cur, state.defaults); sync(); };
 $("speak").onclick = () => { const t = $("text").value.trim(); if (t) speak(t); };
 $("text").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("speak").click(); });
-window.addEventListener("beforeunload", (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", (e) => { if (dirty() && !leaving) { e.preventDefault(); e.returnValue = ""; } });
+$("pwInput").addEventListener("keydown", (e) => {   // Enter = OK (the first button of the form is "cancel")
+  if (e.key === "Enter") { e.preventDefault(); $("pwDialog").close("ok"); }
+});
+$("pwSet").onclick = async () => {
+  const n = $("pwNew").value;
+  if (n.length < 4) return toast("סיסמה של 4 תווים לפחות", "err");
+  if (!okToReload()) return;
+  try {
+    await post("api/password", { new: n });
+    password = ""; sessionStorage.removeItem("ttsPw");
+    reloadWith("הסיסמה נשמרה. מעכשיו שמירת הגדרות תבקש אותה.");
+  } catch (e) { if (e.message !== "בוטל") toast(e.message, "err"); }
+};
+$("pwOff").onclick = async () => {
+  if (!okToReload()) return;
+  try {
+    await post("api/password", { new: "" });
+    password = ""; sessionStorage.removeItem("ttsPw");
+    reloadWith("הסיסמה בוטלה.");
+  } catch (e) { if (e.message !== "בוטל") toast(e.message, "err"); }
+};
+$("pwLock").onclick = () => { password = ""; sessionStorage.removeItem("ttsPw"); renderPw(); toast("נעול. השמירה הבאה תבקש סיסמה."); };
+const pendingToast = sessionStorage.getItem("ttsToast");
+if (pendingToast) { sessionStorage.removeItem("ttsToast"); setTimeout(() => toast(pendingToast), 300); }
 load();
 </script>
 </body>

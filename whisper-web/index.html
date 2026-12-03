@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Whisper</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%230d9488'/%3E%3Crect x='9' y='5' width='6' height='10' rx='3' fill='white'/%3E%3Cpath d='M7 12a5 5 0 0 0 10 0M12 17v2' stroke='white' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f6f7fb; --surface: #ffffff; --surface-2: #f1f3f9; --text: #161a23; --muted: #6b7280;
+    --line: #e6e8ef; --accent: #0d9488; --accent-2: #e6f6f4; --on-accent: #ffffff;
+    --ok: #16a34a; --warn: #d97706; --err: #dc2626; --danger: #dc2626;
+    --radius: 16px; --shadow: 0 1px 2px rgba(16,24,40,.04), 0 4px 16px rgba(16,24,40,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1117; --surface: #171a22; --surface-2: #1f232d; --text: #e8eaf0; --muted: #9aa1b2;
+      --line: #2a2f3b; --accent: #2dd4bf; --accent-2: #12302d; --on-accent: #0f1117;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171; --danger: #f87171; --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 16px 80px; }
+  h1 { font-size: 1.6rem; margin: 0; letter-spacing: -.01em; }
+  h2 { font-size: 1.05rem; margin: 0; }
+  h3 { font-size: .95rem; margin: 18px 0 10px; }
+  .sub { color: var(--muted); margin: 2px 0 0; font-size: .95rem; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  a { color: var(--accent); }
+  code, pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .85rem; }
+  .ltr { direction: ltr; unicode-bidi: isolate; }
+
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 44px; height: 44px; border-radius: 12px; background: var(--accent); display: grid; place-items: center; flex: none; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+          background: var(--surface); border: 1px solid var(--line); font-size: .85rem; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent); }
+  .dot.warn { background: var(--warn); animation: pulse 1.2s infinite; }
+  .dot.err { background: var(--err); }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+          box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .hint { color: var(--muted); font-size: .85rem; }
+
+  /* status */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .tile { background: var(--surface-2); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+  .tile .k { font-size: .8rem; color: var(--muted); }
+  .tile .v { font-weight: 600; margin-top: 2px; overflow-wrap: anywhere; }
+  .bar { height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 8px; }
+  .bar > span { display: block; height: 100%; background: var(--accent); border-radius: 999px; transition: width .3s; }
+  .bar.full > span { background: var(--warn); }
+
+  /* buttons */
+  .primary { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--on-accent);
+             border: 0; border-radius: 12px; padding: 10px 18px; font-weight: 600; transition: filter .15s; }
+  .primary:hover:not(:disabled) { filter: brightness(1.08); }
+  .ghost { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px; font-size: .9rem; }
+  .ghost:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .ghost.danger:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
+  .spin { width: 16px; height: 16px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%;
+          animation: spin .7s linear infinite; display: inline-block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* try */
+  .drop { display: block; border: 2px dashed var(--line); border-radius: 14px; padding: 22px; text-align: center; color: var(--muted);
+          cursor: pointer; transition: all .15s; }
+  .drop:hover, .drop.over { border-color: var(--accent); color: var(--accent); background: var(--accent-2); }
+  .drop input { display: none; }
+  .result { display: none; margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--surface-2); }
+  .result .text { font-size: 1.15rem; font-weight: 500; }
+  .result .meta { color: var(--muted); font-size: .85rem; margin-top: 6px; }
+  .result audio { width: 100%; height: 36px; margin-top: 10px; }
+
+  /* models */
+  .models { list-style: none; margin: 0; padding: 0; }
+  .models li { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+  .models li:first-child { border-top: 0; }
+  .models .name { flex: 1; min-width: 180px; font-weight: 600; overflow-wrap: anywhere; }
+  .chip { font-size: .78rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+  .chip.active { background: var(--accent); color: var(--on-accent); }
+  .chip.q { background: var(--accent-2); color: var(--accent); }
+  .size { color: var(--muted); font-size: .85rem; min-width: 64px; text-align: left; }
+  .presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+  .preset { display: block; text-align: right; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); transition: all .15s; }
+  .preset:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+  .preset:disabled { opacity: .6; }
+  .preset:disabled .chip { background: var(--accent-2); color: var(--accent); }
+  .preset.sel { border-color: var(--accent); background: var(--accent-2); }
+  .preset .t { font-weight: 600; display: flex; justify-content: space-between; gap: 6px; }
+  .preset .n { color: var(--muted); font-size: .8rem; margin-top: 2px; }
+  .group-label { font-size: .8rem; color: var(--muted); font-weight: 600; margin: 12px 0 8px; }
+  .other { display: none; margin-top: 10px; gap: 8px; flex-wrap: wrap; }
+  .other.show { display: flex; }
+  input[type=text], input[type=password], select {
+    font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid transparent; border-radius: 10px;
+    padding: 8px 12px; outline: none; }
+  input[type=text]:focus, input[type=password]:focus, select:focus { border-color: var(--accent); background: var(--surface); }
+  input[type=text] { flex: 1; min-width: 220px; direction: ltr; text-align: left; }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .check { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; cursor: pointer; }
+  .check input { accent-color: var(--accent); width: 16px; height: 16px; }
+
+  /* job */
+  .job { display: none; margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--surface-2); }
+  .job.show { display: block; }
+  .job .top { display: flex; align-items: center; gap: 10px; }
+  .job .title { font-weight: 600; flex: 1; }
+  .job .msg { font-size: .9rem; margin-top: 6px; }
+  .job.error .msg { color: var(--err); } .job.done .msg { color: var(--ok); }
+  .job .bar { height: 8px; }
+  .job .bar.indet > span { width: 30% !important; animation: indet 1.2s infinite ease-in-out; }
+  @keyframes indet { 0% { margin-right: -30%; } 100% { margin-right: 100%; } }
+
+  /* settings */
+  .seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { border: 0; background: transparent; border-radius: 8px; padding: 6px 16px; color: var(--muted); }
+  .seg button.on { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .notes { list-style: none; padding: 0; margin: 10px 0 0; font-size: .85rem; color: var(--muted); }
+  .notes b { color: var(--text); font-weight: 600; }
+
+  details.card { padding: 0; }
+  details summary { list-style: none; cursor: pointer; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "⌄"; color: var(--muted); transition: transform .15s; font-size: 1.1rem; }
+  details[open] summary::after { transform: rotate(180deg); }
+  .details-body { padding: 0 20px 18px; }
+  .details-body ol { padding-inline-start: 20px; margin: 0 0 8px; }
+  .details-body li { margin-bottom: 6px; }
+  code.inline { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; direction: ltr; unicode-bidi: isolate; }
+
+  .toast { position: fixed; top: 16px; inset-inline: 0; margin: auto; width: fit-content; max-width: 90%;
+           background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 12px;
+           padding: 10px 16px; font-size: .92rem; display: flex; align-items: center; gap: 8px;
+           opacity: 0; transform: translateY(-10px); transition: all .2s; pointer-events: none; z-index: 20; }
+  .toast.show { opacity: 1; transform: none; }
+  dialog { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--text); padding: 20px; width: min(360px, 90vw); }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  dialog input { width: 100%; margin: 10px 0 14px; }
+  dialog .row { justify-content: flex-end; margin: 0; }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+          <rect x="9" y="3" width="6" height="11" rx="3" fill="white" stroke="none"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+      </div>
+      <div><h1>Whisper</h1><p class="sub">זיהוי דיבור בעברית ל-Home Assistant</p></div>
+    </div>
+    <div class="pill" id="status"><span class="dot"></span><span>מתחבר…</span></div>
+  </header>
+
+  <section class="card">
+    <div class="card-head"><h2>מצב</h2></div>
+    <div class="tiles">
+      <div class="tile"><div class="k">מודל פעיל</div><div class="v ltr" id="stModel">…</div><div class="k" id="stType"></div></div>
+      <div class="tile"><div class="k">כרטיס גרפי</div><div class="v" id="stGpu">…</div><div class="k">Vulkan</div></div>
+      <div class="tile"><div class="k">זיכרון גרפי</div><div class="v" id="stVram">…</div>
+        <div class="bar" id="stVramBar"><span style="width:0"></span></div><div class="k" id="stGtt"></div></div>
+      <div class="tile"><div class="k">פעיל</div><div class="v" id="stUp">…</div><div class="k" id="stVer"></div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>ניסוי</h2><span class="hint">wav, mp3, m4a, ogg · עד 2 דקות</span></div>
+    <label class="drop" id="drop">
+      <input type="file" id="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm,.flac">
+      <div><b>בחרו קובץ הקלטה</b> או גררו אותו לכאן</div>
+      <div class="hint" style="margin-top:4px">ההקלטה נשלחת ל-Whisper בדיוק כמו מ-Home Assistant, ולא נשמרת.</div>
+    </label>
+    <div class="result" id="result">
+      <div class="text" id="resText"></div>
+      <div class="meta" id="resMeta"></div>
+      <audio id="audio" controls></audio>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>מודלים</h2><span class="hint" id="disk"></span></div>
+    <ul class="models" id="models"></ul>
+
+    <h3>הורדת מודל</h3>
+    <div id="presets"></div>
+    <div class="group-label">אחר</div>
+    <div class="presets"><button class="preset" data-id="other"><div class="t">מודל אחר</div>
+      <div class="n">שם של whisper.cpp, ‏owner/repo/file.bin או קישור https</div></button></div>
+    <div class="other" id="other">
+      <input type="text" id="otherModel" placeholder="large-v3-turbo-q8_0  ·  owner/repo/file.bin  ·  https://…/file.bin">
+      <select id="otherQuant" title="המרה אחרי ההורדה">
+        <option value="">בלי המרה</option><option value="q8_0">המרה ל-8 ביט</option><option value="q5_0">המרה ל-5 ביט</option>
+      </select>
+    </div>
+    <div class="row">
+      <button class="primary" id="download">הורד</button>
+      <label class="check"><input type="checkbox" id="activate" checked> להפעיל אחרי ההורדה</label>
+    </div>
+    <div class="job" id="job">
+      <div class="top"><span class="title" id="jobTitle"></span>
+        <button class="ghost" id="jobCancel">בטל</button><button class="ghost" id="jobClose">סגור</button></div>
+      <div class="bar" id="jobBar" style="margin-top:10px"><span style="width:0"></span></div>
+      <div class="msg" id="jobMsg"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>הגדרות</h2></div>
+    <div><b>Beam</b> <span class="hint">· כמה משפטים אפשריים Whisper משווה לפני שהוא בוחר</span></div>
+    <div class="row" style="margin-top:8px">
+      <div class="seg" id="beam"><button data-v="1">1</button><button data-v="2">2</button><button data-v="5">5</button></div>
+      <button class="primary" id="beamApply" disabled>החל</button>
+    </div>
+    <ul class="notes">
+      <li><b>1</b> · הכי מהיר: שגיאות 7.1%, ‏1.10 שנ'</li>
+      <li><b>2</b> · מומלץ: שגיאות 7.1%, ‏1.13 שנ', עמיד יותר</li>
+      <li><b>5</b> · ברירת המחדל של whisper.cpp: שגיאות 7.7%, ‏1.24 שנ'</li>
+    </ul>
+    <p class="hint" style="margin:6px 0 0">נמדד עם המודל העברי המלא. החלה מפעילה את Whisper מחדש (כ-10 שניות).</p>
+
+    <h3>סיסמה לשינויים</h3>
+    <p class="hint" style="margin:0 0 8px" id="pwState"></p>
+    <div class="row" style="margin-top:0">
+      <input type="password" id="pwNew" placeholder="סיסמה חדשה" autocomplete="new-password">
+      <button class="ghost" id="pwSet">הגדר</button>
+      <button class="ghost danger" id="pwOff">בטל סיסמה</button>
+      <button class="ghost" id="pwLock">נעל</button>
+    </div>
+    <p class="hint" style="margin:10px 0 0">שכחתם את הסיסמה? במעטפת של Proxmox:
+      <code class="inline">pct exec &lt;מספר הקונטיינר&gt; -- rm /var/lib/wyoming-whisper/web.json</code>
+      ואז לרענן את הדף. הסיסמה נמחקת, והמודלים וההגדרות נשארים.</p>
+  </section>
+
+  <details class="card">
+    <summary>חיבור ל-Home Assistant</summary>
+    <div class="details-body">
+      <ol>
+        <li>הגדרות ← מכשירים ושירותים ← הוספת שילוב ← <b>Wyoming Protocol</b>.
+            כתובת <code class="inline" id="host"></code>, פורט <code class="inline" id="port"></code>.</li>
+        <li>הגדרות ← עוזרים קוליים ← העוזר ← המרת דיבור לטקסט: <b>whisper.cpp</b>.</li>
+        <li><b>השפה נקבעת ב-Home Assistant</b>, לפי שפת העוזר, ונשלחת עם כל הקלטה. המודלים של ivrit-ai יודעים רק עברית.</li>
+      </ol>
+      <p class="hint" style="margin:0">רגישות סוף הדיבור, הפחתת רעש ועוצמת המיקרופון מוגדרות במכשיר הקולי ב-Home Assistant, לא כאן.</p>
+    </div>
+  </details>
+
+  <footer><a href="https://github.com/frauhottelmann/wyoming-vulkan-whisper" target="_blank" rel="noopener">wyoming-vulkan-whisper</a> ·
+    <a href="https://github.com/ggml-org/whisper.cpp" target="_blank" rel="noopener">whisper.cpp</a> ·
+    <a href="https://github.com/start-life/Home-Assistant" target="_blank" rel="noopener">start-life/Home-Assistant</a></footer>
+</main>
+
+<dialog id="pwDialog">
+  <form method="dialog">
+    <b>נדרשת סיסמה</b>
+    <div class="hint" id="pwDlgMsg">השינוי הזה מוגן בסיסמה.</div>
+    <input type="password" id="pwInput" autocomplete="current-password" placeholder="סיסמה">
+    <div class="row"><button class="ghost" value="cancel">ביטול</button><button class="primary" value="ok">אישור</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast"><span class="dot"></span><span id="toastText"></span></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const TYPE = { q8_0: "8 ביט", q5_0: "5 ביט", q5_1: "5 ביט", q4_0: "4 ביט", q4_1: "4 ביט", f16: "מלא (16 ביט)", f32: "32 ביט" };
+const PRESET_FILE = {
+  "ivrit-q8_0": "ivrit-large-v3-turbo-q8_0.bin", "ivrit-q5_0": "ivrit-large-v3-turbo-q5_0.bin",
+  "ivrit-f16": "ivrit-large-v3-turbo.bin", "turbo-q8_0": "large-v3-turbo-q8_0.bin",
+  "turbo-q5_0": "large-v3-turbo-q5_0.bin", "turbo-f16": "large-v3-turbo.bin",
+};
+let state = null, preset = "ivrit-q8_0", beamSel = null, jobDismissed = null, timer = null;
+let password = sessionStorage.getItem("whisperPw") || "";
+
+let toastTimer;
+function toast(text, kind = "ok") {
+  $("toastText").textContent = text;
+  $("toast").querySelector(".dot").className = "dot " + kind;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 4000);
+}
+const busy = () => state && state.job && state.job.state === "running";
+const mb = (n) => n >= 1024 ? (n / 1024).toFixed(1) + "GB" : n + "MB";
+
+function askPassword(wrong) {
+  return new Promise((resolve) => {
+    const d = $("pwDialog"); $("pwInput").value = "";
+    $("pwDlgMsg").textContent = wrong ? "הסיסמה שגויה. נסו שוב." : "השינוי הזה מוגן בסיסמה.";
+    $("pwDlgMsg").style.color = wrong ? "var(--err)" : "";
+    d.returnValue = "";
+    d.onclose = () => resolve(d.returnValue === "ok" ? $("pwInput").value : null);
+    d.showModal(); $("pwInput").focus();
+  });
+}
+// Enter in the box = OK (the first button of the form would otherwise be "cancel")
+$("pwInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); $("pwDialog").close("ok"); }
+});
+
+async function post(path, body) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Password": password },
+                                  body: JSON.stringify(body || {}) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 && j.auth) {
+      const p = await askPassword(attempt > 0 || !!password);
+      if (p === null) throw new Error("בוטל");
+      password = p; sessionStorage.setItem("whisperPw", p);
+      continue;
+    }
+    if (!r.ok) throw new Error(j.error || r.status);
+    return j;
+  }
+  throw new Error("סיסמה שגויה");
+}
+
+/* ---------- render ---------- */
+function render() {
+  const s = state;
+  // header
+  const st = $("status"), dot = st.querySelector(".dot"), txt = st.querySelector("span:last-child");
+  if (!s) { dot.className = "dot err"; txt.textContent = "אין חיבור לדף"; return; }
+  if (busy()) { dot.className = "dot warn"; txt.textContent = s.job.title + "…"; }
+  else if (!s.running) { dot.className = "dot err"; txt.textContent = "Whisper לא רץ"; }
+  else if (!s.loaded) { dot.className = "dot warn"; txt.textContent = "Whisper עולה…"; }
+  else { dot.className = "dot ok"; txt.textContent = "פעיל · " + (TYPE[s.active_type] || s.active_type || ""); }
+
+  // status tiles
+  $("stModel").textContent = s.active || "—";
+  $("stType").textContent = s.active_type ? (TYPE[s.active_type] || s.active_type) + " · beam " + s.beam : "";
+  $("stGpu").textContent = (s.gpu || "?").replace(/\s*\(RADV[^)]*\)/, "").replace(/^AMD\s+/, "");
+  if (s.vram) {
+    const p = Math.round(s.vram.used_mb * 100 / s.vram.total_mb);
+    $("stVram").textContent = `${mb(s.vram.used_mb)} מתוך ${mb(s.vram.total_mb)}`;
+    $("stVramBar").firstElementChild.style.width = Math.min(100, p) + "%";
+    $("stVramBar").classList.toggle("full", p > 92);
+    $("stGtt").textContent = s.vram.gtt_mb > 200 ? `ועוד ${mb(s.vram.gtt_mb)} מהראם (כל הקונטיינרים יחד)` : "כל הקונטיינרים יחד";
+  } else { $("stVram").textContent = "לא ידוע"; }
+  const h = Math.floor(s.uptime / 3600), m = Math.floor(s.uptime / 60) % 60;
+  $("stUp").textContent = !s.running ? "לא רץ" : (h ? `${h} שע' ${m} דק'` : `${m} דק'`);
+  const v = s.installed || {};
+  $("stVer").textContent = `whisper.cpp ${v.WHISPER_CPP_VERSION || "?"} · שרת ${v.SERVER_TAG || "?"}`;
+  $("stVer").classList.add("ltr");
+
+  // models
+  const ul = $("models"); ul.innerHTML = "";
+  if (!s.models.length) ul.innerHTML = '<li class="hint">אין מודלים בדיסק.</li>';
+  s.models.forEach(md => {
+    const li = document.createElement("li");
+    const n = document.createElement("span"); n.className = "name ltr"; n.textContent = md.file;
+    const t = document.createElement("span"); t.className = "chip q"; t.textContent = TYPE[md.type] || md.type;
+    const z = document.createElement("span"); z.className = "size ltr"; z.textContent = mb(md.size_mb);
+    li.append(n, t, z);
+    if (md.active) {
+      const a = document.createElement("span"); a.className = "chip active"; a.textContent = "פעיל"; li.append(a);
+    } else {
+      const go = document.createElement("button"); go.className = "ghost"; go.textContent = "הפעל"; go.disabled = busy();
+      go.onclick = () => run("activate", { file: md.file }, `עובר ל-${md.file}. Whisper יופעל מחדש.`);
+      const del = document.createElement("button"); del.className = "ghost danger"; del.textContent = "מחק"; del.disabled = busy();
+      del.onclick = async () => {
+        if (!confirm(`למחוק את ${md.file} (${mb(md.size_mb)})?`)) return;
+        try { state = await post("api/delete", { file: md.file }); render(); toast("נמחק: " + md.file); }
+        catch (e) { if (e.message !== "בוטל") toast(e.message, "err"); }
+      };
+      li.append(go, del);
+    }
+    ul.appendChild(li);
+  });
+  $("disk").textContent = `פנוי בדיסק: ${mb(s.disk_free_mb)}`;
+
+  // presets
+  const box = $("presets");
+  if (!box.childElementCount) {
+    for (const [g, label] of [["he", "עברית (ivrit-ai)"], ["all", "כל השפות (Whisper turbo)"]]) {
+      const l = document.createElement("div"); l.className = "group-label"; l.textContent = label;
+      const grid = document.createElement("div"); grid.className = "presets";
+      s.presets.filter(p => p.group === g).forEach(p => {
+        const b = document.createElement("button"); b.className = "preset"; b.dataset.id = p.id;
+        b.innerHTML = '<div class="t"><span></span><span class="chip"></span></div><div class="n"></div>';
+        b.querySelector(".t span").textContent = p.label;
+        b.querySelector(".chip").textContent = mb(p.size_mb);
+        b.querySelector(".n").textContent = p.note;
+        grid.appendChild(b);
+      });
+      box.append(l, grid);
+    }
+    document.querySelectorAll(".preset").forEach(b => b.onclick = () => { preset = b.dataset.id; drawPresets(); });
+  }
+  drawPresets();
+  $("download").disabled = busy();
+
+  // job
+  const j = s.job, jb = $("job");
+  const showJob = j && !(jobDismissed === j.id && j.state !== "running");
+  jb.className = "job" + (showJob ? " show " + j.state : "");
+  if (showJob) {
+    $("jobTitle").textContent = j.title;
+    $("jobMsg").textContent = j.state === "error" ? "נכשל: " + j.error : j.state === "cancelled" ? "בוטל." : j.msg;
+    const bar = $("jobBar");
+    const pct = j.state === "done" ? 100 : j.progress;
+    bar.classList.toggle("indet", j.state === "running" && (pct === null || pct === undefined));
+    bar.firstElementChild.style.width = (pct || 0) + "%";
+    if (j.kind === "download" && j.total_mb && j.state === "running" && j.progress !== null)
+      $("jobMsg").textContent = `${j.msg} · ${mb(j.done_mb)} מתוך ${mb(j.total_mb)} (${j.progress}%)`;
+    $("jobCancel").style.display = j.state === "running" && j.kind === "download" ? "" : "none";
+    $("jobClose").style.display = j.state === "running" ? "none" : "";
+    $("jobClose").onclick = () => { jobDismissed = j.id; render(); };
+  }
+
+  // settings
+  if (beamSel === null) beamSel = s.beam;
+  document.querySelectorAll("#beam button").forEach(b => b.classList.toggle("on", b.dataset.v === beamSel));
+  $("beamApply").disabled = busy() || beamSel === s.beam;
+  $("pwState").textContent = !s.password
+    ? "כבויה: כל מי שברשת הביתית יכול לשנות מודלים והגדרות. אפשר להגדיר סיסמה לשינויים."
+    : password
+      ? "פעילה. הלשונית הזו פתוחה לשינויים, כי הסיסמה כבר הוזנה בה. \"נעל\" יבקש אותה שוב."
+      : "פעילה: הורדה, מחיקה, מעבר מודל ושינוי הגדרות מבקשים סיסמה. המצב והניסוי פתוחים.";
+  $("pwOff").style.display = s.password ? "" : "none";
+  $("pwLock").style.display = s.password && password ? "" : "none";
+  $("pwSet").textContent = s.password ? "שנה סיסמה" : "הגדר סיסמה";
+  $("host").textContent = location.hostname; $("port").textContent = s.port;
+}
+
+function drawPresets() {
+  const onDisk = new Set((state ? state.models : []).map(m => m.file));
+  // the selection moves off a model that is already on disk (e.g. after a download)
+  if (PRESET_FILE[preset] && onDisk.has(PRESET_FILE[preset])) {
+    const free = Object.keys(PRESET_FILE).find(id => !onDisk.has(PRESET_FILE[id]));
+    preset = free || "other";
+  }
+  document.querySelectorAll(".preset").forEach(b => {
+    const f = PRESET_FILE[b.dataset.id];
+    b.disabled = !!(f && onDisk.has(f));
+    b.classList.toggle("sel", b.dataset.id === preset && !b.disabled);
+    const chip = b.querySelector(".chip"), p = state && state.presets.find(x => x.id === b.dataset.id);
+    if (chip && p) chip.textContent = b.disabled ? "כבר בדיסק" : mb(p.size_mb);
+  });
+  $("other").classList.toggle("show", preset === "other");
+}
+
+async function load() {
+  clearTimeout(timer);
+  try { state = await (await fetch("api/state", { cache: "no-store" })).json(); }
+  catch (e) { state = null; }
+  render();
+  timer = setTimeout(load, busy() ? 1500 : 10000);
+}
+
+async function run(path, body, startMsg) {
+  try {
+    state = await post("api/" + path, body); jobDismissed = null; render(); toast(startMsg, "warn");
+    clearTimeout(timer); timer = setTimeout(load, 1000);
+  } catch (e) { if (e.message !== "בוטל") toast(e.message, "err"); }
+}
+
+/* ---------- try a recording: decode in the browser, 16 kHz mono PCM to the server ---------- */
+async function tryFile(file) {
+  if (!file) return;
+  const drop = $("drop");
+  drop.innerHTML = '<span class="spin"></span> מפענח ושולח ל-Whisper…';
+  try {
+    const raw = await file.arrayBuffer();
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const audio = await ctx.decodeAudioData(raw.slice(0));
+    ctx.close();
+    if (audio.duration > 120) throw new Error("ההקלטה ארוכה מ-2 דקות");
+    const off = new OfflineAudioContext(1, Math.ceil(audio.duration * 16000), 16000);
+    const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start();
+    const f32 = (await off.startRendering()).getChannelData(0);
+    const pcm = new Int16Array(f32.length);
+    for (let i = 0; i < f32.length; i++) pcm[i] = Math.max(-1, Math.min(1, f32[i])) * 32767;
+    const r = await fetch("api/transcribe", { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: pcm.buffer });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || r.status);
+    $("resText").textContent = j.text || "(Whisper לא שמע דיבור)";
+    $("resMeta").textContent = `${file.name} · ${j.audio} שנ' הקלטה · התמלול לקח ${j.seconds} שנ' · ${state ? state.active : ""}`;
+    $("audio").src = URL.createObjectURL(file);
+    $("result").style.display = "block";
+  } catch (e) {
+    toast("הניסוי נכשל: " + e.message, "err");
+  } finally {
+    drop.innerHTML = '<input type="file" id="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm,.flac"><div><b>בחרו קובץ הקלטה</b> או גררו אותו לכאן</div><div class="hint" style="margin-top:4px">ההקלטה נשלחת ל-Whisper בדיוק כמו מ-Home Assistant, ולא נשמרת.</div>';
+    $("file").onchange = (e) => tryFile(e.target.files[0]);
+  }
+}
+
+/* ---------- events ---------- */
+$("file").onchange = (e) => tryFile(e.target.files[0]);
+const drop = $("drop");
+["dragenter", "dragover"].forEach(t => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(t => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (e) => tryFile(e.dataTransfer.files[0]));
+
+$("download").onclick = () => {
+  if (preset === "other") {
+    const m = $("otherModel").value.trim();
+    if (!m) return toast("כתבו שם מודל או קישור", "err");
+    run("download", { model: m, quant: $("otherQuant").value, activate: $("activate").checked }, "ההורדה התחילה");
+  } else {
+    run("download", { model: preset, quant: "", activate: $("activate").checked }, "ההורדה התחילה");
+  }
+};
+$("jobCancel").onclick = () => post("api/cancel").then(s => { state = s; render(); }).catch(e => toast(e.message, "err"));
+document.querySelectorAll("#beam button").forEach(b => b.onclick = () => { beamSel = b.dataset.v; render(); });
+$("beamApply").onclick = () => run("beam", { beam: beamSel }, `beam ${beamSel}: Whisper יופעל מחדש`);
+// After saving or removing the password the page reloads. An action in progress runs on the server and
+// continues; after the reload its progress is shown again. So only a warning, no block.
+function okToReload() {
+  if (!busy()) return true;
+  return confirm(`יש פעולה באמצע: ${state.job.title}.
+
+הדף ייטען מחדש. הפעולה עצמה רצה בשרת ותמשיך, וההתקדמות שלה תוצג שוב אחרי הטעינה.
+
+להמשיך?`);
+}
+function reloadWith(msg) {
+  sessionStorage.setItem("whisperToast", msg);
+  location.reload();
+}
+$("pwSet").onclick = async () => {
+  const n = $("pwNew").value;
+  if (n.length < 4) return toast("סיסמה של 4 תווים לפחות", "err");
+  if (!okToReload()) return;
+  try {
+    await post("api/password", { new: n });
+    password = ""; sessionStorage.removeItem("whisperPw");
+    reloadWith("הסיסמה נשמרה. מעכשיו כל שינוי יבקש אותה.");
+  } catch (e) { if (e.message !== "בוטל") toast(e.message, "err"); }
+};
+$("pwLock").onclick = () => { password = ""; sessionStorage.removeItem("whisperPw"); render(); toast("נעול. השינוי הבא יבקש סיסמה."); };
+$("pwOff").onclick = async () => {
+  if (!okToReload()) return;
+  try {
+    await post("api/password", { new: "" });
+    password = ""; sessionStorage.removeItem("whisperPw");
+    reloadWith("הסיסמה בוטלה.");
+  } catch (e) { if (e.message !== "בוטל") toast(e.message, "err"); }
+};
+const pending = sessionStorage.getItem("whisperToast");
+if (pending) { sessionStorage.removeItem("whisperToast"); setTimeout(() => toast(pending), 300); }
+load();
+</script>
+</body>
+</html>

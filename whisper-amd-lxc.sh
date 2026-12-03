@@ -9,6 +9,8 @@
 #  Installs wyoming-vulkan-whisper (MIT, github.com/frauhottelmann/wyoming-vulkan-whisper),
 #  a Wyoming server on whisper.cpp built with GGML_VULKAN=1, without Docker.
 #  Default model: ivrit-ai Hebrew Whisper large-v3-turbo (Apache-2.0), converted to 8 bit.
+#  Plus a settings page (whisper-web/ in this repository): status, try a recording, switch / download /
+#  delete models, beam size. Both run as the unprivileged user "whisper" inside the container.
 #  Same structure as ollama-amd-lxc.sh in this repository.
 # =============================================================================
 set -Eeuo pipefail
@@ -19,6 +21,8 @@ SERVER_REPO="https://github.com/frauhottelmann/wyoming-vulkan-whisper"
 SERVER_RAW="https://raw.githubusercontent.com/frauhottelmann/wyoming-vulkan-whisper"
 IVRIT_URL="https://huggingface.co/ivrit-ai/whisper-large-v3-turbo-ggml/resolve/main/ggml-model.bin"
 WCPP_MODELS="https://huggingface.co/ggerganov/whisper.cpp/resolve/main"
+REPO_RAW="https://raw.githubusercontent.com/start-life/Home-Assistant/main"
+WEB_FILES="server.py index.html"
 # Used when the versions cannot be read from the server's Dockerfile.vulkan
 FALLBACK_PYWHISPERCPP="1.5.1"
 FALLBACK_WHISPER_CPP="1.9.5"
@@ -53,6 +57,8 @@ GATEWAY="${GATEWAY:-}"                 # required with a static IP
 IPV6="${IPV6:-auto}"                   # auto | dhcp | none
 ROOT_PW="${ROOT_PW:-}"                 # empty = automatic login on the Proxmox console
 PORT="${PORT:-10300}"                  # Wyoming port
+WEB_PORT="${WEB_PORT:-10301}"          # settings page; 0 = no page
+WEB_SRC="${WEB_SRC:-}"                 # local folder with the page files (testing); empty = GitHub
 # Speech-to-text settings - asked in the menu
 MODEL="${MODEL:-ivrit-q8_0}"           # ivrit-q8_0|ivrit-q5_0|ivrit-f16 | turbo-q8_0|turbo-q5_0|turbo-f16 | whisper.cpp name | owner/repo/file.bin | https://...bin
 MODEL_QUANT="${MODEL_QUANT:-none}"     # for other models: none | q8_0 | q5_0
@@ -135,6 +141,28 @@ resolve_versions() {
   SERVER_TAG="$(latest_tag)"
   [[ -n "$SERVER_TAG" ]] || die "Could not read the latest wyoming-vulkan-whisper release from GitHub"
   pinned_versions "$SERVER_TAG"
+  fetch_web_files
+}
+
+# The settings page (whisper-web/ in this repository) -> $WEB_TMP, and WEB_SHA (one hash of both files)
+fetch_web_files() {
+  local f
+  WEB_TMP="$(mktemp -d)"
+  for f in $WEB_FILES; do
+    if [[ -n "$WEB_SRC" ]]; then
+      cp "$WEB_SRC/$f" "$WEB_TMP/$f" || die "$WEB_SRC/$f not found"
+    else
+      curl -fsSL --max-time 30 "$REPO_RAW/whisper-web/$f" -o "$WEB_TMP/$f" || die "Could not download whisper-web/$f from GitHub"
+    fi
+  done
+  grep -q 'def make_handler' "$WEB_TMP/server.py" || die "whisper-web/server.py does not look right"
+  WEB_SHA="$(cd "$WEB_TMP" && cat $WEB_FILES | sha256sum | cut -c1-12)"
+}
+
+push_web_files() {
+  local f
+  pct exec "$CTID" -- mkdir -p /root/whisper-web-src
+  for f in $WEB_FILES; do pct push "$CTID" "$WEB_TMP/$f" "/root/whisper-web-src/$f"; done
 }
 
 # =============================================================================
@@ -311,6 +339,7 @@ advanced_settings() {
     "none" "No IPv6") || cancelled
 
   ask_number PORT "Wyoming port" "TCP port Home Assistant connects to. Default: 10300" 1
+  ask_number WEB_PORT "Settings page port" "Port of the settings page in the browser (status, try a\nrecording, models, beam). 0 = no settings page.\nA password for changes can be set on the page. Default: 10301" 0
 
   # Root password
   while true; do
@@ -509,7 +538,7 @@ Container:   $CTID  ($CT_HOSTNAME)
 Resources:   $CORES cores, ${RAM} MB RAM, ${SWAP} MB swap, ${DISK} GB disk
 Storage:     disk on $STORAGE, template on $TEMPLATE_STORAGE
 Network:     $BRIDGE, IPv4 $NET_IP${GATEWAY:+ (gw $GATEWAY)}, IPv6 $IPV6
-Port:        $PORT
+Ports:       Wyoming $PORT, settings page $([[ "$WEB_PORT" == 0 ]] && echo "off" || echo "$WEB_PORT")
 Root login:  $([[ -n "$ROOT_PW" ]] && echo "password" || echo "automatic console login")
 GPU:         $RENDER_NODE (Vulkan)
 
@@ -587,6 +616,8 @@ DATA_DIR=/var/lib/wyoming-whisper
 MODELS=$DATA_DIR/models
 ENV_FILE=/etc/default/wyoming-whisper
 INFO=$APP_DIR/.installed
+WEB_DIR=/opt/wyoming-whisper-web
+SVC_USER=whisper
 
 # Runs pip / a build quietly: hides setuptools deprecation notices, keeps real errors
 # (with pipefail the result is the command's own exit code)
@@ -784,17 +815,125 @@ wait_healthy() { # seconds
   port="$(sed -nE 's/^WYO_WHISPER_URI=tcp:\/\/[^:]+:([0-9]+).*/\1/p' "$ENV_FILE")"
   for ((i = 0; i < $1; i += 3)); do
     if "$APP_DIR/.venv/bin/python" -m wyoming_vulkan_whisper.health_check --uri "tcp://127.0.0.1:${port:-10300}" >/dev/null 2>&1; then
-      return 0
+      # The server answers even when the model file could not be loaded: transcribe a second of audio to be sure
+      transcribes "${port:-10300}"
+      return $?
     fi
     sleep 3
   done
   return 1
 }
 
+transcribes() { # port
+  "$APP_DIR/.venv/bin/python" - "$1" >/dev/null 2>&1 <<'PY'
+import asyncio, sys
+from wyoming.asr import Transcribe, Transcript
+from wyoming.audio import AudioChunk, AudioStart, AudioStop
+from wyoming.client import AsyncTcpClient
+from wyoming.error import Error
+
+async def main():
+    async with AsyncTcpClient("127.0.0.1", int(sys.argv[1])) as c:
+        await c.write_event(Transcribe().event())
+        await c.write_event(AudioStart(rate=16000, width=2, channels=1).event())
+        await c.write_event(AudioChunk(rate=16000, width=2, channels=1, audio=b"\x01\x00\xff\xff" * 8000).event())
+        await c.write_event(AudioStop().event())
+        while True:
+            ev = await asyncio.wait_for(c.read_event(), 90)
+            if ev is None or Error.is_type(ev.type):
+                sys.exit(1)
+            if Transcript.is_type(ev.type):
+                sys.exit(0)
+
+asyncio.run(main())
+PY
+}
+
+# The server and the settings page run as "whisper", not root. It owns the models, the caches and the
+# settings file (so the page can change the model), and is in the render group (GPU access).
+setup_user() {
+  getent group render >/dev/null || groupadd -r render
+  if ! id "$SVC_USER" >/dev/null 2>&1; then
+    echo "==> Creating the service user ($SVC_USER)"
+    useradd --system --home-dir "$DATA_DIR" --shell /usr/sbin/nologin "$SVC_USER"
+  fi
+  usermod -aG render "$SVC_USER"
+  mkdir -p "$MODELS"
+  chown -R "$SVC_USER:$SVC_USER" "$DATA_DIR"
+  chown "$SVC_USER:$SVC_USER" "$ENV_FILE"
+  if [[ -d /etc/wyoming-whisper ]]; then chown -R "$SVC_USER:$SVC_USER" /etc/wyoming-whisper; fi
+}
+
+# systemd units: the Whisper server and (WEB_PORT > 0) the settings page
+write_units() {
+  cat >/etc/systemd/system/wyoming-whisper.service <<'EOF'
+[Unit]
+Description=Wyoming Whisper (whisper.cpp + Vulkan)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=exec
+User=whisper
+Group=whisper
+SupplementaryGroups=render
+EnvironmentFile=-/etc/default/wyoming-whisper
+ExecStart=/opt/wyoming-whisper/.venv/bin/python -m wyoming_vulkan_whisper
+# Also after a change on the settings page: the page stops the server, systemd starts it with the new settings
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  if [[ "${WEB_PORT:-10301}" != "0" ]]; then
+    cat >/etc/systemd/system/wyoming-whisper-web.service <<EOF
+[Unit]
+Description=Whisper settings page
+After=wyoming-whisper.service
+
+[Service]
+Type=exec
+User=whisper
+Group=whisper
+SupplementaryGroups=render
+Environment=WHISPER_WEB_PORT=${WEB_PORT:-10301}
+ExecStart=/opt/wyoming-whisper/.venv/bin/python /opt/wyoming-whisper-web/server.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
+EOF
+  else
+    systemctl disable -q --now wyoming-whisper-web 2>/dev/null || true
+    rm -f /etc/systemd/system/wyoming-whisper-web.service
+  fi
+  systemctl daemon-reload
+}
+
+# Installs the page files pushed by the script and (re)starts the page
+install_web() {
+  if [[ "${WEB_PORT:-10301}" == "0" ]]; then rm -rf "$WEB_DIR"; return 0; fi
+  echo "==> Installing the settings page (port ${WEB_PORT:-10301})"
+  mkdir -p "$WEB_DIR"
+  install -m 644 /root/whisper-web-src/server.py /root/whisper-web-src/index.html "$WEB_DIR/"
+  rm -rf /root/whisper-web-src
+  systemctl enable -q wyoming-whisper-web
+  systemctl restart wyoming-whisper-web
+}
+
+# Records the page version and port next to the server versions
+write_web_info() {
+  sed -i '/^WEB_SHA=/d; /^WEB_PORT=/d' "$INFO"
+  printf 'WEB_SHA=%s\nWEB_PORT=%s\n' "${WEB_SHA:-}" "${WEB_PORT:-10301}" >>"$INFO"
+}
+
 # Leftovers of builds, downloads, older versions and caches
 cleanup() {
   echo "==> Removing leftovers"
-  rm -rf /opt/build "$APP_DIR.old" /root/.cache/pip "$DATA_DIR/cache/pip" "$MODELS"/*.part "$MODELS"/.download.part
+  rm -rf /opt/build "$APP_DIR.old" /root/.cache/pip "$DATA_DIR/cache/pip" "$MODELS"/*.part "$MODELS"/.download.part \
+    /root/whisper-web-src
   find /tmp -maxdepth 1 -name 'pip-*' -exec rm -rf {} + 2>/dev/null || true
   if [[ "$(info BUILD_TOOLS_REMOVED)" != "0" ]]; then remove_build_tools; fi
   apt-get -y -qq autoremove >/dev/null
@@ -835,26 +974,13 @@ if [[ -f /root/hass-token ]]; then
 fi
 
 echo "==> Creating the wyoming-whisper service"
-cat >/etc/systemd/system/wyoming-whisper.service <<'EOF'
-[Unit]
-Description=Wyoming Whisper (whisper.cpp + Vulkan)
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-Type=exec
-EnvironmentFile=-/etc/default/wyoming-whisper
-ExecStart=/opt/wyoming-whisper/.venv/bin/python -m wyoming_vulkan_whisper
-Restart=always
-RestartSec=5
-
-[Install]
-WantedBy=multi-user.target
-EOF
-systemctl daemon-reload
+setup_user
+write_units
 systemctl enable -q --now wyoming-whisper
 echo "==> Waiting for the model to load"
 wait_healthy 300 || { echo "ERROR: the server did not start"; journalctl -u wyoming-whisper -n 30 --no-pager; exit 4; }
+install_web
+write_web_info
 
 if [[ "${AUTOLOGIN:-0}" == "1" ]]; then
   echo "==> Enabling automatic login on the Proxmox console"
@@ -896,20 +1022,27 @@ fi
 
 # Keep the old version aside until the new one answers (about a minute of downtime)
 echo "==> Replacing the server"
+systemctl stop wyoming-whisper-web 2>/dev/null || true
 systemctl stop wyoming-whisper
 rm -rf "$APP_DIR.old"; mv "$APP_DIR" "$APP_DIR.old"
 if install_server; then
   echo "BUILD_TOOLS_REMOVED=$TOOLS_REMOVED" >>"$INFO"
+  # Older installs ran as root: move them to the "whisper" user and add the settings page
+  setup_user
+  write_units
   systemctl start wyoming-whisper
 fi
 if [[ -f "$INFO" ]] && wait_healthy 300; then
   echo "    server is running"
+  install_web
+  write_web_info
 else
   echo "ERROR: the new version did not start - restoring the previous one"
   journalctl -u wyoming-whisper -n 20 --no-pager || true
   systemctl stop wyoming-whisper || true
   rm -rf "$APP_DIR"; mv "$APP_DIR.old" "$APP_DIR"
   systemctl start wyoming-whisper
+  systemctl start wyoming-whisper-web 2>/dev/null || true
   exit 5
 fi
 
@@ -925,6 +1058,8 @@ set -Eeuo pipefail
 OLD_MODEL="$(sed -n 's/^WYO_WHISPER_MODEL=//p' "$ENV_FILE")"
 
 fetch_model
+# The script runs as root: the new file must belong to the service user
+if id "$SVC_USER" >/dev/null 2>&1; then chown "$SVC_USER:$SVC_USER" "$MODEL_PATH"; fi
 cp "$ENV_FILE" "$ENV_FILE.bak"
 set_env WYO_WHISPER_MODEL "$MODEL_PATH"
 if [[ -n "${NEW_LANGUAGE:-}" ]]; then
@@ -1051,6 +1186,7 @@ do_install() {
   rm -f "$tmp"
   push_inner whisper-lib.sh write_inner_lib
   push_inner whisper-install.sh write_inner_install
+  [[ "$WEB_PORT" == "0" ]] || push_web_files
 
   msg "Installing inside the container (5-10 minutes - whisper.cpp is compiled)"
   pct exec "$CTID" -- env \
@@ -1059,6 +1195,7 @@ do_install() {
     WHISPER_CPP_VERSION="$WHISPER_CPP_VERSION" \
     SRC_URL="$SRC_URL" BASE_NAME="$BASE_NAME" QUANT="$QUANT" \
     REMOVE_BUILD="$OPT_REMOVE_BUILD" \
+    WEB_PORT="$WEB_PORT" WEB_SHA="$WEB_SHA" \
     AUTOLOGIN="$([[ -z "$ROOT_PW" ]] && echo 1 || echo 0)" \
     bash /root/whisper-install.sh
   pct exec "$CTID" -- rm -f /root/whisper-install.sh /root/whisper-lib.sh
@@ -1071,6 +1208,7 @@ do_install() {
 ${GN}Done.${CL}
   Container:  $CTID ($CT_HOSTNAME)
   Wyoming:    ${BL}${ip}:${PORT}${CL}
+  Page:       $([[ "$WEB_PORT" == 0 ]] && echo "off" || echo "${BL}http://${ip}:${WEB_PORT}${CL}  (status, try a recording, models, beam)")
   Settings:   /etc/default/wyoming-whisper (inside the container)
   Log:        pct exec $CTID -- journalctl -u wyoming-whisper -f
 
@@ -1111,12 +1249,16 @@ check_update_target() {
   msg "Checking versions"
   CUR_TAG="$(installed_info SERVER_TAG)"
   CUR_WCPP="$(installed_info WHISPER_CPP_VERSION)"
+  CUR_WEB="$(installed_info WEB_SHA)"
+  # Keep the page port of the container; containers from before the page get the default (WEB_PORT)
+  local p; p="$(installed_info WEB_PORT)"; [[ -n "$p" ]] && WEB_PORT="$p"
   resolve_versions
-  echo "    server:      installed ${CUR_TAG:-unknown}   latest $SERVER_TAG"
-  echo "    whisper.cpp: installed ${CUR_WCPP:-unknown}   latest $WHISPER_CPP_VERSION"
+  echo "    server:        installed ${CUR_TAG:-unknown}   latest $SERVER_TAG"
+  echo "    whisper.cpp:   installed ${CUR_WCPP:-unknown}   latest $WHISPER_CPP_VERSION"
+  echo "    settings page: installed ${CUR_WEB:-none}   latest $WEB_SHA"
 }
 
-up_to_date() { [[ "$CUR_TAG" == "$SERVER_TAG" && "$CUR_WCPP" == "$WHISPER_CPP_VERSION" ]]; }
+up_to_date() { [[ "$CUR_TAG" == "$SERVER_TAG" && "$CUR_WCPP" == "$WHISPER_CPP_VERSION" && "$CUR_WEB" == "$WEB_SHA" ]]; }
 
 update_menu() {
   pick_container "Update Whisper"
@@ -1128,7 +1270,7 @@ update_menu() {
     FORCE_REBUILD=1
   fi
   wt --title "Confirm" --yesno \
-    "\nUpdate Whisper in container $CTID?\n\n  server:      ${CUR_TAG:-unknown} -> $SERVER_TAG\n  whisper.cpp: ${CUR_WCPP:-unknown} -> $WHISPER_CPP_VERSION\n\nThe model and the settings are kept. The previous version is\nrestored automatically if the new one does not start." 16 72 || cancelled
+    "\nUpdate Whisper in container $CTID?\n\n  server:        ${CUR_TAG:-unknown} -> $SERVER_TAG\n  whisper.cpp:   ${CUR_WCPP:-unknown} -> $WHISPER_CPP_VERSION\n  settings page: ${CUR_WEB:-none} -> $WEB_SHA\n\nThe model and the settings are kept. The previous version is\nrestored automatically if the new one does not start." 17 72 || cancelled
   clear
   do_update
 }
@@ -1140,11 +1282,13 @@ do_update() {
   t0="$(pct exec "$CTID" -- date '+%Y-%m-%d %H:%M:%S')"
   push_inner whisper-lib.sh write_inner_lib
   push_inner whisper-update.sh write_inner_update
+  [[ "$WEB_PORT" == "0" ]] || push_web_files
   pct exec "$CTID" -- env \
     SERVER_TAG="$SERVER_TAG" \
     PYWHISPERCPP_VERSION="$PYWHISPERCPP_VERSION" \
     WHISPER_CPP_VERSION="$WHISPER_CPP_VERSION" \
     FORCE_REBUILD="${FORCE_REBUILD:-0}" \
+    WEB_PORT="$WEB_PORT" WEB_SHA="$WEB_SHA" \
     bash /root/whisper-update.sh
   pct exec "$CTID" -- rm -f /root/whisper-update.sh /root/whisper-lib.sh
   verify_gpu "$t0"

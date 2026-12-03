@@ -240,7 +240,7 @@ advanced_settings() {
     "none" "No IPv6") || cancelled
 
   ask_number PORT "Wyoming port" "TCP port Home Assistant connects to.\nDefault: 10200 (the usual text-to-speech port)" 1
-  ask_number WEB_PORT "Settings page port" "Port of the settings page in the browser.\n0 = no settings page (settings only in the file).\nThe page has no password: anyone on your network can open it.\nDefault: 10201" 0
+  ask_number WEB_PORT "Settings page port" "Port of the settings page in the browser.\n0 = no settings page (settings only in the file).\nNo password at first; a password for changes can be set on the page.\nDefault: 10201" 0
 
   while true; do
     ROOT_PW=$(wt --title "Root password" --passwordbox "\nRoot password for the container.\n\nLeave empty for automatic login on the Proxmox console." 12 70) || cancelled
