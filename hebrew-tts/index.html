@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>קול עברי</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%234f46e5'/%3E%3Cpath d='M7 10v4M10 7v10M13 9v6M16 11v2' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f6f7fb; --surface: #ffffff; --surface-2: #f1f3f9; --text: #161a23; --muted: #6b7280;
+    --line: #e6e8ef; --accent: #4f46e5; --accent-2: #eef0ff; --on-accent: #ffffff;
+    --ok: #16a34a; --warn: #d97706; --err: #dc2626;
+    --radius: 16px; --shadow: 0 1px 2px rgba(16,24,40,.04), 0 4px 16px rgba(16,24,40,.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1117; --surface: #171a22; --surface-2: #1f232d; --text: #e8eaf0; --muted: #9aa1b2;
+      --line: #2a2f3b; --accent: #818cf8; --accent-2: #232849; --on-accent: #0f1117;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171; --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 16px 120px; }
+  h1 { font-size: 1.6rem; margin: 0; letter-spacing: -.01em; }
+  h2 { font-size: 1.05rem; margin: 0; }
+  .sub { color: var(--muted); margin: 2px 0 0; font-size: .95rem; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  a { color: var(--accent); }
+  code, pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .85rem; }
+  svg { display: block; }
+
+  /* header */
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+           margin-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 44px; height: 44px; border-radius: 12px; background: var(--accent); display: grid;
+          place-items: center; flex: none; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+          background: var(--surface); border: 1px solid var(--line); font-size: .85rem; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+  .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent); }
+  .dot.warn { background: var(--warn); animation: pulse 1.2s infinite; }
+  .dot.err { background: var(--err); }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  /* cards */
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+          box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .link-btn { background: none; border: 0; color: var(--accent); padding: 0; font-size: .9rem; }
+
+  /* try */
+  textarea { width: 100%; min-height: 96px; resize: vertical; font: inherit; color: var(--text);
+             background: var(--surface-2); border: 1px solid transparent; border-radius: 12px; padding: 12px 14px;
+             outline: none; transition: border-color .15s, background .15s; }
+  textarea:focus { border-color: var(--accent); background: var(--surface); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 14px; }
+  .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px;
+          font-size: .85rem; color: var(--muted); transition: all .15s; }
+  .chip:hover { color: var(--accent); border-color: var(--accent); }
+  .speak-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .primary { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--on-accent);
+             border: 0; border-radius: 12px; padding: 11px 20px; font-weight: 600; transition: filter .15s, transform .05s; }
+  .primary:hover { filter: brightness(1.08); }
+  .primary:active { transform: translateY(1px); }
+  .primary:disabled { opacity: .55; cursor: default; filter: none; }
+  .hint { color: var(--muted); font-size: .85rem; }
+  .spin { width: 16px; height: 16px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%;
+          animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .result { display: none; margin-top: 16px; padding: 14px; border-radius: 12px; background: var(--surface-2); }
+  .result audio { width: 100%; height: 40px; }
+  .result-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px;
+                 font-size: .85rem; color: var(--muted); }
+  .result-meta b { color: var(--text); font-weight: 600; }
+  .dl { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: auto; text-decoration: none;
+        font-weight: 600; }
+  .hist { list-style: none; margin: 12px 0 0; padding: 0; }
+  .hist li { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-top: 1px solid var(--line);
+             font-size: .9rem; }
+  .hist .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hist .v { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+  .icon-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface);
+              display: grid; place-items: center; flex: none; transition: all .15s; color: var(--text); }
+  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* voices */
+  .group-label { font-size: .8rem; color: var(--muted); font-weight: 600; margin: 4px 0 8px; }
+  .voices { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-bottom: 14px; }
+  .voice { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+           padding: 10px 10px 10px 8px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface);
+           text-align: right; transition: all .15s; }
+  .voice:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+  .voice.sel { border-color: var(--accent); background: var(--accent-2); }
+  .voice .name { font-weight: 600; }
+  .voice .play { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 0;
+                 background: var(--surface-2); color: var(--text); flex: none; }
+  .voice.sel .play { background: var(--accent); color: var(--on-accent); }
+  .voice .play:hover { color: var(--accent); }
+  .voice.sel .play:hover { color: var(--on-accent); filter: brightness(1.1); }
+
+  /* settings */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  .field-top { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+  .field-top label, .field-label { font-weight: 600; font-size: .95rem; }
+  .badge { font-variant-numeric: tabular-nums; font-size: 1rem; font-weight: 700; color: var(--accent);
+           background: var(--accent-2); padding: 1px 10px; border-radius: 999px; min-width: 3.2em; text-align: center; }
+  .scale { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); margin-top: 2px; }
+  .scale b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); opacity: .7; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; }
+  input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--surface-2); }
+  input[type=range]::-moz-range-track { height: 6px; border-radius: 999px; background: var(--surface-2); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px;
+    border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--accent);
+    border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  .seg { display: flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; }
+  .seg button { flex: 1; border: 0; background: transparent; border-radius: 8px; padding: 6px 4px; font-size: .9rem;
+                color: var(--muted); transition: all .15s; white-space: nowrap; }
+  .seg button.on { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .field .hint { margin-top: 6px; }
+
+  /* save bar */
+  .savebar { position: fixed; inset-inline: 0; bottom: 0; display: flex; justify-content: center; padding: 12px 16px;
+             pointer-events: none; transform: translateY(120%); transition: transform .2s ease; z-index: 10; }
+  .savebar.show { transform: none; }
+  .savebar-inner { pointer-events: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+                   background: var(--text); color: var(--bg); border-radius: 14px; padding: 10px 12px 10px 18px;
+                   box-shadow: 0 8px 30px rgba(0,0,0,.25); max-width: 820px; width: 100%; }
+  .savebar-inner span { flex: 1; font-size: .92rem; }
+  .savebar .ghost { background: transparent; color: inherit; border: 1px solid color-mix(in srgb, var(--bg) 35%, transparent);
+                    border-radius: 10px; padding: 8px 14px; }
+  .savebar .primary { padding: 8px 16px; }
+
+  /* toast */
+  .toast { position: fixed; top: 16px; inset-inline: 0; margin: auto; width: fit-content; max-width: 90%;
+           background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 12px;
+           padding: 10px 16px; font-size: .92rem; display: flex; align-items: center; gap: 8px;
+           opacity: 0; transform: translateY(-10px); transition: all .2s; pointer-events: none; z-index: 20; }
+  .toast.show { opacity: 1; transform: none; }
+
+  /* details */
+  details.card { padding: 0; }
+  details summary { list-style: none; cursor: pointer; padding: 16px 20px; display: flex; align-items: center;
+                    justify-content: space-between; font-weight: 600; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: "⌄"; color: var(--muted); transition: transform .15s; font-size: 1.1rem; }
+  details[open] summary::after { transform: rotate(180deg); }
+  .details-body { padding: 0 20px 18px; color: var(--text); }
+  .details-body ol { padding-inline-start: 20px; margin: 0 0 12px; }
+  .details-body li { margin-bottom: 6px; }
+  pre { direction: ltr; text-align: left; background: var(--surface-2); border-radius: 10px; padding: 12px 14px;
+        overflow-x: auto; margin: 8px 0; }
+  code.inline { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; direction: ltr; unicode-bidi: isolate; }
+  .about { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: .9rem; }
+  .about dt { color: var(--muted); }
+  .about dd { margin: 0; direction: ltr; text-align: right; unicode-bidi: isolate; }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round">
+          <path d="M5 10v4M9 6v12M13 8v8M17 10v4M21 11v2"/></svg>
+      </div>
+      <div>
+        <h1>קול עברי</h1>
+        <p class="sub">הקראה בעברית ל-Home Assistant</p>
+      </div>
+    </div>
+    <div class="pill" id="status"><span class="dot"></span><span>מתחבר…</span></div>
+  </header>
+
+  <!-- Try -->
+  <section class="card">
+    <div class="card-head"><h2>נסו משפט</h2><span class="hint">Ctrl+Enter להקראה</span></div>
+    <textarea id="text" maxlength="3000" aria-label="טקסט להקראה">הדוד דולק כבר שעה וחצי, לכבות אותו?</textarea>
+    <div class="chips" id="examples"></div>
+    <div class="speak-row">
+      <button class="primary" id="speak">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>
+        <span>הקרא</span>
+      </button>
+      <span class="hint" id="speakHint">בקול ובהגדרות שלמטה, גם לפני שמירה</span>
+    </div>
+    <div class="result" id="result">
+      <audio id="audio" controls></audio>
+      <div class="result-meta">
+        <span id="metaVoice"></span><span id="metaTime"></span>
+        <a class="dl" id="download" download>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+          הורד WAV</a>
+      </div>
+      <ul class="hist" id="hist"></ul>
+    </div>
+  </section>
+
+  <!-- Voice -->
+  <section class="card">
+    <div class="card-head"><h2>קול</h2><span class="hint">▶ משמיע דוגמה</span></div>
+    <div id="voices"></div>
+    <p class="hint" style="margin:0">הקול הזה משמש כשב-Home Assistant נבחר "ברירת מחדל (מדף ההגדרות)".</p>
+  </section>
+
+  <!-- Settings -->
+  <section class="card">
+    <div class="card-head"><h2>הגדרות הקראה</h2><button class="link-btn" id="factory">ערכי ההתקנה</button></div>
+    <div class="grid">
+      <div class="field">
+        <div class="field-top"><label for="speed">מהירות</label><span class="badge" id="speedV"></span></div>
+        <input type="range" id="speed" min="0.5" max="1.5" step="0.05">
+        <div class="scale"><span>איטי <b>×0.5</b></span><span>טבעי <b>×1.0</b></span><span>מהיר <b>×1.5</b></span></div>
+      </div>
+      <div class="field">
+        <div class="field-top"><span class="field-label">צעדים</span><span class="badge" id="stepsV"></span></div>
+        <div class="seg" id="steps"></div>
+        <div class="hint">יותר צעדים: צליל נקי יותר, עיבוד ארוך יותר. 16 מומלץ.</div>
+      </div>
+      <div class="field">
+        <div class="field-top"><label for="pause">הפסקה בין משפטים</label><span class="badge" id="pauseV"></span></div>
+        <input type="range" id="pause" min="0" max="1" step="0.05">
+        <div class="scale"><span>בלי <b>0</b></span><span><b>0.5 שנ'</b></span><span>ארוכה <b>1 שנ'</b></span></div>
+      </div>
+      <div class="field">
+        <div class="field-top"><label for="volume">עוצמה</label><span class="badge" id="volumeV"></span></div>
+        <input type="range" id="volume" min="0.5" max="1.5" step="0.05">
+        <div class="scale"><span>שקט <b>50%</b></span><span>רגיל <b>100%</b></span><span>חזק <b>150%</b></span></div>
+      </div>
+      <div class="field">
+        <div class="field-top"><span class="field-label">דיוק המודל</span></div>
+        <div class="seg" id="precision">
+          <button data-v="int8">int8 · חסכוני</button>
+          <button data-v="fp32">fp32 · מלא</button>
+        </div>
+        <div class="hint">נשמעים כמעט אותו דבר. int8 מהיר בערך פי 1.5. החלפה טוענת את המודל מחדש (כ-10 שניות), אחרי שמירה.</div>
+      </div>
+    </div>
+  </section>
+
+  <details class="card">
+    <summary>חיבור ל-Home Assistant</summary>
+    <div class="details-body">
+      <ol>
+        <li>הגדרות ← מכשירים ושירותים ← הוספת שילוב ← <b>Wyoming Protocol</b>.
+            כתובת <code class="inline" id="host"></code>, פורט <code class="inline" id="port"></code>.</li>
+        <li>הגדרות ← עוזרים קוליים ← העוזר ← המרת טקסט לדיבור: <b>hebrew-tts</b>, שפה עברית.</li>
+        <li>קול: <b>ברירת מחדל (מדף ההגדרות)</b>, כדי שהקול ייקבע כאן. או קול מסוים, כדי לקבע אותו לעוזר הזה.</li>
+      </ol>
+      <div class="hint">שינוי להודעה אחת מאוטומציה, דרך השדה speaker (אפשר speed, steps, pause, volume):</div>
+<pre>action: tts.speak
+target:
+  entity_id: tts.hebrew_tts
+data:
+  media_player_entity_id: media_player.kitchen
+  message: "הכביסה הסתיימה"
+  options:
+    voice: noa
+    speaker: "speed=1.3,steps=8"</pre>
+    </div>
+  </details>
+
+  <details class="card">
+    <summary>מידע</summary>
+    <div class="details-body"><dl class="about" id="about"></dl></div>
+  </details>
+
+  <footer>המודל: <a href="https://github.com/maxmelichov/BlueTTS" target="_blank" rel="noopener">BlueTTS</a> (MIT) ·
+    <a href="https://github.com/start-life/Home-Assistant" target="_blank" rel="noopener">start-life/Home-Assistant</a></footer>
+</main>
+
+<div class="savebar" id="savebar">
+  <div class="savebar-inner">
+    <span>יש שינויים שלא נשמרו. הם כבר פעילים בניסוי.</span>
+    <button class="ghost" id="revert">בטל</button>
+    <button class="primary" id="save">שמור כברירת מחדל</button>
+  </div>
+</div>
+<div class="toast" id="toast"><span class="dot"></span><span id="toastText"></span></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const PLAY = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>';
+const EXAMPLES = [
+  ["פקודה", "הדלקתי את האור בחדר."],
+  ["שאלה", "הדוד דולק כבר שעה וחצי, לכבות אותו?"],
+  ["מספרים", "הטמפרטורה בחוץ היא 18.5 מעלות, והלחות 65%. השעה 07:30."],
+  ["תשובה ארוכה", "בטח! הנה סיכום קצר של מצב הבית: האורות בסלון ובמטבח דולקים, וכל השאר כבויים. הדוד דלק לפני ארבעים דקות, ולפי הצריכה הרגילה המים יהיו חמים בעוד כרבע שעה. הטמפרטורה בבית היא 23 מעלות, ובחוץ 17. אם תרצה, אני יכול לכבות את האורות בסלון כשתלך לישון."],
+  ["עם אנגלית", "את כל זה אפשר לשנות באפליקציה של Home Assistant, תחת אוטומציות."],
+];
+const KEYS = ["voice", "speed", "steps", "precision", "pause", "volume"];
+let state = null, saved = null, cur = null, history = [], pollTimer = null, restarting = false, busy = false;
+
+const fmt = (n) => String(Math.round(n * 100) / 100);
+const voiceName = (id) => (state.voices.find(v => v.id === id) || {}).name || id;
+const dirty = () => saved && cur && KEYS.some(k => cur[k] !== saved[k]);
+
+let toastTimer;
+function toast(text, kind = "ok") {
+  $("toastText").textContent = text;
+  $("toast").querySelector(".dot").className = "dot " + kind;
+  $("toast").classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 3500);
+}
+
+/* ---------- render ---------- */
+function renderVoices() {
+  const box = $("voices"); box.innerHTML = "";
+  for (const [g, label] of [["m", "גברים"], ["f", "נשים"], ["", "אחרים"]]) {
+    const vs = state.voices.filter(v => v.gender === g);
+    if (!vs.length) continue;
+    const l = document.createElement("div"); l.className = "group-label"; l.textContent = label;
+    const grid = document.createElement("div"); grid.className = "voices";
+    for (const v of vs) {
+      const b = document.createElement("div");
+      b.className = "voice"; b.dataset.id = v.id; b.tabIndex = 0; b.setAttribute("role", "radio");
+      b.innerHTML = `<span class="name"></span><button class="play" title="השמע דוגמה" aria-label="השמע דוגמה">${PLAY}</button>`;
+      b.querySelector(".name").textContent = v.name;
+      b.onclick = () => { cur.voice = v.id; sync(); };
+      b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.click(); } };
+      b.querySelector(".play").onclick = (e) => {
+        e.stopPropagation();
+        const f = v.gender === "f";
+        speak(`שלום, אני ${v.name}. ככה ${f ? "אני נשמעת" : "אני נשמע"} בבית שלך.`, v.id, "דוגמה: " + v.name);
+      };
+      grid.appendChild(b);
+    }
+    box.append(l, grid);
+  }
+}
+
+function renderSeg(el, values, key, labelFn) {
+  el.innerHTML = "";
+  values.forEach(val => {
+    const b = document.createElement("button"); b.dataset.v = String(val); b.textContent = labelFn ? labelFn(val) : val;
+    el.appendChild(b);
+  });
+  el.querySelectorAll("button").forEach(b => b.onclick = () => {
+    cur[key] = key === "steps" ? parseInt(b.dataset.v, 10) : b.dataset.v; sync();
+  });
+}
+
+function sync() {   // cur -> controls
+  document.querySelectorAll(".voice").forEach(b => {
+    const on = b.dataset.id === cur.voice; b.classList.toggle("sel", on); b.setAttribute("aria-checked", on);
+  });
+  // never write into the slider that is being dragged
+  for (const id of SLIDERS) if (document.activeElement !== $(id)) $(id).value = cur[id];
+  $("steps").querySelectorAll("button").forEach(b => b.classList.toggle("on", parseInt(b.dataset.v, 10) === cur.steps));
+  $("precision").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === cur.precision));
+  $("speedV").textContent = "×" + fmt(cur.speed);
+  $("stepsV").textContent = cur.steps;
+  $("pauseV").textContent = fmt(cur.pause) + " שנ'";
+  $("volumeV").textContent = Math.round(cur.volume * 100) + "%";
+  $("savebar").classList.toggle("show", !!dirty());
+}
+
+const SLIDERS = ["speed", "pause", "volume"];
+
+function showStatus() {
+  const st = $("status"), dot = st.querySelector(".dot"), txt = st.querySelector("span:last-child");
+  let cls = "ok", text;
+  if (!state) { cls = restarting ? "warn" : "err"; text = restarting ? "השרת עולה מחדש…" : "אין חיבור לשרת"; }
+  else if (state.error) { cls = "err"; text = "שגיאה: " + state.error; }
+  else if (state.loading) { cls = "warn"; text = "טוען את המודל…"; }
+  else text = `פעיל · ${state.loaded} · ${state.requests} הקראות`;
+  dot.className = "dot " + cls; txt.textContent = text;
+  $("speak").disabled = busy || !state || !!state.loading;
+}
+
+function renderAbout() {
+  const v = state.versions || {}, h = Math.floor(state.uptime / 3600), m = Math.floor(state.uptime / 60) % 60;
+  const rows = [["hebrew-tts", state.version], ["blue-onnx", v["blue-onnx"]], ["renikud-plus", v["renikud-plus"]],
+    ["onnxruntime", v["onnxruntime"]], ["wyoming", v["wyoming"]], ["Wyoming", state.wyoming],
+    ["איכות שמע", state.sample_rate + " Hz"], ["פעיל", h ? `${h} שעות ${m} דק'` : `${m} דק'`]];
+  $("about").innerHTML = "";
+  rows.forEach(([k, val]) => {
+    const dt = document.createElement("dt"); dt.textContent = k;
+    const dd = document.createElement("dd"); dd.textContent = val || "?";
+    $("about").append(dt, dd);
+  });
+}
+
+/* ---------- server ---------- */
+async function load() {
+  clearTimeout(pollTimer);
+  try {
+    const r = await fetch("api/state", { cache: "no-store" });
+    state = await r.json();
+  } catch (e) {
+    state = null; showStatus();
+    pollTimer = setTimeout(load, restarting ? 1500 : 10000);
+    return;
+  }
+  if (restarting && !state.loading) { restarting = false; toast("המודל נטען (" + state.loaded + ")"); }
+  if (!saved) {
+    renderVoices();
+    renderSeg($("steps"), state.steps, "steps");
+    $("precision").querySelectorAll("button").forEach(b => b.onclick = () => { cur.precision = b.dataset.v; sync(); });
+    saved = Object.assign({}, state.settings); cur = Object.assign({}, saved);
+    try { $("port").textContent = new URL(state.wyoming.replace("tcp://", "http://")).port || "10200"; } catch (e) {}
+    $("host").textContent = location.hostname;
+    sync();
+  }
+  renderAbout(); showStatus();
+  pollTimer = setTimeout(load, state.loading ? 2000 : 15000);
+}
+
+async function save() {
+  try {
+    const r = await fetch("api/settings", { method: "POST", headers: { "Content-Type": "application/json" },
+                                            body: JSON.stringify(cur) });
+    const s = await r.json();
+    if (!r.ok) throw new Error(s.error || r.status);
+    state = s; saved = Object.assign({}, s.settings); cur = Object.assign({}, saved);
+    restarting = !!s.loading;
+    sync(); showStatus();
+    toast(restarting ? "נשמר. השרת עולה מחדש עם המודל החדש…" : "נשמר. Home Assistant משתמש בזה מעכשיו", restarting ? "warn" : "ok");
+    pollTimer = setTimeout(load, 2000);
+  } catch (e) { toast("השמירה נכשלה: " + e.message, "err"); }
+}
+
+async function speak(text, voice, tag) {
+  if (busy) return;
+  busy = true; showStatus();
+  const btn = $("speak"), label = btn.innerHTML;
+  btn.innerHTML = '<span class="spin"></span><span>מקריא…</span>';
+  const body = Object.assign({}, cur, { text, voice: voice || cur.voice });
+  try {
+    const r = await fetch("api/synthesize", { method: "POST", headers: { "Content-Type": "application/json" },
+                                              body: JSON.stringify(body) });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || r.status); }
+    const url = URL.createObjectURL(await r.blob());
+    const item = {
+      url, text: tag || text,
+      voice: `${voiceName(body.voice)} · ×${fmt(cur.speed)} · ${cur.steps} צעדים`,
+      time: `נוצר ב-${r.headers.get("X-Synth-Seconds")} שנ' · ${r.headers.get("X-Audio-Seconds")} שנ' דיבור`,
+      name: `${body.voice}-x${fmt(cur.speed)}-${cur.steps}steps-${new Date().toTimeString().slice(0, 8).replace(/:/g, "")}.wav`,
+    };
+    history.unshift(item); history = history.slice(0, 8);
+    play(item); drawHistory();
+  } catch (e) {
+    toast("ההקראה נכשלה: " + e.message, "err");
+  } finally {
+    busy = false; btn.innerHTML = label; showStatus();
+  }
+}
+
+function play(item) {
+  $("result").style.display = "block";
+  $("audio").src = item.url; $("audio").play().catch(() => {});
+  $("metaVoice").innerHTML = "<b></b>"; $("metaVoice").firstChild.textContent = item.voice;
+  $("metaTime").textContent = item.time;
+  $("download").href = item.url; $("download").download = item.name;
+}
+
+function drawHistory() {
+  const ul = $("hist"); ul.innerHTML = "";
+  history.slice(1).forEach(h => {
+    const li = document.createElement("li");
+    const b = document.createElement("button"); b.className = "icon-btn"; b.innerHTML = PLAY; b.title = "השמע";
+    b.onclick = () => play(h);
+    const t = document.createElement("span"); t.className = "t"; t.textContent = h.text;
+    const v = document.createElement("span"); v.className = "v"; v.textContent = h.voice;
+    const a = document.createElement("a"); a.href = h.url; a.download = h.name; a.textContent = "הורד";
+    li.append(b, t, v, a); ul.appendChild(li);
+  });
+}
+
+/* ---------- events ---------- */
+EXAMPLES.forEach(([label, text]) => {
+  const c = document.createElement("button"); c.className = "chip"; c.textContent = label;
+  c.onclick = () => { $("text").value = text; $("text").focus(); };
+  $("examples").appendChild(c);
+});
+for (const id of SLIDERS) $(id).addEventListener("input", () => { cur[id] = parseFloat($(id).value); sync(); });
+$("save").onclick = save;
+$("revert").onclick = () => { cur = Object.assign({}, saved); sync(); };
+$("factory").onclick = () => { cur = Object.assign({}, cur, state.defaults); sync(); };
+$("speak").onclick = () => { const t = $("text").value.trim(); if (t) speak(t); };
+$("text").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("speak").click(); });
+window.addEventListener("beforeunload", (e) => { if (dirty()) { e.preventDefault(); e.returnValue = ""; } });
+load();
+</script>
+</body>
+</html>
