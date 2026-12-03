@@ -106,11 +106,11 @@ BlueTTS נשמע הכי טבעי, קורא מספרים ושעות כמילים,
 בלי Proxmox, למשל על Raspberry Pi: אותה הקראה ואותם שלושה מנועים, כתוסף מחנות התוספים, עם דף ההגדרות
 בתפריט הצד. את המנועים מפעילים ומכבים באפשרויות התוסף.
 
-**תוסף או קונטיינר?** בבדיקה הוגנת, עם אותה תוספת זיכרון וליבות לשניהם, התוסף היה מהיר באותה מידה ואף
-מעט יותר, וחסך כ-0.8GB אחסון. אבל הזיכרון שלו בא מה-VM של Home Assistant, שצריך להגדיל אותו לפי
-המנועים: כ-2.5GB ל-BlueTTS, ו-3.5GB ל-BlueTTS עם מנוע נוסף. בלי הגדלה, ‏BlueTTS ו-Whisper כתוספים לא
-נכנסו יחד ב-VM של 5GB. קונטיינר עדיף כשאי אפשר להגדיל את ה-VM, או כשרוצים שההקראה תמשיך לעבוד בזמן
-עדכון של Home Assistant. הפרטים: [מה נמדד](hebrew-tts-addon/DOCS.md#מה-נמדד)
+**תוסף או קונטיינר?** בבדיקה הוגנת, כשה-VM של Home Assistant קיבל בדיוק את מה שהקונטיינר תופס (3GB
+ו-4 ליבות), התוסף היה מהיר ב-10% עם BlueTTS וב-25% עם Piper + Phonikud, חסך כ-0.5GB אחסון, ונמחק בלי
+שאריות. לכן הוא עדיף, למי שיכול להגדיל את ה-VM לפי המנועים: כ-2.5GB ל-BlueTTS, ו-3.5GB ל-BlueTTS עם
+מנוע נוסף. בלי הגדלה, ‏BlueTTS ו-Whisper כתוספים לא נכנסו יחד ב-VM של 5GB. קונטיינר עדיף כשאי אפשר
+להגדיל את ה-VM. הפרטים: [מה נמדד](hebrew-tts-addon/DOCS.md#מה-נמדד)
 ו-[כמה זיכרון](hebrew-tts-addon/DOCS.md#כמה-זיכרון).
 
 [![הוספת המאגר ל-Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fstart-life%2FHome-Assistant)

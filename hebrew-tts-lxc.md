@@ -305,9 +305,9 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistan
 
 שינוי הראם, בלי הפעלה מחדש: ‏`pct set <CTID> --memory 4096`.
 
-**ומה עם תוסף?** עם אותם משאבים, התוסף ל-Home Assistant מהיר באותה מידה ואף מעט יותר, וחוסך כ-0.8GB
-אחסון. אבל הזיכרון שלו בא מה-VM של Home Assistant, שצריך להגדיל אותו באותה כמות. הפרטים:
-[מה נמדד](hebrew-tts-addon/DOCS.md#מה-נמדד).
+**ומה עם תוסף?** כשה-VM של Home Assistant קיבל בדיוק את מה שהקונטיינר תופס (3GB ו-4 ליבות), התוסף
+היה מהיר ב-10% עם BlueTTS וב-25% עם Piper + Phonikud, וחסך כ-0.5GB אחסון. אבל הזיכרון שלו בא מה-VM של
+Home Assistant, שצריך להגדיל אותו באותה כמות. הפרטים: [מה נמדד](hebrew-tts-addon/DOCS.md#מה-נמדד).
 
 ---
 
