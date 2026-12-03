@@ -3,3 +3,5 @@
 *.sh text eol=lf
 # The add-on's service scripts have no .sh extension and run in a Linux container.
 hebrew-tts-addon/** text eol=lf
+# ...except images
+*.png binary
