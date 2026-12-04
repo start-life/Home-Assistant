@@ -197,11 +197,11 @@ Assistant") זה ‎`-1`‎, כלומר תמיד טעון.
 ## מה קורה בזמן ההתקנה
 
 ### על השרת
-1. **תבנית Ubuntu 24.04:** `pveam update` מרענן את הרשימה, ו-`pveam download` מוריד את
-   התבנית אם היא חסרה.
+1. **תבנית Ubuntu 26.04 LTS:** `pveam update` מרענן את הרשימה, ו-`pveam download` מוריד את
+   התבנית אם היא חסרה. זה אותו בסיס כמו בקונטיינרים של Whisper וההקראה, כך שבשרת נשמרת תבנית אחת.
 2. **יצירת הקונטיינר:** `pct create` עם:
    - ‏‎`--unprivileged 1`‎: קונטיינר **לא מורשה**. ‏root בתוכו אינו root אמיתי בשרת, וזה בטוח יותר.
-   - ‏‎`--features nesting=1`‎: נדרש ל-systemd ב-Ubuntu 24.04.
+   - ‏‎`--features nesting=1`‎: נדרש ל-systemd ב-Ubuntu.
    - ‏‎`--onboot 1`‎: עולה אוטומטית כשהשרת נדלק.
    - ‏‎`--timezone host`‎: אזור זמן כמו בשרת.
 3. **בדיקת רשת:** מחכה עד 60 שניות לאינטרנט ול-DNS (`getent hosts github.com`).
@@ -494,8 +494,8 @@ rm -f /var/lib/rrdcached/db/pve*-vm*/<CTID>
 pveam list local
 pveam remove local:vztmpl/<TEMPLATE>
 ```
-- ‏‎`<TEMPLATE>`‎: השם המלא מהרשימה, למשל `ubuntu-24.04-standard_24.04-2_amd64.tar.zst`.
-  Ollama בנוי על Ubuntu 24.04, ו-Whisper וההקראה על 26.04.
+- ‏‎`<TEMPLATE>`‎: השם המלא מהרשימה, למשל `ubuntu-26.04-standard_26.04-1_amd64.tar.zst`.
+  כל שלושת הקונטיינרים (Ollama, ‏Whisper וההקראה) בנויים על Ubuntu 26.04.
 
 **גם מכונה וירטואלית** משאירה אחריה את נתוני הגרפים, ומנקים אותם באותה פקודה עם המספר שלה.
 אם Home Assistant הותקן עם הסקריפט של community-scripts, גם תמונת ההתקנה
@@ -727,7 +727,7 @@ RAM=6144 CT_HOSTNAME=ollama-gpu bash -c "$(curl -fsSL https://raw.githubusercont
 | `timezone=host` | אותו שעון ואזור זמן כמו בשרת. משפיע על הזמנים בלוגים |
 | `tags=ai;ollama;vulkan` | תגיות לסידור ברשימה של Proxmox |
 | ‎`dev0=renderD128,gid=<render>`‎ | מעביר את הכרטיס לקונטיינר, ונותן גישה לקבוצה `render` שבתוכו. **רק הכרטיס**, בלי ‎`/dev/kfd`‎ שנחוץ ל-ROCm בלבד |
-| תבנית Ubuntu 24.04 | כוללת את Mesa 25.2, שתומך ב-780M |
+| תבנית Ubuntu 26.04 LTS | דרייבר Mesa חדש, שתומך ב-780M. עדכוני אבטחה עד 2031. עד דצמבר 2026 הסקריפט השתמש ב-24.04, ועליה נעשו המדידות שבמדריך |
 
 #### ההתקנה
 

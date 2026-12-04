@@ -182,7 +182,7 @@ BlueTTS נשמע הכי טבעי, קורא מספרים ושעות כמילים,
 | זיכרון | ‏16GB DDR5-5600 |
 | וירטואליזציה | Proxmox VE 9.3.1 |
 | Home Assistant | ‏HA OS 18.4 ב-VM |
-| Ollama | ‏0.40.19 בקונטיינר LXC עם Ubuntu 24.04 |
+| Ollama | ‏0.40.19 בקונטיינר LXC עם Ubuntu 24.04 (המדידות). הסקריפט מתקין עכשיו על Ubuntu 26.04 |
 | Whisper | ‏wyoming-vulkan-whisper v0.2.0 עם whisper.cpp 1.9.5, בקונטיינר LXC עם Ubuntu 26.04 |
 | הקראה | ‏BlueTTS v3 (‏blue-onnx 3.1.0), ‏Piper + Phonikud (‏phonikud 0.4.1) ו-Kokoro (‏kokoro-onnx 0.6.1) על המעבד, בקונטיינר LXC עם Ubuntu 26.04 ובתוסף ל-Home Assistant 2026.12 |
 | נתב | ‏GL.iNet GL-MT3000 (Beryl AX), קושחה 4.x |

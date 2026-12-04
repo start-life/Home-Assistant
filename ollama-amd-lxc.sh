@@ -506,12 +506,12 @@ do_install() {
   echo -e "${GN}Installing $APP (AMD Vulkan) in container $CTID${CL}"
   echo
 
-  # Template
-  msg "Looking for the Ubuntu 24.04 template"
+  # Template: Ubuntu 26.04 LTS (newer Mesa RADV; the same base as the Whisper and TTS containers)
+  msg "Looking for the Ubuntu 26.04 template"
   pveam update >/dev/null
   template="$(pveam available --section system | awk '{print $2}' \
-    | grep -E '^ubuntu-24\.04-standard_.*_amd64\.tar\.zst$' | sort -V | tail -1)"
-  [[ -n "$template" ]] || die "Ubuntu 24.04 template not found"
+    | grep -E '^ubuntu-26\.04-standard_.*_amd64\.tar\.zst$' | sort -V | tail -1)"
+  [[ -n "$template" ]] || die "Ubuntu 26.04 template not found (pveam available --section system)"
   if pveam list "$TEMPLATE_STORAGE" | grep -q "$template"; then
     ok "Template already present: $template"
   else
