@@ -16,9 +16,9 @@
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistant/main/ollama-amd-lxc.sh)"
 ```
 
-- ‏`curl -fsSL <URL>`: מוריד את הסקריפט מ-GitHub. `-f` עוצר אם יש שגיאה, `-s` בלי פס התקדמות,
-  `-S` מציג שגיאות, `-L` עוקב אחרי הפניות.
-- ‏`bash -c "$(...)"`: מריץ את מה שירד.
+- ‏‎`curl -fsSL <URL>`‎: מוריד את הסקריפט מ-GitHub. ‎`-f`‎ עוצר אם יש שגיאה, ‎`-s`‎ בלי פס התקדמות,
+  ‎`-S`‎ מציג שגיאות, ‎`-L`‎ עוקב אחרי הפניות.
+- ‏‎`bash -c "$(...)"`‎: מריץ את מה שירד.
 - **אותה פקודה משמשת גם לעדכון.** בתפריט בוחרים "Update".
 
 ---
@@ -31,7 +31,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistan
 | | המקורי | הסקריפט הזה |
 |---|---|---|
 | דרייבר Vulkan (‏`mesa-vulkan-drivers`) | ❌ חסר | ✅ מותקן. Ollama רץ על הכרטיס |
-| ‏ROCm (כ-5GB) ו-`/dev/kfd` | מותקן ומועבר | לא, כי לא תומך ב-gfx1103 |
+| ‏ROCm (כ-5GB) ו-‎`/dev/kfd`‎ | מותקן ומועבר | לא, כי לא תומך ב-gfx1103 |
 | מאגרים וחבילות של Intel | מותקנים בכל מחשב | לא |
 | חבילות לפענוח וידאו (VA-API, OpenCL) | מותקנות | לא, כי Ollama לא משתמש בהן |
 | ספריות CUDA של NVIDIA (‏2.5GB) | נשארות | שאלה בתפריט |
@@ -77,7 +77,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistan
 | `Exit` | יציאה |
 
 בראש המסך מוצגים הכרטיס שזוהה וה-render node שלו, הקובץ שדרכו שולחים חישובים לכרטיס
-(בדרך כלל `/dev/dri/renderD128`). אם לא נמצא כרטיס של AMD, הסקריפט עוצר כבר כאן.
+(בדרך כלל ‎`/dev/dri/renderD128`‎). אם לא נמצא כרטיס של AMD, הסקריפט עוצר כבר כאן.
 
 ### ברירות המחדל
 
@@ -107,7 +107,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistan
 | `IPv4` | ‏DHCP או כתובת קבועה | **מומלץ כתובת קבועה**, כדי ש-HA לא יאבד את Ollama אם הכתובת תשתנה. בכתובת קבועה נשאלים גם על ה-IP (למשל `192.168.8.50/24`) ועל ה-Gateway (הראוטר, למשל `192.168.8.1`) |
 | `IPv6` | ‏auto / dhcp / none | ‏auto כמו במקור. ברשת ביתית בדרך כלל לא משנה |
 | `Root password` | סיסמה | **ריק = כניסה אוטומטית לקונסולה** בממשק של Proxmox. עם סיסמה צריך להקליד אותה פעמיים |
-| `Model (optional)` | מודל להורדה | ריק = לא להוריד. דוגמאות: `qwen3.5:4b`, ‏`qwen3:8b` |
+| ‎`Model (optional)`‎ | מודל להורדה | ריק = לא להוריד. דוגמאות: `qwen3.5:4b`, ‏`qwen3:8b` |
 
 ### מסך ההסבר על החיסכון
 
@@ -126,7 +126,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistan
 | **Remove CUDA libraries** | ללא משתנה, מחיקת קבצים | החבילה של Ollama כוללת ספריות לכרטיסי NVIDIA. עם AMD הן לא משמשות | חוסך 2.5GB **בדיסק**, לא בראם |
 
 **למה אין אפשרות ל-Flash Attention:** בגרסאות החדשות Ollama מפעיל אותו לבד כשהכרטיס תומך
-(`--flash-attn auto`). במדידה, הפעלה ידנית (`OLLAMA_FLASH_ATTENTION=1`) נתנה תוצאה **זהה לגמרי**,
+(‎`--flash-attn auto`‎). במדידה, הפעלה ידנית (`OLLAMA_FLASH_ATTENTION=1`) נתנה תוצאה **זהה לגמרי**,
 עד הספרה האחרונה. לכן האפשרות הוסרה מהתפריט.
 
 ### תוצאות המדידות
@@ -138,7 +138,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistan
 
 | הגדרה | עיבוד הבקשה | כתיבת התשובה | זיכרון כרטיס (אחרי עבודה) | דיוק |
 |---|---|---|---|---|
-| ברירת המחדל של Ollama | 492 טוקנים/שנייה | 24.2 טוקנים/שנייה | ‏4,162MB | 10/10 |
+| ברירת המחדל של Ollama | ‏492 טוקנים/שנייה | ‏24.2 טוקנים/שנייה | ‏4,162MB | 10/10 |
 | ‏+ ‏Flash Attention ידני | 492 | 24.2 | ‏4,162MB | 10/10 |
 | ‏+ זיכרון שיחה ב-8 ביט | 490 | 24.3 | **‏3,969MB** | 10/10 |
 
@@ -148,11 +148,11 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistan
 
 **בקשות במקביל (`NUM_PARALLEL`).** כמה זמן עד שכל תשובה הגיעה:
 
-| `NUM_PARALLEL` | בקשה אחת | 2 בקשות בבת אחת | 3 בקשות בבת אחת | זיכרון נוסף |
+| `NUM_PARALLEL` | בקשה אחת | ‏2 בקשות בבת אחת | ‏3 בקשות בבת אחת | זיכרון נוסף |
 |---|---|---|---|---|
-| **1** | 13.0 שניות | **13.1** ו-26.1 | **13.1**, 26.1 ו-39.1 | — |
-| 2 | 13.0 | 24.3 ו-24.7 | 24.3, 34.0 ו-37.8 | ‏+190MB |
-| 3 | 13.3 | 26.4 ו-26.8 | 36.9, 37.4 ו-37.8 | ‏+380MB |
+| **1** | ‏13.0 שניות | **13.1** ו-26.1 | **13.1**, 26.1 ו-39.1 | — |
+| 2 | 13.0 | ‏24.3 ו-24.7 | ‏24.3, 34.0 ו-37.8 | ‏+190MB |
+| 3 | 13.3 | ‏26.4 ו-26.8 | ‏36.9, 37.4 ו-37.8 | ‏+380MB |
 
 - **הזמן הכולל כמעט זהה** (‏39 שניות מול 38 לשלוש בקשות). הכרטיס המובנה כבר עובד במלוא הכוח
   על בקשה אחת, ולכן עבודה במקביל רק מחלקת אותו בין הבקשות.
@@ -186,7 +186,7 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/start-life/Home-Assistan
 
 קצר יותר משחרר זיכרון מהר יותר, אבל הבקשה הבאה תחכה כמה שניות עד שהמודל ייטען מחדש.
 **‏Home Assistant דורס את ההגדרה הזו** עם `keep_alive` משלו. בהגדרה המומלצת ל-HA (ראה "חיבור ל-Home
-Assistant") זה `-1`, כלומר תמיד טעון.
+Assistant") זה ‎`-1`‎, כלומר תמיד טעון.
 
 ### מסך אישור (Ready to install)
 
@@ -200,27 +200,27 @@ Assistant") זה `-1`, כלומר תמיד טעון.
 1. **תבנית Ubuntu 24.04:** `pveam update` מרענן את הרשימה, ו-`pveam download` מוריד את
    התבנית אם היא חסרה.
 2. **יצירת הקונטיינר:** `pct create` עם:
-   - ‏`--unprivileged 1`: קונטיינר **לא מורשה**. ‏root בתוכו אינו root אמיתי בשרת, וזה בטוח יותר.
-   - ‏`--features nesting=1`: נדרש ל-systemd ב-Ubuntu 24.04.
-   - ‏`--onboot 1`: עולה אוטומטית כשהשרת נדלק.
-   - ‏`--timezone host`: אזור זמן כמו בשרת.
+   - ‏‎`--unprivileged 1`‎: קונטיינר **לא מורשה**. ‏root בתוכו אינו root אמיתי בשרת, וזה בטוח יותר.
+   - ‏‎`--features nesting=1`‎: נדרש ל-systemd ב-Ubuntu 24.04.
+   - ‏‎`--onboot 1`‎: עולה אוטומטית כשהשרת נדלק.
+   - ‏‎`--timezone host`‎: אזור זמן כמו בשרת.
 3. **בדיקת רשת:** מחכה עד 60 שניות לאינטרנט ול-DNS (`getent hosts github.com`).
 4. **העברת הכרטיס:**
    - ‏`getent group render` בתוך הקונטיינר מוצא את מספר הקבוצה `render`.
-   - ‏`pct set --dev0 /dev/dri/renderD128,gid=<GID>` מעביר את הכרטיס.
+   - ‏‎`pct set --dev0 /dev/dri/renderD128,gid=<GID>`‎ מעביר את הכרטיס.
    - ‏`pct reboot` מאתחל את הקונטיינר.
 
    בקונטיינרים (בניגוד ל-VM), **כמה קונטיינרים יכולים לחלוק אותו כרטיס** בו-זמנית, למשל Ollama ו-Whisper.
-5. **קובץ ההגדרות:** נוצר לפי הבחירות שלך ומועתק ל-`/etc/default/ollama` בקונטיינר.
+5. **קובץ ההגדרות:** נוצר לפי הבחירות שלך ומועתק ל-‎`/etc/default/ollama`‎ בקונטיינר.
 
 ### בתוך הקונטיינר
 6. ‏`apt-get update` ו-`upgrade`: עדכון המערכת.
 7. התקנת `mesa-vulkan-drivers` (הדרייבר של AMD ל-Vulkan, **החלק שחסר במקור**), ‏`libvulkan1`,
    ‏`vulkan-tools` (כלי בדיקה) ו-`zstd` (לפתיחת הקובץ של Ollama).
 8. ‏`vulkaninfo --summary`: בודק שהכרטיס נראה. **אם לא, ההתקנה נעצרת.**
-9. הורדת **הגרסה הרשמית האחרונה** של Ollama מ-GitHub (כ-1.6GB) ופתיחתה ל-`/usr/local`.
+9. הורדת **הגרסה הרשמית האחרונה** של Ollama מ-GitHub (כ-1.6GB) ופתיחתה ל-‎`/usr/local`‎.
    מחיקת CUDA, אם בחרת בזה.
-10. יצירת השירות `ollama.service`, שקורא את ההגדרות מ-`/etc/default/ollama` ועולה אוטומטית.
+10. יצירת השירות `ollama.service`, שקורא את ההגדרות מ-‎`/etc/default/ollama`‎ ועולה אוטומטית.
 11. כניסה אוטומטית לקונסולה, אם לא הוגדרה סיסמה.
 12. הורדת מודל, אם בחרת.
 13. ניקוי מטמון ההתקנות.
@@ -232,12 +232,12 @@ Assistant") זה `-1`, כלומר תמיד טעון.
 
 ## בדיקות אחרי ההתקנה
 
-במעטפת של Proxmox. במקום `<CTID>` שמים את מספר הקונטיינר.
+במעטפת של Proxmox. במקום ‎`<CTID>`‎ שמים את מספר הקונטיינר.
 
 ```bash
 pct exec <CTID> -- vulkaninfo --summary | grep -E "deviceName|driverName"
 ```
-צפוי: `AMD Radeon 780M Graphics (RADV PHOENIX)`. יופיע גם `llvmpipe`, שהוא Vulkan על המעבד.
+צפוי: ‎`AMD Radeon 780M Graphics (RADV PHOENIX)`‎. יופיע גם `llvmpipe`, שהוא Vulkan על המעבד.
 ‏Ollama מתעלם ממנו.
 
 ```bash
@@ -251,8 +251,8 @@ pct exec <CTID> -- ollama run qwen3.5:4b --verbose --think=false "תגיד של�
 pct exec <CTID> -- ollama ps
 ```
 - ‏`pull`: מוריד מודל.
-- ‏`--verbose`: מדפיס בסוף את המהירות (`prompt eval rate`, ‏`eval rate`).
-- ‏`--think=false`: בלי "מצב חשיבה". מהיר יותר.
+- ‏‎`--verbose`‎: מדפיס בסוף את המהירות (`prompt eval rate`, ‏`eval rate`).
+- ‏‎`--think=false`‎: בלי "מצב חשיבה". מהיר יותר.
 - ב-`ollama ps`, בעמודה `PROCESSOR`, צפוי **`100% GPU`**.
 
 **כמה זיכרון של הכרטיס בשימוש** (על השרת):
@@ -268,7 +268,7 @@ echo "GTT:  $(( $(cat /sys/class/drm/card0/device/mem_info_gtt_used)/1048576 ))M
 ## חיבור ל-Home Assistant
 
 1. **הגדרות ← מכשירים ושירותים ← הוספת אינטגרציה ← Ollama**
-2. כתובת: `http://<IP>:11434`, ובמקום `<IP>` הכתובת של הקונטיינר. הסקריפט מציג אותה בסוף.
+2. כתובת: `http://<IP>:11434`, ובמקום ‎`<IP>`‎ הכתובת של הקונטיינר. הסקריפט מציג אותה בסוף.
 3. הגדרות סוכן השיחה (Ollama Conversation ← ⚙️):
 
 | הגדרה | ערך מומלץ | למה |
@@ -277,7 +277,7 @@ echo "GTT:  $(( $(cat /sys/class/drm/card0/device/mem_info_gtt_used)/1048576 ))M
 | Control Home Assistant | **Assist** | מאפשר למודל להפעיל מכשירים |
 | Context window (`num_ctx`) | `8192` | ‏HA שולח כ-4,600 טוקנים בכל בקשה |
 | Max history messages | **`5`** | היסטוריה ארוכה עלולה לחרוג מחלון ההקשר, ואז המודל "שוכח" את המכשירים |
-| Keep alive | `-1` | המודל תמיד טעון, בלי המתנה לטעינה |
+| Keep alive | ‎`-1`‎ | המודל תמיד טעון, בלי המתנה לטעינה |
 | Think | כבוי | חשיבה מאטה מאוד ולא נחוצה לפקודות בית |
 
 **הנחיות מומלצות (Instructions):**
@@ -294,8 +294,8 @@ echo "GTT:  $(( $(cat /sys/class/drm/card0/device/mem_info_gtt_used)/1048576 ))M
 
 ## שינוי הגדרות אחרי ההתקנה
 
-כל הבחירות מהתפריט נשמרות בקובץ `/etc/default/ollama` **בתוך הקונטיינר**. אפשרות שלא בחרת מופיעה
-בקובץ כשורה מבוטלת, עם `#` בתחילתה.
+כל הבחירות מהתפריט נשמרות בקובץ ‎`/etc/default/ollama`‎ **בתוך הקונטיינר**. אפשרות שלא בחרת מופיעה
+בקובץ כשורה מבוטלת, עם ‎`#`‎ בתחילתה.
 
 ```bash
 pct enter <CTID>                 # כניסה לקונטיינר
@@ -304,7 +304,7 @@ systemctl restart ollama         # הפעלה מחדש כדי שהשינוי י�
 exit                             # יציאה מהקונטיינר
 ```
 
-כדי **להפעיל** אפשרות, מוחקים את ה-`#` בתחילת השורה. כדי **לבטל**, מוסיפים `#`.
+כדי **להפעיל** אפשרות, מוחקים את ה-‎`#`‎ בתחילת השורה. כדי **לבטל**, מוסיפים ‎`#`‎.
 
 ---
 
@@ -397,7 +397,7 @@ exit
 pct reboot <CTID>
 ```
 אם הכל עובד: `pct delsnapshot <CTID> before-cleanup`.
-אם לא: `pct stop <CTID> && pct rollback <CTID> before-cleanup && pct start <CTID>`.
+אם לא: ‎`pct stop <CTID> && pct rollback <CTID> before-cleanup && pct start <CTID>`‎.
 
 ---
 
@@ -406,10 +406,10 @@ pct reboot <CTID>
 | בעיה | סיבה ופתרון |
 |---|---|
 | `No AMD GPU with the amdgpu driver was found` | בשרת אין כרטיס AMD פעיל. לבדוק `ls -l /dev/dri` ו-`lspci -k \| grep -A3 VGA` |
-| בלוג `library=cpu` | ‏Vulkan לא רואה את הכרטיס. לבדוק `pct exec <CTID> -- ls -l /dev/dri`. אם `renderD128` חסר: ‏`pct config <CTID>` אמור להראות `dev0`, ואחר כך `pct reboot <CTID>` |
+| בלוג `library=cpu` | ‏Vulkan לא רואה את הכרטיס. לבדוק `pct exec <CTID> -- ls -l /dev/dri`. אם `renderD128` חסר: ‏‎`pct config <CTID>`‎ אמור להראות `dev0`, ואחר כך ‎`pct reboot <CTID>`‎ |
 | ‏`vulkaninfo` מראה רק `llvmpipe` | חסר דרייבר: `pct exec <CTID> -- apt-get install -y mesa-vulkan-drivers` |
 | `Temporary failure resolving` | תקלת DNS רגעית. לבדוק `pct exec <CTID> -- getent hosts github.com`, ולהריץ שוב |
-| `$'\r': command not found` | הסקריפט נשמר עם סיומות שורה של Windows. אם הורדתם אותו ידנית: `sed -i 's/\r$//' ollama-amd-lxc.sh` |
+| ‎`$'\r': command not found`‎ | הסקריפט נשמר עם סיומות שורה של Windows. אם הורדתם אותו ידנית: `sed -i 's/\r$//' ollama-amd-lxc.sh` |
 | ‏`dropping ROCm device` בלוג | קורה רק בקונטיינר מהסקריפט המקורי. לא מזיק |
 | ‏HA לא מתחבר | מהשרת: `curl http://<IP>:11434/api/version`. אם אין תשובה, לבדוק `OLLAMA_HOST` ואת כתובת הקונטיינר |
 | תשובות איטיות | ‏`ollama ps`: אם מופיע `CPU`, ראה `library=cpu` למעלה. אם `OLLAMA_NUM_PARALLEL` גדול מ-1, להחזיר ל-1 |
@@ -439,9 +439,9 @@ pct reboot <CTID>
 ```bash
 vzdump <CTID> --storage local --mode stop --compress zstd
 ```
-- ‏`--storage local`: הגיבוי נשמר בשרת, בתיקייה `/var/lib/vz/dump/`.
-- ‏`--mode stop`: עוצר את הקונטיינר בזמן הגיבוי, כדי שהגיבוי יהיה עקבי. הקונטיינר עולה שוב בסוף.
-- ‏`--compress zstd`: דחיסה מהירה.
+- ‏‎`--storage local`‎: הגיבוי נשמר בשרת, בתיקייה ‎`/var/lib/vz/dump/`‎.
+- ‏‎`--mode stop`‎: עוצר את הקונטיינר בזמן הגיבוי, כדי שהגיבוי יהיה עקבי. הקונטיינר עולה שוב בסוף.
+- ‏‎`--compress zstd`‎: דחיסה מהירה.
 
 הגודל תלוי בתוכן: המודלים, ובקונטיינר מהסקריפט המקורי גם ROCm ו-CUDA (עד כ-10GB).
 שחזור, אם יידרש: **local ← Backups ←** בוחרים את הגיבוי **← Restore**. אחרי שהחדש עובד כמה ימים,
@@ -464,9 +464,43 @@ pct stop <CTID>              # עצירה
 pct destroy <CTID> --purge   # מחיקה, כולל הסרה ממשימות גיבוי ושכפול
 ```
 - ‏`pct list`: מציג מספר, מצב ושם של כל קונטיינר. **כדאי לבדוק פעמיים שזה המספר הנכון.**
-- ‏`pct stop`: עוצר את הקונטיינר מיד. לכיבוי מסודר אפשר `pct shutdown <CTID>`.
-- ‏`--purge`: מוחק את הקונטיינר גם ממשימות גיבוי, שכפול ו-HA של Proxmox. בלי זה נשארות הפניות לקונטיינר
+- ‏`pct stop`: עוצר את הקונטיינר מיד. לכיבוי מסודר אפשר ‎`pct shutdown <CTID>`‎.
+- ‏‎`--purge`‎: מוחק את הקונטיינר גם ממשימות גיבוי, שכפול ו-HA של Proxmox. בלי זה נשארות הפניות לקונטיינר
   שכבר לא קיים.
+
+### ניקוי מה שנשאר אחרי המחיקה
+המחיקה, גם בממשק וגם ב-`pct destroy`, לא נוגעת בכמה קבצים בשרת. הם קטנים, אבל אלה שאריות:
+
+| מה | איפה | מה קורה אם משאירים |
+|---|---|---|
+| נתוני הגרפים (מעבד, זיכרון, רשת) | ‎`/var/lib/rrdcached/db/pve*-vm*/<CTID>`‎ | קונטיינר או מכונה חדשים עם אותו מספר יציגו בגרפים גם את ההיסטוריה של הישן |
+| קבצי הפעלה (חוקי אבטחה, תיקיית המעבר של הכרטיס הגרפי) | ‎`/var/lib/lxc/<CTID>`‎ | לא מפריע. נדרס כשנוצר קונטיינר חדש עם אותו מספר |
+| תבנית Ubuntu שהסקריפט הוריד | ‎`/var/lib/vz/template/cache/`‎ | זה בכוונה: התבנית משותפת לכל הקונטיינרים, וההתקנה הבאה לא תוריד אותה שוב |
+
+קודם מוודאים שהמספר כבר לא בשימוש, אף לא על ידי מכונה וירטואלית:
+```bash
+pct list; qm list
+```
+אם המספר לא מופיע באף אחת מהרשימות, מוחקים:
+```bash
+rm -rf /var/lib/lxc/<CTID>
+rm -f /var/lib/rrdcached/db/pve*-vm*/<CTID>
+```
+- ‏‎`pve*-vm*`‎: שם התיקייה תלוי בגרסה של Proxmox (למשל `pve-vm-9.0` בגרסה 9, `pve2-vm` בגרסאות קודמות).
+  הכוכביות מתאימות לשתיהן.
+
+את התבנית מוחקים רק אם אין עוד קונטיינר שנבנה ממנה ולא מתכננים להתקין שוב:
+```bash
+pveam list local
+pveam remove local:vztmpl/<TEMPLATE>
+```
+- ‏‎`<TEMPLATE>`‎: השם המלא מהרשימה, למשל `ubuntu-24.04-standard_24.04-2_amd64.tar.zst`.
+  Ollama בנוי על Ubuntu 24.04, ו-Whisper וההקראה על 26.04.
+
+**גם מכונה וירטואלית** משאירה אחריה את נתוני הגרפים, ומנקים אותם באותה פקודה עם המספר שלה.
+אם Home Assistant הותקן עם הסקריפט של community-scripts, גם תמונת ההתקנה
+(`haos_ova-<version>.qcow2.xz`) נשארת ב-‎`/var/lib/vz/template/cache/`‎, ואפשר למחוק אותה.
+הסקריפט מוריד בכל התקנה את הגרסה העדכנית.
 
 ---
 
@@ -565,7 +599,7 @@ RAM=6144 CT_HOSTNAME=ollama-gpu bash -c "$(curl -fsSL https://raw.githubusercont
 - **ברירת מחדל:** `dhcp`, כלומר הראוטר נותן כתובת.
 - **הבעיה ב-DHCP:** הראוטר יכול לתת כתובת אחרת אחרי הפעלה מחדש, ואז Home Assistant לא ימצא את Ollama.
 - **המלצה:** כתובת קבועה, למשל `192.168.8.50/24`. היא חייבת להיות **מחוץ לטווח שהראוטר מחלק**.
-  ה-`/24` אומר שהרשת היא 192.168.8.0 עד 192.168.8.255. אפשרות אחרת: להשאיר DHCP ולקבע את הכתובת
+  ה-‎`/24`‎ אומר שהרשת היא 192.168.8.0 עד 192.168.8.255. אפשרות אחרת: להשאיר DHCP ולקבע את הכתובת
   בהגדרות הראוטר (DHCP reservation).
 
 #### ‏`GATEWAY`: הראוטר
@@ -611,7 +645,7 @@ RAM=6144 CT_HOSTNAME=ollama-gpu bash -c "$(curl -fsSL https://raw.githubusercont
 #### ‏Flash Attention: אין הגדרה
 - **מה זה:** ב-"attention" המודל בודק איך כל מילה קשורה לכל מילה אחרת בטקסט. Flash Attention עושה את
   אותו חישוב בסדר אחר, בלי לשמור בזיכרון טבלאות ביניים גדולות.
-- **למה אין אפשרות בתפריט:** בגרסאות החדשות Ollama מפעיל אותו לבד כשהכרטיס תומך (`--flash-attn auto`).
+- **למה אין אפשרות בתפריט:** בגרסאות החדשות Ollama מפעיל אותו לבד כשהכרטיס תומך (‎`--flash-attn auto`‎).
   במדידה, הפעלה ידנית (`OLLAMA_FLASH_ATTENTION=1`) נתנה תוצאה **זהה לגמרי**, ולכן האפשרות הוסרה.
 
 #### ‏`OPT_ONE_MODEL`: מודל אחד בכל פעם (`OLLAMA_MAX_LOADED_MODELS=1`)
@@ -651,7 +685,7 @@ RAM=6144 CT_HOSTNAME=ollama-gpu bash -c "$(curl -fsSL https://raw.githubusercont
 #### ‏`KEEP_ALIVE`: כמה זמן המודל נשאר טעון (`OLLAMA_KEEP_ALIVE`)
 - **מה זה:** כמה זמן אחרי השימוש האחרון המודל נשאר בזיכרון לפני שהוא נפרק.
 - **ברירת מחדל:** `default`, כלומר 5 דקות של Ollama.
-- **השפעה:** ‏**Home Assistant דורס את זה** עם `keep_alive` משלו. בהגדרה המומלצת (`-1`) המודל של HA
+- **השפעה:** ‏**Home Assistant דורס את זה** עם `keep_alive` משלו. בהגדרה המומלצת (‎`-1`‎) המודל של HA
   תמיד טעון, וזו הבחירה הנכונה לעוזר קולי: אין המתנה של כמה שניות לטעינה בכל פקודה.
 
 ### חלק ג': מצב הפעלה
@@ -662,12 +696,12 @@ RAM=6144 CT_HOSTNAME=ollama-gpu bash -c "$(curl -fsSL https://raw.githubusercont
 - **מתי:** כשמתקינים כמה פעמים עם אותן הגדרות, או מתוך סקריפט אחר.
 
 #### `update <CTID>`
-- **מה זה:** עדכון בלי תפריטים: `bash ollama-amd-lxc.sh update <CTID>`.
+- **מה זה:** עדכון בלי תפריטים: ‎`bash ollama-amd-lxc.sh update <CTID>`‎.
 - **מתי:** לעדכון אוטומטי, למשל מתוך משימה מתוזמנת. משתמש בערך של `OPT_PRUNE_CUDA` (ברירת מחדל: למחוק).
 - **בדיקת גרסה:** אם הגרסה המותקנת כבר האחרונה, הוא מדפיס `Nothing to do` ויוצא בלי לשנות כלום.
 
 #### `FORCE`
-- **מה זה:** ‏`FORCE=1` מתקין מחדש גם כשהגרסה כבר עדכנית. עובד רק עם `update <CTID>`.
+- **מה זה:** ‏`FORCE=1` מתקין מחדש גם כשהגרסה כבר עדכנית. עובד רק עם ‎`update <CTID>`‎.
 - **ברירת מחדל:** `0`.
 - **מתי:** כדי לתקן התקנה פגומה, או להתקין דרייבר Vulkan שחסר בקונטיינר מהסקריפט המקורי.
 
@@ -675,7 +709,7 @@ RAM=6144 CT_HOSTNAME=ollama-gpu bash -c "$(curl -fsSL https://raw.githubusercont
 
 אין להם שאלה בתפריט. אפשר לשנות אותם רק בעריכה של הסקריפט, או של הקבצים בקונטיינר אחרי ההתקנה.
 
-#### הגדרות Ollama ב-`/etc/default/ollama`
+#### הגדרות Ollama ב-‎`/etc/default/ollama`‎
 
 | ערך | מה הוא עושה |
 |---|---|
@@ -692,7 +726,7 @@ RAM=6144 CT_HOSTNAME=ollama-gpu bash -c "$(curl -fsSL https://raw.githubusercont
 | `onboot=1` | הקונטיינר עולה לבד כשהשרת נדלק |
 | `timezone=host` | אותו שעון ואזור זמן כמו בשרת. משפיע על הזמנים בלוגים |
 | `tags=ai;ollama;vulkan` | תגיות לסידור ברשימה של Proxmox |
-| `dev0=renderD128,gid=<render>` | מעביר את הכרטיס לקונטיינר, ונותן גישה לקבוצה `render` שבתוכו. **רק הכרטיס**, בלי `/dev/kfd` שנחוץ ל-ROCm בלבד |
+| ‎`dev0=renderD128,gid=<render>`‎ | מעביר את הכרטיס לקונטיינר, ונותן גישה לקבוצה `render` שבתוכו. **רק הכרטיס**, בלי ‎`/dev/kfd`‎ שנחוץ ל-ROCm בלבד |
 | תבנית Ubuntu 24.04 | כוללת את Mesa 25.2, שתומך ב-780M |
 
 #### ההתקנה
@@ -700,11 +734,11 @@ RAM=6144 CT_HOSTNAME=ollama-gpu bash -c "$(curl -fsSL https://raw.githubusercont
 | ערך | מה הוא עושה |
 |---|---|
 | גרסת Ollama | תמיד האחרונה ב-GitHub, הקובץ הרשמי. בעדכון היא יורדת רק אם היא חדשה מהמותקנת |
-| `/usr/local/bin/ollama` + ‏`/usr/local/lib/ollama` | אותו מבנה כמו המתקין הרשמי של Ollama |
-| `/root/.ollama/models` | מיקום המודלים. עדכון לא נוגע בו |
+| ‎`/usr/local/bin/ollama`‎ + ‏‎`/usr/local/lib/ollama`‎ | אותו מבנה כמו המתקין הרשמי של Ollama |
+| ‎`/root/.ollama/models`‎ | מיקום המודלים. עדכון לא נוגע בו |
 | השירות רץ כ-root | בקונטיינר לא מורשה זה בטוח, וחוסך בעיות הרשאה לכרטיס |
 | `Restart=always`, ‏`RestartSec=3` | אם Ollama קורס, הוא עולה מחדש אחרי 3 שניות |
-| `EnvironmentFile=-/etc/default/ollama` | השירות קורא את ההגדרות מהקובץ. ה-`-` אומר שאם הקובץ נמחק, Ollama עדיין עולה עם ברירות המחדל שלו |
+| `EnvironmentFile=-/etc/default/ollama` | השירות קורא את ההגדרות מהקובץ. ה-‎`-`‎ אומר שאם הקובץ נמחק, Ollama עדיין עולה עם ברירות המחדל שלו |
 
 ---
 

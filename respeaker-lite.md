@@ -60,7 +60,7 @@
 
 **אם אתר ההתקנה לא עובד: צריבה מקובץ דרך ESPHome Web.**
 1. ב[דף הגרסה האחרונה](https://github.com/formatBCE/Respeaker-ESPHome-integration/releases/latest), תחת
-   **Assets**, מורידים את `lite-firmware-esp32s3-<version>.bin`. **לא** את `.ota.bin`, ולא את הקבצים של koala
+   **Assets**, מורידים את `lite-firmware-esp32s3-<version>.bin`. **לא** את ‎`.ota.bin`‎, ולא את הקבצים של koala
    או xvf3800, שהם לוחות אחרים.
 2. פותחים את [ESPHome Web](https://web.esphome.io/), לוחצים **Connect** ובוחרים את המכשיר.
 3. ‏**Install**, בוחרים את הקובץ, ומחכים לסיום.
@@ -105,7 +105,7 @@ copy .\dfu-util-0.11-binaries\win64\* .
 .\dfu-util.exe -l
 ```
 
-* **תקין:** שורות `Found DFU: [2886:0019]` עם `DFU FACTORY` ו-`DFU UPGRADE`.
+* **תקין:** שורות ‎`Found DFU: [2886:0019]`‎ עם `DFU FACTORY` ו-`DFU UPGRADE`.
 * ‏**`LIBUSB_ERROR_NOT_SUPPORTED`:** חסר דרייבר. ב-[Zadig](https://zadig.akeo.ie/): **Options** > **List All
   Devices**, בוחרים `ReSpeaker Lite`, בוחרים **WinUSB**, ו-**Install Driver**. אחר כך מנתקים, מחברים, ובודקים שוב.
 * **אין שורות:** מחובר השקע של ה-XIAO, או כבל טעינה בלבד.
@@ -116,9 +116,9 @@ copy .\dfu-util-0.11-binaries\win64\* .
 .\dfu-util.exe -R -e -a 1 -D respeaker_lite_i2s_dfu_firmware_48k_v1.1.0.bin
 ```
 
-* ‏**`-a 1`**: כותב למחיצת העדכון. קושחת המפעל שבמחיצה 0 נשארת כגיבוי, ולכן אם הצריבה נקטעת פשוט מריצים שוב.
-* ‏**`-D`**: הקובץ לצריבה. **`-R -e`**: מאתחל את השבב בסוף.
-* הצריבה הצליחה אם בסוף כתוב **`Done!`**. האזהרה `Invalid DFU suffix signature` רגילה.
+* ‏**‎`-a 1`‎**: כותב למחיצת העדכון. קושחת המפעל שבמחיצה 0 נשארת כגיבוי, ולכן אם הצריבה נקטעת פשוט מריצים שוב.
+* ‏**‎`-D`‎**: הקובץ לצריבה. **‎`-R -e`‎**: מאתחל את השבב בסוף.
+* הצריבה הצליחה אם בסוף כתוב **‎`Done!`‎**. האזהרה `Invalid DFU suffix signature` רגילה.
 
 **5.** מחברים את המכשיר לחשמל ובודקים שוב את **XMOS firmware version**.
 
@@ -197,11 +197,11 @@ Mycroft, Kenobi. אין מודל מוכן בעברית. אומרים את המי
 
 | מה מופיע ביומן | מה קרה | מה עושים |
 |---|---|---|
-| ‏`Failed to connect to URL: http://192.168.8.171/api/...` ו-`Connection reset by peer` | חומת האש חוסמת את הורדת התשובה מ-Home Assistant | לפתוח בחוק 2 את הפורט של Home Assistant ([רשת וחומת אש](#רשת-וחומת-אש)) |
-| `Failed to fetch manifest from https://formatbce.github.io/...` | אין למכשיר אינטרנט, אז הוא לא בודק עדכונים | כלום ([עדכונים](#עדכונים-בהמשך)) |
+| ‏‎`Failed to connect to URL: http://192.168.8.171/api/...`‎ ו-`Connection reset by peer` | חומת האש חוסמת את הורדת התשובה מ-Home Assistant | לפתוח בחוק 2 את הפורט של Home Assistant ([רשת וחומת אש](#רשת-וחומת-אש)) |
+| ‎`Failed to fetch manifest from https://formatbce.github.io/...`‎ | אין למכשיר אינטרנט, אז הוא לא בודק עדכונים | כלום ([עדכונים](#עדכונים-בהמשך)) |
 | ‏`Signal strength: -93 dB` או `TCP buffer full` | האות חלש מכדי להזרים את הקול | לקרב את המכשיר לנקודת הגישה. אצלנו אחרי ההזזה: ‎-53 dBm |
 | ‏`Event Type: 2` מיד אחרי `Requesting start` | בקשה קודמת נתקעה, בדרך כלל בגלל אות חלש | לתקן את האות ולהפעיל את המכשיר מחדש |
-| `Response: "Error preparing LLM API"` | הפקודה לא זוהתה מקומית, וסוכן השיחה לא זמין | סוכן שיחה Home Assistant, או להפעיל את Ollama |
+| ‎`Response: "Error preparing LLM API"`‎ | הפקודה לא זוהתה מקומית, וסוכן השיחה לא זמין | סוכן שיחה Home Assistant, או להפעיל את Ollama |
 | `Failed to create thread 'md_decoder': error 12` | חסר זיכרון לניגון. קרה רק בתשובה הראשונה אחרי אתחול | לא לפתוח יומן בכבל בשימוש רגיל |
 | מילת ההפעלה מזוהה רק מקרוב | הסף גבוה מדי למרחק | [רגישות](#מילת-ההפעלה-והרגישות) |
 | הנורית נשארת דולקת בטורקיז | פין USR לא מולחם | להלחים (ראה [לפני שמתחילים](#צריבת-הקושחה)) |
