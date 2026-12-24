@@ -1,0 +1,11 @@
+---
+configuration:
+  debug_logging:
+    name: Debug logging
+    description: >-
+      Log the text of every request (otherwise only its language, length and
+      timing are logged).
+network:
+  10300/tcp: >-
+    Wyoming. Not needed for Home Assistant itself - only to use the speech
+    recognition from another server.

@@ -1,0 +1,28 @@
+name: Hebrew STT
+version: 1.0.0
+slug: hebrew_stt
+description: Local speech-to-text on the CPU (tinyasr) for Hebrew and 72 more languages, over the Wyoming protocol
+url: https://github.com/start-life/Home-Assistant/tree/main/hebrew-stt-addon
+arch:
+  - amd64
+  - aarch64
+init: false
+discovery:
+  - wyoming
+# The models (35-50 MB each) are downloaded again on demand: keep them out of the backups.
+# The settings (settings.json) are backed up.
+backup_exclude:
+  - "*/models"
+ingress: true
+ingress_port: 10301
+panel_icon: mdi:microphone-message
+panel_title: זיהוי דיבור
+options:
+  debug_logging: false
+schema:
+  debug_logging: bool
+ports:
+  10300/tcp: null
+ports_description:
+  10300/tcp: Wyoming (only for servers outside Home Assistant)
+homeassistant: 2024.1.0

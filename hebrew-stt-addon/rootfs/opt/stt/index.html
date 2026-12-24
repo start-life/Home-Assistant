@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>זיהוי דיבור</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22%3E%3Crect x=%2220%22 y=%2228%22 width=%22216%22 height=%22164%22 rx=%2248%22 fill=%22#6750a4%22/%3E%3Cpath d=%22M188 184l10 52-56-52z%22 fill=%22#6750a4%22 stroke=%22#6750a4%22 stroke-width=%224%22 stroke-linejoin=%22round%22/%3E%3Cg stroke=%22#fff%22 stroke-width=%2214%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M80 96v28%22/%3E%3Cpath d=%22M104 80v60%22/%3E%3Cpath d=%22M128 62v96%22/%3E%3Cpath d=%22M152 80v60%22/%3E%3Cpath d=%22M176 96v28%22/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* =====================================================================
+   Material Design 3 for the two add-on pages: color roles, type scale, shape, components.
+   Each page sets its scheme with data-scheme="stt" (violet) or "tts" (teal); light/dark follows the system.
+   ===================================================================== */
+:root, [data-scheme="stt"] {
+  --primary: #6750a4; --on-primary: #fff; --primary-container: #eaddff; --on-primary-container: #21005d;
+  --secondary: #625b71; --secondary-container: #e8def8; --on-secondary-container: #1d192b;
+  --tertiary: #7d5260; --tertiary-container: #ffd8e4; --on-tertiary-container: #31111d;
+  --surface: #fef7ff; --surface-dim: #ded8e1; --c-lowest: #fff; --c-low: #f7f2fa; --c: #f3edf7; --c-high: #ece6f0; --c-highest: #e6e0e9;
+  --on-surface: #1d1b20; --on-surface-variant: #49454f; --outline: #79747e; --outline-variant: #cac4d0;
+  --inverse-surface: #322f35; --inverse-on-surface: #f5eff7; --inverse-primary: #d0bcff;
+  --error: #b3261e; --error-container: #f9dedc; --on-error-container: #410e0b;
+  --ok: #2e7d32; --ok-container: #d7f5d9; --warn-container: #ffe7c2; --on-warn-container: #4a2800;
+}
+[data-scheme="tts"] {
+  --primary: #006a6a; --on-primary: #fff; --primary-container: #9cf1f0; --on-primary-container: #002020;
+  --secondary: #4a6363; --secondary-container: #cce8e7; --on-secondary-container: #051f1f;
+  --tertiary: #4b607c; --tertiary-container: #d3e4ff; --on-tertiary-container: #041c35;
+  --surface: #f4fbfa; --surface-dim: #d5dbdb; --c-lowest: #fff; --c-low: #eef5f4; --c: #e9efee; --c-high: #e3e9e9; --c-highest: #dde4e3;
+  --on-surface: #161d1d; --on-surface-variant: #3f4948; --outline: #6f7979; --outline-variant: #bec9c8;
+  --inverse-surface: #2b3231; --inverse-on-surface: #ecf2f1; --inverse-primary: #80d5d4;
+}
+/* dark roles: the page script sets .dark on <body> (following the system, or forced) */
+body.dark { color-scheme: dark; }
+.dark[data-scheme="stt"] {
+  --primary: #d0bcff; --on-primary: #381e72; --primary-container: #4f378b; --on-primary-container: #eaddff;
+  --secondary: #ccc2dc; --secondary-container: #4a4458; --on-secondary-container: #e8def8;
+  --tertiary: #efb8c8; --tertiary-container: #633b48; --on-tertiary-container: #ffd8e4;
+  --surface: #141218; --surface-dim: #141218; --c-lowest: #0f0d13; --c-low: #1d1b20; --c: #211f26; --c-high: #2b2930; --c-highest: #36343b;
+  --on-surface: #e6e0e9; --on-surface-variant: #cac4d0; --outline: #938f99; --outline-variant: #49454f;
+  --inverse-surface: #e6e0e9; --inverse-on-surface: #322f35; --inverse-primary: #6750a4;
+  --error: #f2b8b5; --error-container: #8c1d18; --on-error-container: #f9dedc;
+  --ok: #81c784; --ok-container: #1e3a20; --warn-container: #4a3200; --on-warn-container: #ffddb0;
+}
+.dark[data-scheme="tts"] {
+  --primary: #80d5d4; --on-primary: #003737; --primary-container: #004f4f; --on-primary-container: #9cf1f0;
+  --secondary: #b0cccb; --secondary-container: #324b4b; --on-secondary-container: #cce8e7;
+  --tertiary: #b3c8e8; --tertiary-container: #33485f; --on-tertiary-container: #d3e4ff;
+  --surface: #0e1515; --surface-dim: #0e1515; --c-lowest: #090f0f; --c-low: #161d1d; --c: #1a2121; --c-high: #252b2b; --c-highest: #2f3636;
+  --on-surface: #dde4e3; --on-surface-variant: #bec9c8; --outline: #889392; --outline-variant: #3f4948;
+  --inverse-surface: #dde4e3; --inverse-on-surface: #2b3231; --inverse-primary: #006a6a;
+  --error: #f2b8b5; --error-container: #8c1d18; --on-error-container: #f9dedc;
+  --ok: #81c784; --ok-container: #1e3a20; --warn-container: #4a3200; --on-warn-container: #ffddb0;
+}
+/* neutral surfaces: plain white and grays, no tint; the add-on colour stays on buttons and selections */
+body[data-scheme] {
+  --surface: #ffffff; --surface-dim: #dadada; --c-lowest: #fff; --c-low: #f7f7f7; --c: #f2f2f2; --c-high: #ececec; --c-highest: #e4e4e4;
+  --on-surface: #1c1c1c; --on-surface-variant: #555; --outline: #7a7a7a; --outline-variant: #d6d6d6;
+  --inverse-surface: #303030; --inverse-on-surface: #f2f2f2;
+}
+body.dark[data-scheme] {
+  --surface: #121212; --surface-dim: #121212; --c-lowest: #0c0c0c; --c-low: #1a1a1a; --c: #1e1e1e; --c-high: #282828; --c-highest: #333;
+  --on-surface: #e6e6e6; --on-surface-variant: #b8b8b8; --outline: #8a8a8a; --outline-variant: #3c3c3c;
+  --inverse-surface: #e6e6e6; --inverse-on-surface: #303030;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--surface); color: var(--on-surface);
+       font: 400 14px/20px var(--font); letter-spacing: .015em; }
+:root { --font: Roboto, "Google Sans Text", "Segoe UI", system-ui, Arial, sans-serif; }
+button { font: inherit; color: inherit; cursor: pointer; letter-spacing: inherit; }
+svg { display: block; flex: none; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+
+/* type scale */
+.headline-s { font-size: 24px; line-height: 32px; font-weight: 400; letter-spacing: 0; }
+.title-l { font-size: 22px; line-height: 28px; font-weight: 400; letter-spacing: 0; }
+.title-m { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .01em; }
+.title-s { font-size: 14px; line-height: 20px; font-weight: 500; }
+.body-l { font-size: 16px; line-height: 24px; }
+.body-m { font-size: 14px; line-height: 20px; }
+.body-s { font-size: 12px; line-height: 16px; }
+.label-l { font-size: 14px; line-height: 20px; font-weight: 500; }
+.label-m { font-size: 12px; line-height: 16px; font-weight: 500; }
+.variant { color: var(--on-surface-variant); }
+.m0 { margin: 0; }
+
+/* layout */
+.page { max-width: 880px; margin: 0 auto; padding: 0 16px 140px; }
+
+/* top app bar */
+.appbar { position: sticky; top: 0; z-index: 6; background: var(--surface); transition: background .2s; }
+.appbar.scrolled { background: var(--c); }
+.appbar-in { max-width: 880px; margin: 0 auto; padding: 16px 16px 12px; display: flex; align-items: center; gap: 16px; }
+.appbar .logo { width: 48px; height: 48px; }
+.appbar .titles { flex: 1; min-width: 0; }
+
+/* assist chip used as status */
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px 0 12px; border-radius: 8px;
+        border: 1px solid var(--outline-variant); background: transparent; color: var(--on-surface); font: 500 14px/20px var(--font);
+        white-space: nowrap; position: relative; overflow: hidden; }
+.chip.elevated { border-color: transparent; background: var(--c-low); box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 1px 3px 1px rgba(0,0,0,.15); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--outline); }
+.dot.ok { background: var(--ok); } .dot.warn { background: #f9a825; animation: blink 1.2s infinite; } .dot.err { background: var(--error); }
+@keyframes blink { 50% { opacity: .3; } }
+
+/* state layer (hover/press) */
+.sl { position: relative; overflow: hidden; }
+.sl::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity .15s; pointer-events: none; border-radius: inherit; }
+.sl:hover::after { opacity: .08; }
+.sl:active::after { opacity: .12; }
+
+/* cards */
+.card { border-radius: 16px; padding: 20px; margin-bottom: 12px; }
+.card.filled { background: var(--c-highest); }
+.card.elevated { background: var(--c-low); box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 1px 3px 1px rgba(0,0,0,.15); }
+.card.outlined { background: var(--surface); border: 1px solid var(--outline-variant); }
+.card.tonal { background: var(--c-low); }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 24px; border-radius: 20px;
+       border: 0; font-weight: 500; font-size: 14px; white-space: nowrap; }
+.btn.icon-lead { padding-inline-start: 16px; }
+.btn.filled { background: var(--primary); color: var(--on-primary); }
+.btn.tonal { background: var(--secondary-container); color: var(--on-secondary-container); }
+.btn.outlined { background: transparent; border: 1px solid var(--outline); color: var(--primary); }
+.btn.text { background: transparent; color: var(--primary); padding: 0 12px; }
+.btn.danger { color: var(--error); border-color: var(--outline); }
+.btn:disabled { background: color-mix(in srgb, var(--on-surface) 12%, transparent); color: color-mix(in srgb, var(--on-surface) 38%, transparent); border-color: transparent; cursor: default; }
+.btn.text:disabled, .btn.outlined:disabled { background: transparent; }
+.btn:disabled::after { display: none; }
+.icon-btn { width: 40px; height: 40px; border-radius: 20px; border: 0; background: transparent; color: var(--on-surface-variant);
+            display: grid; place-items: center; }
+.icon-btn.tonal { background: var(--secondary-container); color: var(--on-secondary-container); }
+.icon-btn.filled { background: var(--primary); color: var(--on-primary); }
+.icon-btn:disabled { color: color-mix(in srgb, var(--on-surface) 38%, transparent); cursor: default; }
+.icon-btn:disabled::after { display: none; }
+
+/* FAB (large) */
+.fab-l { width: 96px; height: 96px; border-radius: 28px; border: 0; background: var(--primary-container); color: var(--on-primary-container);
+         display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15); transition: border-radius .25s, background .2s; }
+.fab-l.live { border-radius: 48px; background: var(--error-container); color: var(--on-error-container); }
+.fab-l:disabled { box-shadow: none; background: color-mix(in srgb, var(--on-surface) 12%, transparent); color: color-mix(in srgb, var(--on-surface) 38%, transparent); cursor: default; }
+
+/* tabs (primary) */
+.tabs { display: flex; border-bottom: 1px solid var(--outline-variant); overflow-x: auto; margin: 8px 0 16px; position: sticky; top: 76px;
+        background: var(--surface); z-index: 5; }
+.tab { flex: 1; min-width: 96px; height: 48px; border: 0; background: transparent; color: var(--on-surface-variant); font-weight: 500;
+       display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+.tab span { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 100%; }
+.tab.on { color: var(--primary); }
+.tab.on span::before { content: ""; position: absolute; inset-inline: 2px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); }
+.pane { display: none; } .pane.on { display: block; animation: fade .2s ease; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* lists */
+.list { margin: 0; padding: 0; list-style: none; }
+.li { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px 0; }
+.li + .li { border-top: 1px solid var(--outline-variant); }
+.li .lead { width: 40px; height: 40px; border-radius: 20px; background: var(--primary-container); color: var(--on-primary-container);
+            display: grid; place-items: center; flex: none; }
+.li .main { flex: 1; min-width: 0; }
+.li .head { font-size: 16px; line-height: 24px; }
+.li .sup { color: var(--on-surface-variant); font-size: 14px; line-height: 20px; }
+.li .trail { color: var(--on-surface-variant); font-size: 11px; line-height: 16px; font-weight: 500; white-space: nowrap; }
+
+/* filter / input chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fchip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--outline-variant);
+         background: transparent; color: var(--on-surface-variant); font-weight: 500; }
+.fchip.on { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; padding-inline-start: 8px; }
+.ichip { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 4px 0 12px; border-radius: 8px;
+         border: 1px solid var(--outline-variant); font-weight: 500; color: var(--on-surface-variant); background: var(--surface); }
+.ichip.bad { border-color: var(--error); color: var(--error); }
+.ichip button { width: 24px; height: 24px; border-radius: 12px; border: 0; background: transparent; display: grid; place-items: center; color: inherit; }
+
+/* segmented buttons */
+.seg { display: inline-flex; border: 1px solid var(--outline); border-radius: 20px; overflow: hidden; height: 40px; }
+.seg button { border: 0; background: transparent; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; font-weight: 500;
+              color: var(--on-surface); min-width: 56px; justify-content: center; }
+.seg button + button { border-inline-start: 1px solid var(--outline); }
+.seg button.on { background: var(--secondary-container); color: var(--on-secondary-container); }
+.seg button .ck { display: none; } .seg button.on .ck { display: block; }
+
+/* switch */
+.switch { position: relative; width: 52px; height: 32px; flex: none; display: inline-block; }
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch .track { position: absolute; inset: 0; border-radius: 16px; background: var(--c-highest); border: 2px solid var(--outline); transition: .2s; cursor: pointer; }
+.switch .handle { position: absolute; top: 50%; inset-inline-start: 8px; width: 16px; height: 16px; border-radius: 50%; background: var(--outline);
+                  transform: translateY(-50%); transition: .2s; display: grid; place-items: center; color: var(--on-primary-container); }
+.switch .handle svg { opacity: 0; }
+.switch input:checked + .track { background: var(--primary); border-color: var(--primary); }
+.switch input:checked + .track .handle { width: 24px; height: 24px; inset-inline-start: 24px; background: var(--on-primary); color: var(--on-primary-container); }
+.switch input:checked + .track .handle svg { opacity: 1; }
+
+/* slider */
+.slider { width: 100%; -webkit-appearance: none; appearance: none; height: 44px; background: transparent; cursor: pointer; --p: 50%; }
+.slider::-webkit-slider-runnable-track { height: 16px; border-radius: 8px;
+  background: linear-gradient(to left, var(--primary) 0 var(--p), var(--secondary-container) var(--p) 100%); }
+.slider::-webkit-slider-thumb { -webkit-appearance: none; width: 4px; height: 44px; margin-top: -14px; border-radius: 2px; background: var(--primary);
+  box-shadow: 0 0 0 6px var(--surface); }
+.slider::-moz-range-track { height: 16px; border-radius: 8px; background: var(--secondary-container); }
+.slider::-moz-range-progress { height: 16px; border-radius: 8px; background: var(--primary); }
+.slider::-moz-range-thumb { width: 4px; height: 44px; border-radius: 2px; background: var(--primary); border: 0; }
+
+/* text fields (filled) */
+.field { position: relative; background: var(--c-highest); border-radius: 4px 4px 0 0; border-bottom: 1px solid var(--on-surface-variant); }
+.field:focus-within { border-bottom: 2px solid var(--primary); }
+.field label { position: absolute; top: 8px; inset-inline-start: 16px; font-size: 12px; line-height: 16px; color: var(--on-surface-variant); }
+.field:focus-within label { color: var(--primary); }
+.field textarea, .field input { width: 100%; border: 0; outline: none; background: transparent; color: var(--on-surface);
+                                font: 400 16px/24px var(--font); padding: 28px 16px 8px; resize: vertical; }
+.field textarea { min-height: 112px; }
+.supporting { display: flex; justify-content: space-between; gap: 12px; padding: 4px 16px 0; font-size: 12px; line-height: 16px; color: var(--on-surface-variant); }
+.outlined-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border: 1px solid var(--outline); border-radius: 4px; padding: 8px 12px; min-height: 56px; }
+.outlined-field:focus-within { border: 2px solid var(--primary); padding: 7px 11px; }
+.outlined-field input { flex: 1; min-width: 140px; border: 0; outline: none; background: transparent; color: var(--on-surface); font: 400 16px/24px var(--font); }
+
+/* progress */
+.progress { height: 4px; border-radius: 2px; background: var(--secondary-container); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--primary); border-radius: 2px; }
+.ring { width: 24px; height: 24px; border-radius: 50%; border: 4px solid var(--secondary-container); border-top-color: var(--primary); animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* banners */
+.banner { display: flex; gap: 12px; align-items: flex-start; border-radius: 12px; padding: 12px 16px; margin-top: 12px; }
+.banner.info { background: var(--c-high); color: var(--on-surface-variant); }
+.banner.warn { background: var(--warn-container); color: var(--on-warn-container); }
+
+/* dialog */
+dialog { border: 0; border-radius: 28px; padding: 0; width: min(420px, 92vw); background: var(--c-high); color: var(--on-surface);
+         box-shadow: 0 4px 4px rgba(0,0,0,.3), 0 8px 12px 6px rgba(0,0,0,.15); }
+dialog::backdrop { background: rgba(0,0,0,.32); }
+.dlg-h { padding: 24px 24px 16px; }
+.dlg-b { max-height: 52vh; overflow-y: auto; padding: 0 8px; }
+.dlg-f { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px 24px; }
+.search { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; border-radius: 28px; background: var(--c-highest); margin-top: 16px; color: var(--on-surface-variant); }
+.search input { flex: 1; border: 0; outline: none; background: transparent; color: var(--on-surface); font: 400 16px/24px var(--font); }
+.opt { width: 100%; display: flex; align-items: center; gap: 16px; border: 0; background: transparent; border-radius: 28px; min-height: 56px; padding: 0 16px; text-align: start; }
+.opt .main { flex: 1; } .opt .head { font-size: 16px; line-height: 24px; } .opt .sup { font-size: 12px; color: var(--on-surface-variant); }
+.cbox { width: 18px; height: 18px; border-radius: 2px; border: 2px solid var(--on-surface-variant); display: grid; place-items: center; flex: none; }
+.opt.on .cbox { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+
+/* floating toolbar (save) and snackbar */
+.toolbar { position: fixed; inset-inline: 0; bottom: 24px; display: flex; justify-content: center; pointer-events: none; z-index: 10;
+           transform: translateY(180%); transition: transform .3s cubic-bezier(.2,0,0,1); padding: 0 16px; }
+.toolbar.show { transform: none; }
+.toolbar-in { pointer-events: auto; display: flex; align-items: center; gap: 8px; background: var(--c-high); color: var(--on-surface);
+              border-radius: 28px; padding: 8px 8px 8px 8px; padding-inline-start: 24px; max-width: 600px; width: 100%;
+              box-shadow: 0 2px 6px 2px rgba(0,0,0,.15), 0 1px 2px rgba(0,0,0,.3); }
+.toolbar-in span { flex: 1; }
+.snackbar { position: fixed; bottom: 24px; inset-inline-start: 50%; transform: translate(50%, 140%); background: var(--inverse-surface);
+            color: var(--inverse-on-surface); border-radius: 4px; padding: 14px 16px; min-width: 280px; max-width: 90vw; z-index: 20;
+            box-shadow: 0 2px 6px 2px rgba(0,0,0,.15); transition: transform .25s cubic-bezier(.2,0,0,1), visibility .25s; visibility: hidden; }
+.snackbar.show { transform: translate(50%, 0); bottom: 96px; visibility: visible; }
+
+footer { text-align: center; color: var(--on-surface-variant); font-size: 12px; margin-top: 32px; line-height: 20px; }
+a { color: var(--primary); }
+[hidden] { display: none !important; }
+  .hero { text-align: center; padding: 32px 20px 28px; transition: background .2s; }
+  .hero.over { background: var(--secondary-container); }
+  .hero .fab-l { margin: 0 auto; }
+  .hero h2 { margin: 20px 0 4px; }
+  .linkish { border: 0; background: none; color: var(--primary); padding: 0; font-weight: 500; text-decoration: underline; }
+  .result { display: none; margin: 24px auto 0; max-width: 600px; text-align: start; background: var(--surface); border-radius: 16px; padding: 16px 20px; }
+  .result .said { font-size: 22px; line-height: 30px; min-height: 30px; }
+  .result .chips { margin-top: 12px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 4px; }
+  @media (max-width: 680px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  .stat { border-radius: 16px; padding: 16px; background: var(--c-low); min-width: 0; }
+  .stat .ic { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--secondary-container); color: var(--on-secondary-container); margin-bottom: 10px; }
+  .stat .v { font-size: 22px; line-height: 28px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 640px) { .modes { grid-template-columns: 1fr; } }
+  .mode { text-align: start; border: 1px solid var(--outline-variant); background: var(--surface); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+  .mode.on { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; }
+  .mode .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--c-high); color: var(--on-surface-variant); margin-bottom: 8px; }
+  .mode.on .ic { background: var(--primary); color: var(--on-primary); }
+  .mode .sup { color: var(--on-surface-variant); }
+  .mode.on .sup { color: inherit; opacity: .8; }
+  .sec + .sec { margin-top: 28px; }
+  .li .head[dir=auto] { text-align: right; }
+  .sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .picked { margin-top: 16px; }
+  .verbs { margin-top: 12px; }
+  .verbs .fchip { height: 28px; padding: 0 10px; font-weight: 400; }
+  .verbs.off { opacity: .38; }
+  .meter { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+  .meter .progress { flex: 1; }
+  .meter.over { color: var(--error); } .meter.over .progress i { background: var(--error); }
+  .about { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; margin: 0; }
+  .about dt { color: var(--on-surface-variant); } .about dd { margin: 0; text-align: right; }
+  .empty { color: var(--on-surface-variant); padding: 12px 0; }
+  .steps { margin: 0; padding-inline-start: 20px; } .steps li + li { margin-top: 6px; }
+</style>
+</head>
+<body data-scheme="stt">
+<header class="appbar"><div class="appbar-in">
+  <svg class="logo" id="logo" viewBox="0 0 256 256" aria-hidden="true"><rect x="20" y="28" width="216" height="164" rx="48" fill="#6750a4"/><path d="M188 184l10 52-56-52z" fill="#6750a4" stroke="#6750a4" stroke-width="4" stroke-linejoin="round"/><g stroke="#fff" stroke-width="14" stroke-linecap="round"><path d="M80 96v28"/><path d="M104 80v60"/><path d="M128 62v96"/><path d="M152 80v60"/><path d="M176 96v28"/></g></svg>
+  <div class="titles"><h1 class="title-l m0">זיהוי דיבור</h1><div class="body-m variant">דיבור לטקסט ל-Home Assistant · על המעבד, בלי ענן</div></div>
+  <span class="chip elevated" id="status"><span class="dot"></span><span>מתחבר…</span></span>
+</div></header>
+
+<main class="page">
+  <div id="banners"></div>
+
+  <section class="card tonal hero" id="hero" style="margin-top:16px">
+    <input type="file" id="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac,.webm" hidden>
+    <button class="fab-l sl" id="mic" aria-label="הקלטה"></button>
+    <h2 class="title-l" id="micTitle">לחצו ודברו</h2>
+    <div class="body-m variant" id="micSub">אפשר גם להעלות קובץ שמע, או לגרור אותו לכאן</div>
+    <div style="margin-top:16px"><button class="btn tonal icon-lead sl" id="pick"></button></div>
+    <div class="result" id="result"><div class="said" id="said" dir="auto"></div><div class="chips" id="saidMeta"></div></div>
+  </section>
+
+  <div class="stats" id="stats"></div>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab sl on" data-p="recent"><span>פקודות אחרונות</span></button>
+    <button class="tab sl" data-p="lang"><span>שפה ומודלים</span></button>
+    <button class="tab sl" data-p="terms"><span>מונחים</span></button>
+    <button class="tab sl" data-p="adv"><span>מתקדם</span></button>
+  </nav>
+
+  <section class="pane on card outlined" id="p-recent">
+    <ul class="list" id="recent"></ul>
+    <p class="body-s variant m0" style="margin-top:12px">20 הפקודות האחרונות ש-Home Assistant שלח. נשמרות רק בזיכרון, ונמחקות בהפעלה מחדש.</p>
+  </section>
+
+  <section class="pane card outlined" id="p-lang">
+    <div class="sec">
+      <div class="sec-h"><div class="title-m">באיזו שפה מדברים</div></div>
+      <div class="modes" id="modes"></div>
+      <div class="chips picked" id="picked"></div>
+      <div id="modeNote"></div>
+    </div>
+    <div class="sec">
+      <div class="sec-h"><div><div class="title-m">מודלים</div><div class="body-m variant">קובץ של 35 עד 50MB לכל שפה או קבוצת שפות. לא נכללים בגיבויים.</div></div>
+        <span class="label-m variant" id="disk"></span></div>
+      <ul class="list" id="models"></ul>
+    </div>
+  </section>
+
+  <section class="pane card outlined" id="p-terms">
+    <div class="sec">
+      <div style="display:flex; gap:16px; align-items:flex-start">
+        <div style="flex:1">
+          <div class="title-m">פעלי פקודה בעברית</div>
+          <div class="body-m variant">"תכבה" נשמע כמו "תחבה", והזיהוי טועה בכתיב. עם הפעלים האלה השגיאות ירדו פי 4.</div>
+          <div class="chips verbs" id="verbs"></div>
+        </div>
+        <label class="switch" title="פעלי פקודה"><input type="checkbox" id="verbsOn"><span class="track"><span class="handle" id="verbsHandle"></span></span></label>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="title-m">מונחים משלכם</div>
+      <div class="body-m variant" style="margin-bottom:12px">מילה שהזיהוי טועה בה. Enter להוספה, עד 20 תווים למונח.</div>
+      <div class="outlined-field" id="tagsBox"><input id="tagIn" placeholder="למשל: נברשת" maxlength="40" aria-label="מונח חדש"></div>
+      <div class="meter body-s variant" id="meter"><span id="meterText"></span><div class="progress"><i id="meterBar"></i></div></div>
+      <div class="banner info body-m"><span id="whyIc"></span><div><b>למה לא שמות המכשירים?</b> במדידה הם <b>העלו</b> את השגיאות מ-4.4% ל-5.1%.
+        רק הצורה המדויקת מקבלת עדיפות, ובדיבור אומרים "<b>ה</b>מזגן" ו"<b>ב</b>סלון". מוסיפים רק מילה שרואים ב"פקודות אחרונות" שהיא משתבשת.</div></div>
+    </div>
+  </section>
+
+  <section class="pane card outlined" id="p-adv">
+    <div class="sec">
+      <div class="title-m">ליבות מעבד</div>
+      <div class="body-m variant" style="margin-bottom:12px">יותר מ-4 לא מאיץ (נמדד). הזיהוי עובד בזמן הדיבור, כך שבסוף הפקודה נשאר מעט לעבד.</div>
+      <div class="seg" id="threads"></div>
+    </div>
+    <div class="sec">
+      <div class="title-m" style="margin-bottom:8px">חיבור ל-Home Assistant</div>
+      <ol class="steps body-m">
+        <li>‏Home Assistant מוצא את התוסף לבד: הגדרות ← מכשירים ושירותים ← <b>Wyoming Protocol</b> ← הגדר.</li>
+        <li>הגדרות ← עוזרים קוליים ← העוזר ← המרת דיבור לטקסט: <b>hebrew-stt</b>.</li>
+        <li>השפה של העוזר היא השפה שהתוסף מזהה במצב "אוטומטי".</li>
+      </ol>
+    </div>
+    <div class="sec"><div class="title-m" style="margin-bottom:12px">מידע</div><dl class="about body-m" id="about"></dl></div>
+  </section>
+
+  <footer>מנוע הזיהוי: <bdi><a href="https://github.com/dkaraush/tinyasr" target="_blank" rel="noopener">tinyasr</a></bdi> מאת <bdi>dkaraush</bdi>, ברישיון <bdi>GPL-3.0</bdi> ·
+    <bdi><a href="https://github.com/start-life/tinyasr-cli" target="_blank" rel="noopener">tinyasr-cli</a></bdi> ·
+    <bdi><a href="https://github.com/start-life/Home-Assistant" target="_blank" rel="noopener">start-life/Home-Assistant</a></bdi></footer>
+</main>
+
+<dialog id="dlg">
+  <div class="dlg-h"><div class="headline-s" id="dlgTitle">בחירת שפה</div>
+    <div class="search"><span id="searchIc"></span><input id="dlgSearch" placeholder="חיפוש בעברית או באנגלית" autocomplete="off"></div></div>
+  <div class="dlg-b" id="dlgList"></div>
+  <div class="dlg-f"><button class="btn text sl" id="dlgDone">סיום</button></div>
+</dialog>
+<div class="toolbar" id="toolbar"><div class="toolbar-in"><span class="body-m" id="saveText">יש שינויים שלא נשמרו</span>
+  <button class="btn text sl" id="revert">בטל</button><button class="btn filled sl" id="save">שמור</button></div></div>
+<div class="snackbar body-m" id="snackbar" role="status"></div>
+
+<script>
+"use strict";
+// Material icons (24px paths), so the pages need no icon font from the internet.
+const ICONS = {
+  mic: "M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z",
+  stop: "M6 6h12v12H6z",
+  check: "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
+  close: "M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+  add: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+  del: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
+  play: "M8 5v14l11-7z",
+  pause: "M6 19h4V5H6v14zm8-14v14h4V5h-4z",
+  upload: "M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z",
+  download: "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z",
+  translate: "M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z",
+  history: "M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z",
+  tune: "M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z",
+  info: "M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z",
+  warn: "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z",
+  eq: "M7 18h2V6H7v12zm4 4h2V2h-2v20zm-8-8h2v-4H3v4zm12 4h2V6h-2v12zm4-8v4h2v-4h-2z",
+  search: "M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
+  lock: "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z",
+  memory: "M15 9H9v6h6V9zm-2 4h-2v-2h2v2zm8-2V9h-2V7c0-1.1-.9-2-2-2h-2V3h-2v2h-2V3H9v2H7c-1.1 0-2 .9-2 2v2H3v2h2v2H3v2h2v2c0 1.1.9 2 2 2h2v2h2v-2h2v2h2v-2h2c1.1 0 2-.9 2-2v-2h2v-2h-2v-2h2zm-4 6H7V7h10v10z",
+  bolt: "M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66.19-.34.05-.08.07-.12C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.49 0 .56.33.47.51l-.07.15C12.96 17.55 11 21 11 21z",
+  voice: "M9 13c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0-6c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm0 8c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4zm6 5H3v-.99C3.2 18.29 6.3 17 9 17s5.8 1.29 6 2v1zM15.08 7.05c.84 1.18.84 2.71 0 3.89l1.68 1.69c2.02-2.02 2.02-5.07 0-7.27l-1.68 1.69zM20.42 2l-1.63 1.63c2.77 3.02 2.77 7.56 0 10.74L20.42 16c3.9-3.89 3.91-9.95 0-14z",
+  volume: "M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z",
+  auto: "M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z",
+  pin: "M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z",
+  langs: "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z",
+  text: "M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z",
+  speed: "M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zm-9.79 6.84a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z",
+};
+const icon = (n, s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="${ICONS[n]}"/></svg>`;
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// ---- light / dark: follows the system (?theme=light or dark forces one) ----
+let themePref = new URLSearchParams(location.search).get("theme") || "auto";
+const mq = matchMedia("(prefers-color-scheme: dark)");
+function applyTheme() { document.body.classList.toggle("dark", themePref === "dark" || (themePref === "auto" && mq.matches)); }
+mq.addEventListener("change", applyTheme);
+
+function snackbar(msg, ms = Math.max(3200, String(msg).length * 70)) {  // long messages stay longer
+  const s = $("snackbar"); s.textContent = msg; s.classList.add("show");
+  clearTimeout(snackbar.h); snackbar.h = setTimeout(() => s.classList.remove("show"), ms);
+}
+
+// the top app bar gets a tonal background once the page scrolls under it (M3)
+addEventListener("scroll", () => document.querySelector(".appbar")?.classList.toggle("scrolled", scrollY > 4), { passive: true });
+let S = null, saved = null, draft = null, pollTimer = null, offline = false;
+const editable = s => ({ mode: s.mode, fixed: s.fixed, multi: [...s.multi], verbs_on: s.verbs_on, terms: [...s.terms], threads: s.threads });
+const name = c => (S.langs[c] || [c])[0];
+const fileOf = c => (S.langs[c] || [])[2];
+const mb = b => `${Math.round(b / 1e6)}MB`;
+const active = d => d.mode === "fixed" ? [d.fixed] : d.mode === "multi" ? d.multi : [S.ha_lang];
+const files = d => [...new Set(active(d).map(fileOf))];
+const dirty = () => saved && draft && !same(draft, saved);
+function ago(t) {
+  const s = Date.now() / 1000 - t;
+  return s < 60 ? "עכשיו" : s < 3600 ? `לפני ${Math.round(s / 60)} דק'` : s < 86400 ? `לפני ${Math.round(s / 3600)} שע'` : `לפני ${Math.round(s / 86400)} ימים`;
+}
+
+async function api(path, body, audio) {
+  const opt = body === undefined ? { cache: "no-store" } :
+    audio ? { method: "POST", body: audio, headers: { "Content-Type": "application/octet-stream", "X-Stt-Try": encodeURIComponent(JSON.stringify(body)) } }
+          : { method: "POST", body: JSON.stringify(body), headers: { "Content-Type": "application/json" } };
+  const r = await fetch(path, opt);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.status);
+  return j;
+}
+
+/* ---------- render ---------- */
+function renderStatus() {
+  const [dot, text] = $("status").children;
+  let cls = "ok", t = "פעיל";
+  if (offline || !S) { cls = "err"; t = "אין חיבור לשרת"; }
+  else if (S.error) { cls = "err"; t = "שגיאה"; }
+  else if (S.downloading) { cls = "warn"; t = "מוריד מודל…"; }
+  else if (!S.ready) { cls = "warn"; t = "טוען…"; }
+  dot.className = "dot " + cls; text.textContent = t;
+}
+function renderBanners() {
+  const box = $("banners"); box.replaceChildren();
+  const banner = (kind, html) => { const b = el("div", "banner body-m " + kind); b.innerHTML = icon(kind === "warn" ? "warn" : "info", 20) + "<div style='flex:1'></div>"; b.lastChild.append(...html); box.append(b); return b; };
+  if (offline) banner("warn", [el("b", null, "אין חיבור לשרת. "), "מנסה שוב…"]);
+  if (!S) return;
+  if (S.downloading) {
+    const d = S.downloading, p = d.total ? d.done / d.total : 0;
+    const bar = el("div", "progress"); bar.style.marginTop = "8px"; const i = el("i"); i.style.width = `${Math.round(p * 100)}%`; bar.append(i);
+    banner("info", [`מוריד את ${d.file === "tinylid.bin" ? "מזהה השפות" : "המודל " + d.file}: ${mb(d.done)} מתוך ${mb(d.total)}`, bar]);
+  }
+  if (S.error) banner("warn", [el("b", null, "שגיאה: "), S.error]);
+  else if (S.download_error && !S.downloading) banner("warn", [el("b", null, "ההורדה נכשלה: "), S.download_error, " (אין אינטרנט?) ננסה שוב בשמירה הבאה או בבקשה הבאה."]);
+}
+function renderStats() {
+  const r = S.recent, avg = r.length ? r.reduce((a, x) => a + x.ms, 0) / r.length / 1000 : null;
+  const inst = Object.keys(S.models).filter(f => S.models[f].installed);
+  const disk = inst.reduce((a, f) => a + (S.sizes[f] || 0), 0);
+  const tiles = [["translate", "שפה", active(saved).map(name).join(" · "), { auto: "אוטומטי, לפי העוזר", fixed: "שפה קבועה", multi: "זיהוי מהקול" }[saved.mode]],
+                 ["bolt", "זמן תגובה", avg === null ? "—" : `${avg.toFixed(2)} שנ'`, avg === null ? "אחרי סוף הדיבור" : `ממוצע, ${r.length} אחרונות`],
+                 ["memory", "זיכרון", S.ram_mb ? `${S.ram_mb}MB` : "—", "ראם, בלי כרטיס גרפי"],
+                 ["download", "מודלים", `${inst.length}`, `${mb(disk)} בדיסק`]];
+  $("stats").replaceChildren(...tiles.map(([ic, k, v, s]) => {
+    const d = el("div", "stat"), i = el("div", "ic"); i.innerHTML = icon(ic, 18);
+    d.append(i, el("div", "label-m variant", k), el("div", "v", v), el("div", "body-s variant", s)); return d; }));
+}
+function renderRecent() {
+  if (!S.recent.length) {
+    $("recent").replaceChildren(el("li", "empty body-m", "עוד לא הגיעו פקודות מ-Home Assistant. דברו אל העוזר הקולי, והן יופיעו כאן."));
+    return;
+  }
+  $("recent").replaceChildren(...S.recent.map(r => {
+    const li = el("li", "li"), lead = el("div", "lead"), main = el("div", "main");
+    lead.innerHTML = icon("eq", 20);
+    const said = el("div", "head", r.text || "(לא זוהה דיבור)"); said.dir = "auto";
+    main.append(said,
+                el("div", "sup", `${name(r.lang)} · ${r.dur.toFixed(1)} שנ' דיבור · ${(r.ms / 1000).toFixed(2)} שנ' אחרי הסוף`));
+    li.append(lead, main, el("span", "trail", ago(r.at))); return li; }));
+}
+const MODES = [["auto", "auto", "אוטומטי", "לפי השפה של העוזר ב-Home Assistant"], ["fixed", "pin", "שפה אחת", "תמיד אותה שפה, מה שלא יוגדר ב-Home Assistant"],
+               ["multi", "langs", "כמה שפות", "מזהה מהקול איזו מהשפות שבחרתם"]];
+function renderLang() {
+  $("modes").replaceChildren(...MODES.map(([v, ic, t, s]) => {
+    const b = el("button", "mode sl" + (draft.mode === v ? " on" : "")), i = el("div", "ic"); i.innerHTML = icon(ic, 22);
+    b.append(i, el("div", "title-m", t), el("div", "body-m sup", s)); b.onclick = () => { draft.mode = v; changed(); }; return b; }));
+  const box = $("picked"), note = $("modeNote"); box.replaceChildren(); note.replaceChildren();
+  const banner = (kind, html) => { const b = el("div", "banner body-m " + kind); b.innerHTML = icon(kind === "warn" ? "warn" : "info", 20) + `<div>${html}</div>`; note.append(b); };
+  const on = c => { const x = el("span", "fchip on"); x.innerHTML = icon("check", 18); x.append(name(c)); return x; };
+  if (draft.mode === "auto") {
+    box.append(on(S.ha_lang));
+    banner("info", "השפה שמוגדרת לעוזר ב-Home Assistant (הגדרות ← עוזרים קוליים). בלי זיהוי מהקול, ולכן בלי טעויות זיהוי. עוזר בשפה אחרת מוריד את המודל שלה בבקשה הראשונה.");
+  } else if (draft.mode === "fixed") {
+    box.append(on(draft.fixed));
+    const b = el("button", "btn text sl", "החלף שפה"); b.onclick = openPicker; box.append(b);
+  } else {
+    for (const c of draft.multi) {
+      const ch = el("span", "ichip", name(c)), x = el("button", "sl"); x.innerHTML = icon("close", 18); x.title = "הסר";
+      x.onclick = () => { if (draft.multi.length === 1) return snackbar("צריך לפחות שפה אחת"); draft.multi = draft.multi.filter(v => v !== c); changed(); };
+      ch.append(x); box.append(ch);
+    }
+    const b = el("button", "btn text icon-lead sl"); b.innerHTML = icon("add", 18) + "הוסף שפה"; b.onclick = openPicker; box.append(b);
+    banner("warn", "<b>בפקודה קצרה זיהוי השפה טועה בערך פעם ב-15, וברעש פעם ב-8</b> (נמדד), ואז הפקודה מתפספסת. כדאי רק בבית שמדברים בו כמה שפות. הראשונה ברשימה היא המהירה ביותר.");
+  }
+}
+function renderModels() {
+  const need = files(draft), inUse = files(saved);
+  const all = [...new Set([...need, ...Object.keys(S.models).filter(f => S.models[f].installed)])];
+  let disk = 0;
+  $("models").replaceChildren(...all.map(f => {
+    const m = S.models[f] || {}, li = el("li", "li"), lead = el("div", "lead"), main = el("div", "main");
+    const downloading = S.downloading && S.downloading.file === f;
+    lead.innerHTML = icon(m.installed ? "check" : "download", 20);
+    const langs = Object.keys(S.langs).filter(c => S.langs[c][2] === f).map(name).join(", ");
+    main.append(el("div", "head", langs), el("div", "sup ltr", `${f}.tzf · ${mb(S.sizes[f] || 0)}`));
+    li.append(lead, main);
+    if (m.installed) {
+      disk += S.sizes[f] || 0;
+      li.append(el("span", "trail", inUse.includes(f) ? (m.loaded ? "בשימוש" : "נטען…") : ""));
+      const del = el("button", "icon-btn sl"); del.innerHTML = icon("del", 22);
+      del.disabled = inUse.includes(f); del.title = del.disabled ? "המודל של שפה שבחרתם" : "מחק";
+      del.onclick = () => removeModel(f, langs); li.append(del);
+    } else li.append(el("span", "trail", downloading ? "מוריד…" : "יורד בשמירה"));
+    return li; }));
+  $("disk").textContent = disk ? `${mb(disk)} בדיסק` : "";
+}
+function renderTerms() {
+  $("verbsOn").checked = draft.verbs_on;
+  $("verbs").replaceChildren(...S.verbs.map(v => el("span", "fchip", v)));
+  $("verbs").classList.toggle("off", !draft.verbs_on);
+  const box = $("tagsBox"); box.querySelectorAll(".ichip").forEach(c => c.remove());
+  for (const t of draft.terms) {
+    const c = el("span", "ichip" + (t.length > S.max_term_len ? " bad" : ""), t), x = el("button", "sl"); x.innerHTML = icon("close", 18); x.title = "הסר";
+    if (t.length > S.max_term_len) c.title = `ארוך מ-${S.max_term_len} תווים: לא יישמר`;
+    x.onclick = () => { draft.terms = draft.terms.filter(v => v !== t); changed(); };
+    c.append(x); box.insertBefore(c, $("tagIn"));
+  }
+  const n = draft.terms.length + (draft.verbs_on ? S.verbs.length : 0);
+  $("meterText").textContent = `${n} מתוך ${S.max_terms}`;
+  $("meterBar").style.width = `${Math.min(100, 100 * n / S.max_terms)}%`;
+  $("meter").classList.toggle("over", n > S.max_terms);
+}
+function renderAdv() {
+  $("threads").replaceChildren(...[0, 1, 2, 3, 4].map(v => {
+    const b = el("button", "sl" + (draft.threads === v ? " on" : ""));
+    b.innerHTML = `<span class="ck">${icon("check", 18)}</span>${v || "אוטומטי"}`; b.onclick = () => { draft.threads = v; changed(); }; return b; }));
+  const h = Math.floor(S.uptime / 3600), m = Math.floor(S.uptime / 60) % 60;
+  const rows = [["מעבד", S.cpu || "?"], ["ליבות", `${S.threads || S.threads_auto}${S.threads ? "" : " (אוטומטי)"}`], ["התוסף", S.version],
+                ["tinyasr-cli", S.cli || "?"], ["מודלים", "huggingface.co/LifeAi-dev/tinyasr"], ["Wyoming", "פורט 10300"],
+                ["בקשות", String(S.requests)], ["פעיל", h ? `${h} שעות ${m} דק'` : `${m} דק'`]];
+  $("about").replaceChildren(...rows.flatMap(([k, v]) => { const dd = el("dd", null, v); dd.dir = "auto"; return [el("dt", null, k), dd]; }));
+}
+function changed() {
+  renderLang(); renderModels(); renderTerms(); renderAdv();
+  $("toolbar").classList.toggle("show", !!dirty());
+  const add = files(draft).filter(f => !(S.models[f] || {}).installed);
+  $("saveText").textContent = add.length ? `שינויים שלא נשמרו · בשמירה יורד ${mb(add.reduce((a, f) => a + (S.sizes[f] || 0), 0))}` : "יש שינויים שלא נשמרו";
+}
+function render() { renderStatus(); renderBanners(); if (!S) return; renderStats(); renderRecent(); changed(); }
+
+/* ---------- server ---------- */
+async function load() {
+  clearTimeout(pollTimer);
+  try {
+    S = await api("api/state"); offline = false;
+    const fresh = editable(S);
+    if (!saved || !dirty()) draft = structuredClone(fresh);
+    saved = fresh;
+  } catch (e) { offline = true; }
+  render();
+  pollTimer = setTimeout(load, S && (S.downloading || !S.ready) ? 1000 : 4000);
+}
+async function save() {
+  try {
+    S = await api("api/settings", draft); saved = editable(S); draft = editable(S); render();
+    snackbar(files(saved).some(f => !(S.models[f] || {}).installed) ? "נשמר. מוריד את המודל…" : "נשמר. Home Assistant משתמש בזה מעכשיו");
+    pollTimer = setTimeout(load, 800);
+  } catch (e) { snackbar("השמירה נכשלה: " + e.message); }
+}
+async function removeModel(file, langs) {
+  if (!confirm(`למחוק את המודל של ${langs}? אפשר להוריד אותו שוב בכל רגע.`)) return;
+  try { S = await api("api/delete", { file }); render(); snackbar("המודל נמחק"); }
+  catch (e) { snackbar("המחיקה נכשלה: " + e.message); }
+}
+
+/* ---------- language picker ---------- */
+function openPicker() {
+  $("dlgTitle").textContent = draft.mode === "fixed" ? "בחירת שפה" : "השפות שמדברים בבית";
+  $("dlgSearch").value = ""; fillPicker(); $("dlg").showModal();
+}
+function fillPicker() {
+  const q = $("dlgSearch").value.trim().toLowerCase(), sel = new Set(draft.mode === "fixed" ? [draft.fixed] : draft.multi);
+  const codes = Object.keys(S.langs).sort((a, b) => (sel.has(b) - sel.has(a)) || S.langs[a][0].localeCompare(S.langs[b][0], "he"));
+  $("dlgList").replaceChildren(...codes.filter(c => !q || S.langs[c][0].includes(q) || S.langs[c][1].toLowerCase().includes(q)).map(c => {
+    const [he, en, f] = S.langs[c], b = el("button", "opt sl" + (sel.has(c) ? " on" : "")), cb = el("span", "cbox"), main = el("div", "main");
+    cb.innerHTML = sel.has(c) ? icon("check", 14) : "";
+    main.append(el("div", "head", he), el("div", "sup", `${en} · ${(S.models[f] || {}).installed ? "הורד" : mb(S.sizes[f] || 0)}`));
+    b.append(cb, main);
+    b.onclick = () => {
+      if (draft.mode === "fixed") { draft.fixed = c; $("dlg").close(); }
+      else if (sel.has(c)) { if (draft.multi.length > 1) draft.multi = draft.multi.filter(v => v !== c); else snackbar("צריך לפחות שפה אחת"); }
+      else if (draft.multi.length >= 8) snackbar("עד 8 שפות");
+      else draft.multi.push(c);
+      changed(); if ($("dlg").open) fillPicker();
+    };
+    return b; }));
+}
+
+/* ---------- try: decoded and brought to 16 kHz mono in the browser, so the server needs no audio library ---------- */
+async function toPcm16(buf) {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const audio = await ctx.decodeAudioData(buf);
+  ctx.close();
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(Math.min(audio.duration, 60) * 16000)), 16000);
+  const src = off.createBufferSource(); src.buffer = audio; src.connect(off.destination); src.start();
+  const f = (await off.startRendering()).getChannelData(0);
+  const pcm = new Int16Array(f.length);
+  for (let i = 0; i < f.length; i++) pcm[i] = Math.max(-1, Math.min(1, f[i])) * 32767;
+  return pcm.buffer;
+}
+async function tryAudio(buf) {
+  $("result").style.display = "block";
+  $("said").innerHTML = '<div class="ring"></div>'; $("saidMeta").replaceChildren();
+  try {
+    const pcm = await toPcm16(buf);
+    const r = await api("api/try", { mode: draft.mode, lang: draft.mode === "fixed" ? draft.fixed : S.ha_lang, multi: draft.multi,
+                                     verbs_on: draft.verbs_on, terms: draft.terms }, pcm);
+    $("said").textContent = r.text || "(לא זוהה דיבור)";
+    const chip = t => el("span", "chip", t);
+    $("saidMeta").append(chip(`שפה: ${name(r.lang)}` + (r.detected ? ` · זוהתה ב-${Math.round(r.detected.p * 100)}%` : "")),
+                         chip(`דיבור: ${r.dur.toFixed(1)} שנ'`), chip(`עיבוד: ${(r.ms / 1000).toFixed(2)} שנ'`));
+  } catch (e) { $("said").textContent = ""; $("saidMeta").textContent = "לא הצלחתי: " + e.message; }
+}
+$("mic").innerHTML = icon("mic", 36);
+$("pick").innerHTML = icon("upload", 18) + "העלאת קובץ";
+$("pick").onclick = () => $("file").click();
+$("file").onchange = async e => { const f = e.target.files[0]; if (f) tryAudio(await f.arrayBuffer()); e.target.value = ""; };
+const hero = $("hero");
+hero.ondragover = e => { e.preventDefault(); hero.classList.add("over"); };
+hero.ondragleave = () => hero.classList.remove("over");
+hero.ondrop = async e => { e.preventDefault(); hero.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) tryAudio(await f.arrayBuffer()); };
+
+// microphone: browsers allow it only on https (or localhost)
+let rec = null;
+if (!window.isSecureContext || !navigator.mediaDevices || !window.MediaRecorder) {
+  $("mic").disabled = true;
+  $("micTitle").textContent = "העלו קובץ שמע";
+  $("micSub").innerHTML = 'המיקרופון עובד רק בכתובת מאובטחת (https). <button class="linkish" id="pick2">בחרו קובץ</button> או גררו אותו לכאן';
+  $("pick2").onclick = () => $("file").click();
+}
+$("mic").onclick = async () => {
+  if (rec) { rec.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const chunks = [];
+    rec = new MediaRecorder(stream);
+    rec.ondataavailable = e => chunks.push(e.data);
+    rec.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop()); rec = null;
+      $("mic").classList.remove("live"); $("mic").innerHTML = icon("mic", 36); $("micTitle").textContent = "לחצו ודברו";
+      tryAudio(await new Blob(chunks).arrayBuffer());
+    };
+    rec.start();
+    $("mic").classList.add("live"); $("mic").innerHTML = icon("stop", 36); $("micTitle").textContent = "מקשיב… לחצו לסיום";
+  } catch (e) { snackbar("אין גישה למיקרופון: " + e.message); }
+};
+
+/* ---------- events ---------- */
+$("tabs").onclick = e => {
+  const b = e.target.closest(".tab"); if (!b) return;
+  for (const x of $("tabs").children) x.classList.toggle("on", x === b);
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.p));
+};
+$("verbsOn").onchange = e => { draft.verbs_on = e.target.checked; changed(); };
+$("tagIn").onkeydown = e => {
+  const v = e.target.value.trim().replace(/\s+/g, " ");
+  if (e.key === "Enter" && v) {
+    e.preventDefault();
+    if (v.length > S.max_term_len) return snackbar(`מונח של עד ${S.max_term_len} תווים`);
+    if (!draft.terms.includes(v)) draft.terms.push(v);
+    e.target.value = ""; changed();
+  } else if (e.key === "Backspace" && !e.target.value && draft.terms.length) { draft.terms.pop(); changed(); }
+};
+$("revert").onclick = () => { draft = structuredClone(saved); changed(); };
+$("save").onclick = save;
+$("dlgSearch").oninput = fillPicker; $("dlgDone").onclick = () => $("dlg").close();
+$("searchIc").innerHTML = icon("search", 22); $("whyIc").innerHTML = icon("info", 20);
+$("verbsHandle").innerHTML = icon("check", 16);
+addEventListener("beforeunload", e => { if (dirty()) { e.preventDefault(); e.returnValue = ""; } });
+// a tab by its name in the address (#lang, #terms ...)
+const openTab = () => document.querySelector(`.tab[data-p="${location.hash.slice(1)}"]`)?.click();
+addEventListener("hashchange", openTab); openTab();
+applyTheme(); load();
+</script>
+</body>
+</html>

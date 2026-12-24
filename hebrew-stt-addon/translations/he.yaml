@@ -1,0 +1,9 @@
+---
+configuration:
+  debug_logging:
+    name: יומן מפורט
+    description: >-
+      רושם ביומן גם את הטקסט של כל בקשה (בלי זה נרשמים רק השפה, האורך והזמן).
+network:
+  10300/tcp: >-
+    ‏Wyoming. לא נחוץ ל-Home Assistant עצמו, רק כדי להשתמש בזיהוי הדיבור משרת אחר.

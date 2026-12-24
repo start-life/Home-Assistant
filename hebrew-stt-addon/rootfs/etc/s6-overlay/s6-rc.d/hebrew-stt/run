@@ -1,0 +1,23 @@
+#!/command/with-contenv bashio
+# vim: ft=bash
+# shellcheck shell=bash
+# ==============================================================================
+# Starts the Hebrew STT server: Wyoming on 10300, settings page on 10301 (ingress).
+# The settings (language, terms, threads) are on the settings page (Home Assistant
+# side panel) and are kept in /data/settings.json; the models in /data/models.
+# ==============================================================================
+
+# Ingress connects to the container's address, not to loopback, so the page has to listen on every
+# interface - which also puts it in reach of the other add-ons. Only the ingress proxy may open it.
+export STT_URI='tcp://0.0.0.0:10300'
+export STT_WEB_PORT=10301
+export STT_WEB_ALLOW='172.30.32.2'
+export STT_DATA='/data'
+export STT_CLI='/opt/stt/tinyasr-cli'
+export STT_HTML='/opt/stt/index.html'
+
+if bashio::config.true 'debug_logging'; then
+    export STT_DEBUG=1
+fi
+
+exec /opt/stt/.venv/bin/python /opt/stt/server.py

@@ -1,5 +1,5 @@
 name: Hebrew TTS
-version: 1.1.0
+version: 1.1.1
 slug: hebrew_tts
 description: Local Hebrew text-to-speech (BlueTTS, Piper + Phonikud, Kokoro) over the Wyoming protocol
 url: https://github.com/start-life/Home-Assistant/tree/main/hebrew-tts-addon

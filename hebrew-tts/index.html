@@ -5,310 +5,393 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>קול עברי</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%228 8 240 240%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%2314b8a6%22/%3E%3Cstop offset=%221%22 stop-color=%22%230f766e%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x=%228%22 y=%228%22 width=%22240%22 height=%22240%22 rx=%2260%22 fill=%22url(%23g)%22/%3E%3Ctext x=%2294%22 y=%22170%22 text-anchor=%22middle%22 font-family=%22Segoe UI, Arial, sans-serif%22 font-weight=%22700%22 font-size=%22128%22 fill=%22%23fff%22%3E%D7%90%3C/text%3E%3Cg stroke=%22%23fff%22 stroke-width=%2215%22 stroke-linecap=%22round%22 fill=%22none%22%3E%3Cpath d=%22M168 100a40 40 0 0 1 0 56%22/%3E%3Cpath d=%22M192 78a72 72 0 0 1 0 100%22/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22%3E%3Crect x=%2220%22 y=%2228%22 width=%22216%22 height=%22164%22 rx=%2248%22 fill=%22#006a6a%22/%3E%3Cpath d=%22M68 184l-10 52 56-52z%22 fill=%22#006a6a%22 stroke=%22#006a6a%22 stroke-width=%224%22 stroke-linejoin=%22round%22/%3E%3Ctext x=%22128%22 y=%22150%22 text-anchor=%22middle%22 font-family=%22Segoe UI, Arial, sans-serif%22 font-weight=%22700%22 font-size=%22112%22 fill=%22#fff%22%3E%D7%90%3C/text%3E%3C/svg%3E">
 <style>
-  :root {
-    --bg: #f6f7fb; --surface: #ffffff; --surface-2: #f1f3f9; --text: #161a23; --muted: #6b7280;
-    --line: #e6e8ef; --accent: #0d9488; --accent-2: #e6f6f4; --on-accent: #ffffff;
-    --ok: #16a34a; --warn: #d97706; --err: #dc2626;
-    --radius: 16px; --shadow: 0 1px 2px rgba(16,24,40,.04), 0 4px 16px rgba(16,24,40,.05);
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0f1117; --surface: #171a22; --surface-2: #1f232d; --text: #e8eaf0; --muted: #9aa1b2;
-      --line: #2a2f3b; --accent: #2dd4bf; --accent-2: #12302d; --on-accent: #0f1117;
-      --ok: #4ade80; --warn: #fbbf24; --err: #f87171; --shadow: none;
-    }
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; background: var(--bg); color: var(--text);
-         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-  main { max-width: 860px; margin: 0 auto; padding: 28px 16px 120px; }
-  h1 { font-size: 1.6rem; margin: 0; letter-spacing: -.01em; }
-  h2 { font-size: 1.05rem; margin: 0; }
-  .sub { color: var(--muted); margin: 2px 0 0; font-size: .95rem; }
-  button { font: inherit; color: inherit; cursor: pointer; }
-  a { color: var(--accent); }
-  code, pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .85rem; }
-  svg { display: block; }
+/* =====================================================================
+   Material Design 3 for the two add-on pages: color roles, type scale, shape, components.
+   Each page sets its scheme with data-scheme="stt" (violet) or "tts" (teal); light/dark follows the system.
+   ===================================================================== */
+:root, [data-scheme="stt"] {
+  --primary: #6750a4; --on-primary: #fff; --primary-container: #eaddff; --on-primary-container: #21005d;
+  --secondary: #625b71; --secondary-container: #e8def8; --on-secondary-container: #1d192b;
+  --tertiary: #7d5260; --tertiary-container: #ffd8e4; --on-tertiary-container: #31111d;
+  --surface: #fef7ff; --surface-dim: #ded8e1; --c-lowest: #fff; --c-low: #f7f2fa; --c: #f3edf7; --c-high: #ece6f0; --c-highest: #e6e0e9;
+  --on-surface: #1d1b20; --on-surface-variant: #49454f; --outline: #79747e; --outline-variant: #cac4d0;
+  --inverse-surface: #322f35; --inverse-on-surface: #f5eff7; --inverse-primary: #d0bcff;
+  --error: #b3261e; --error-container: #f9dedc; --on-error-container: #410e0b;
+  --ok: #2e7d32; --ok-container: #d7f5d9; --warn-container: #ffe7c2; --on-warn-container: #4a2800;
+}
+[data-scheme="tts"] {
+  --primary: #006a6a; --on-primary: #fff; --primary-container: #9cf1f0; --on-primary-container: #002020;
+  --secondary: #4a6363; --secondary-container: #cce8e7; --on-secondary-container: #051f1f;
+  --tertiary: #4b607c; --tertiary-container: #d3e4ff; --on-tertiary-container: #041c35;
+  --surface: #f4fbfa; --surface-dim: #d5dbdb; --c-lowest: #fff; --c-low: #eef5f4; --c: #e9efee; --c-high: #e3e9e9; --c-highest: #dde4e3;
+  --on-surface: #161d1d; --on-surface-variant: #3f4948; --outline: #6f7979; --outline-variant: #bec9c8;
+  --inverse-surface: #2b3231; --inverse-on-surface: #ecf2f1; --inverse-primary: #80d5d4;
+}
+/* dark roles: the page script sets .dark on <body> (following the system, or forced) */
+body.dark { color-scheme: dark; }
+.dark[data-scheme="stt"] {
+  --primary: #d0bcff; --on-primary: #381e72; --primary-container: #4f378b; --on-primary-container: #eaddff;
+  --secondary: #ccc2dc; --secondary-container: #4a4458; --on-secondary-container: #e8def8;
+  --tertiary: #efb8c8; --tertiary-container: #633b48; --on-tertiary-container: #ffd8e4;
+  --surface: #141218; --surface-dim: #141218; --c-lowest: #0f0d13; --c-low: #1d1b20; --c: #211f26; --c-high: #2b2930; --c-highest: #36343b;
+  --on-surface: #e6e0e9; --on-surface-variant: #cac4d0; --outline: #938f99; --outline-variant: #49454f;
+  --inverse-surface: #e6e0e9; --inverse-on-surface: #322f35; --inverse-primary: #6750a4;
+  --error: #f2b8b5; --error-container: #8c1d18; --on-error-container: #f9dedc;
+  --ok: #81c784; --ok-container: #1e3a20; --warn-container: #4a3200; --on-warn-container: #ffddb0;
+}
+.dark[data-scheme="tts"] {
+  --primary: #80d5d4; --on-primary: #003737; --primary-container: #004f4f; --on-primary-container: #9cf1f0;
+  --secondary: #b0cccb; --secondary-container: #324b4b; --on-secondary-container: #cce8e7;
+  --tertiary: #b3c8e8; --tertiary-container: #33485f; --on-tertiary-container: #d3e4ff;
+  --surface: #0e1515; --surface-dim: #0e1515; --c-lowest: #090f0f; --c-low: #161d1d; --c: #1a2121; --c-high: #252b2b; --c-highest: #2f3636;
+  --on-surface: #dde4e3; --on-surface-variant: #bec9c8; --outline: #889392; --outline-variant: #3f4948;
+  --inverse-surface: #dde4e3; --inverse-on-surface: #2b3231; --inverse-primary: #006a6a;
+  --error: #f2b8b5; --error-container: #8c1d18; --on-error-container: #f9dedc;
+  --ok: #81c784; --ok-container: #1e3a20; --warn-container: #4a3200; --on-warn-container: #ffddb0;
+}
+/* neutral surfaces: plain white and grays, no tint; the add-on colour stays on buttons and selections */
+body[data-scheme] {
+  --surface: #ffffff; --surface-dim: #dadada; --c-lowest: #fff; --c-low: #f7f7f7; --c: #f2f2f2; --c-high: #ececec; --c-highest: #e4e4e4;
+  --on-surface: #1c1c1c; --on-surface-variant: #555; --outline: #7a7a7a; --outline-variant: #d6d6d6;
+  --inverse-surface: #303030; --inverse-on-surface: #f2f2f2;
+}
+body.dark[data-scheme] {
+  --surface: #121212; --surface-dim: #121212; --c-lowest: #0c0c0c; --c-low: #1a1a1a; --c: #1e1e1e; --c-high: #282828; --c-highest: #333;
+  --on-surface: #e6e6e6; --on-surface-variant: #b8b8b8; --outline: #8a8a8a; --outline-variant: #3c3c3c;
+  --inverse-surface: #e6e6e6; --inverse-on-surface: #303030;
+}
 
-  /* header */
-  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-           margin-bottom: 22px; }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .logo { width: 44px; height: 44px; border-radius: 12px; display: grid;
-          place-items: center; flex: none; }
-  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
-          background: var(--surface); border: 1px solid var(--line); font-size: .85rem; color: var(--muted); }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
-  .dot.ok { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent); }
-  .dot.warn { background: var(--warn); animation: pulse 1.2s infinite; }
-  .dot.err { background: var(--err); }
-  @keyframes pulse { 50% { opacity: .35; } }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--surface); color: var(--on-surface);
+       font: 400 14px/20px var(--font); letter-spacing: .015em; }
+:root { --font: Roboto, "Google Sans Text", "Segoe UI", system-ui, Arial, sans-serif; }
+button { font: inherit; color: inherit; cursor: pointer; letter-spacing: inherit; }
+svg { display: block; flex: none; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
 
-  /* cards */
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-          box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
-  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
-  .link-btn { background: none; border: 0; color: var(--accent); padding: 0; font-size: .9rem; }
+/* type scale */
+.headline-s { font-size: 24px; line-height: 32px; font-weight: 400; letter-spacing: 0; }
+.title-l { font-size: 22px; line-height: 28px; font-weight: 400; letter-spacing: 0; }
+.title-m { font-size: 16px; line-height: 24px; font-weight: 500; letter-spacing: .01em; }
+.title-s { font-size: 14px; line-height: 20px; font-weight: 500; }
+.body-l { font-size: 16px; line-height: 24px; }
+.body-m { font-size: 14px; line-height: 20px; }
+.body-s { font-size: 12px; line-height: 16px; }
+.label-l { font-size: 14px; line-height: 20px; font-weight: 500; }
+.label-m { font-size: 12px; line-height: 16px; font-weight: 500; }
+.variant { color: var(--on-surface-variant); }
+.m0 { margin: 0; }
 
-  /* try */
-  textarea { width: 100%; min-height: 96px; resize: vertical; font: inherit; color: var(--text);
-             background: var(--surface-2); border: 1px solid transparent; border-radius: 12px; padding: 12px 14px;
-             outline: none; transition: border-color .15s, background .15s; }
-  textarea:focus { border-color: var(--accent); background: var(--surface); }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 14px; }
-  .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px;
-          font-size: .85rem; color: var(--muted); transition: all .15s; }
-  .chip:hover { color: var(--accent); border-color: var(--accent); }
-  .speak-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .primary { display: inline-flex; align-items: center; gap: 8px; background: var(--accent); color: var(--on-accent);
-             border: 0; border-radius: 12px; padding: 11px 20px; font-weight: 600; transition: filter .15s, transform .05s; }
-  .primary:hover { filter: brightness(1.08); }
-  .primary:active { transform: translateY(1px); }
-  .primary:disabled { opacity: .55; cursor: default; filter: none; }
-  .hint { color: var(--muted); font-size: .85rem; }
-  .spin { width: 16px; height: 16px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%;
-          animation: spin .7s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .result { display: none; margin-top: 16px; padding: 14px; border-radius: 12px; background: var(--surface-2); }
-  .result audio { width: 100%; height: 40px; }
-  .result-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 8px;
-                 font-size: .85rem; color: var(--muted); }
-  .result-meta b { color: var(--text); font-weight: 600; }
-  .dl { display: inline-flex; align-items: center; gap: 6px; margin-inline-start: auto; text-decoration: none;
-        font-weight: 600; }
-  .hist { list-style: none; margin: 12px 0 0; padding: 0; }
-  .hist li { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-top: 1px solid var(--line);
-             font-size: .9rem; }
-  .hist .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .hist .v { color: var(--muted); font-size: .8rem; white-space: nowrap; }
-  .icon-btn { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface);
-              display: grid; place-items: center; flex: none; transition: all .15s; color: var(--text); }
-  .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+/* layout */
+.page { max-width: 880px; margin: 0 auto; padding: 0 16px 140px; }
 
-  /* voices */
-  .group-label { font-size: .8rem; color: var(--muted); font-weight: 600; margin: 4px 0 8px; }
-  .voices { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin-bottom: 14px; }
-  .voice { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 6px;
-           padding: 10px 10px 10px 8px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface);
-           text-align: right; transition: all .15s; }
-  .voice:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
-  .voice.sel { border-color: var(--accent); background: var(--accent-2); }
-  .voice .name { font-weight: 600; }
-  .voice .play { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 0;
-                 background: var(--surface-2); color: var(--text); flex: none; }
-  .voice.sel .play { background: var(--accent); color: var(--on-accent); }
-  .voice .play:hover { color: var(--accent); }
-  .voice.sel .play:hover { color: var(--on-accent); filter: brightness(1.1); }
+/* top app bar */
+.appbar { position: sticky; top: 0; z-index: 6; background: var(--surface); transition: background .2s; }
+.appbar.scrolled { background: var(--c); }
+.appbar-in { max-width: 880px; margin: 0 auto; padding: 16px 16px 12px; display: flex; align-items: center; gap: 16px; }
+.appbar .logo { width: 48px; height: 48px; }
+.appbar .titles { flex: 1; min-width: 0; }
 
-  /* settings */
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; }
-  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
-  .field-top { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-  .field-top label, .field-label { font-weight: 600; font-size: .95rem; }
-  .badge { font-variant-numeric: tabular-nums; font-size: 1rem; font-weight: 700; color: var(--accent);
-           background: var(--accent-2); padding: 1px 10px; border-radius: 999px; min-width: 3.2em; text-align: center; }
-  .scale { display: flex; justify-content: space-between; font-size: .75rem; color: var(--muted); margin-top: 2px; }
-  .scale b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); opacity: .7; }
-  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; }
-  input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--surface-2); }
-  input[type=range]::-moz-range-track { height: 6px; border-radius: 999px; background: var(--surface-2); }
-  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px;
-    border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.25); }
-  input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--accent);
-    border: 3px solid var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,.25); }
-  .seg { display: flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; }
-  .seg button { flex: 1; border: 0; background: transparent; border-radius: 8px; padding: 6px 4px; font-size: .9rem;
-                color: var(--muted); transition: all .15s; white-space: nowrap; }
-  .seg button.on { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
-  .field .hint { margin-top: 6px; }
-  .field.off { opacity: .45; }
+/* assist chip used as status */
+.chip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px 0 12px; border-radius: 8px;
+        border: 1px solid var(--outline-variant); background: transparent; color: var(--on-surface); font: 500 14px/20px var(--font);
+        white-space: nowrap; position: relative; overflow: hidden; }
+.chip.elevated { border-color: transparent; background: var(--c-low); box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 1px 3px 1px rgba(0,0,0,.15); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--outline); }
+.dot.ok { background: var(--ok); } .dot.warn { background: #f9a825; animation: blink 1.2s infinite; } .dot.err { background: var(--error); }
+@keyframes blink { 50% { opacity: .3; } }
 
-  /* engines */
-  .eng { display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
-  .eng:first-child { border-top: 0; padding-top: 0; }
-  .eng .body { flex: 1; min-width: 0; }
-  .eng .title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 600; }
-  .eng .about { color: var(--text); font-size: .9rem; margin: 2px 0; }
-  .eng .meta { color: var(--muted); font-size: .8rem; }
-  .eng .error { color: var(--err); font-size: .85rem; margin-top: 4px; }
-  .eng .actions { display: flex; gap: 6px; flex: none; align-items: center; }
-  .tag { font-size: .75rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--surface-2);
-         color: var(--muted); }
-  .tag.ok { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
-  .tag.warn { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
+/* state layer (hover/press) */
+.sl { position: relative; overflow: hidden; }
+.sl::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity .15s; pointer-events: none; border-radius: inherit; }
+.sl:hover::after { opacity: .08; }
+.sl:active::after { opacity: .12; }
 
-  /* save bar */
-  .savebar { position: fixed; inset-inline: 0; bottom: 0; display: flex; justify-content: center; padding: 12px 16px;
-             pointer-events: none; transform: translateY(120%); transition: transform .2s ease; z-index: 10; }
-  .savebar.show { transform: none; }
-  .savebar-inner { pointer-events: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-                   background: var(--text); color: var(--bg); border-radius: 14px; padding: 10px 12px 10px 18px;
-                   box-shadow: 0 8px 30px rgba(0,0,0,.25); max-width: 820px; width: 100%; }
-  .savebar-inner span { flex: 1; font-size: .92rem; }
-  .savebar .ghost { background: transparent; color: inherit; border: 1px solid color-mix(in srgb, var(--bg) 35%, transparent);
-                    border-radius: 10px; padding: 8px 14px; }
-  .savebar .primary { padding: 8px 16px; }
+/* cards */
+.card { border-radius: 16px; padding: 20px; margin-bottom: 12px; }
+.card.filled { background: var(--c-highest); }
+.card.elevated { background: var(--c-low); box-shadow: 0 1px 2px rgba(0,0,0,.3), 0 1px 3px 1px rgba(0,0,0,.15); }
+.card.outlined { background: var(--surface); border: 1px solid var(--outline-variant); }
+.card.tonal { background: var(--c-low); }
 
-  /* toast */
-  .toast { position: fixed; top: 16px; inset-inline: 0; margin: auto; width: fit-content; max-width: 90%;
-           background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 12px;
-           padding: 10px 16px; font-size: .92rem; display: flex; align-items: center; gap: 8px;
-           opacity: 0; transform: translateY(-10px); transition: all .2s; pointer-events: none; z-index: 20; }
-  .toast.show { opacity: 1; transform: none; }
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 24px; border-radius: 20px;
+       border: 0; font-weight: 500; font-size: 14px; white-space: nowrap; }
+.btn.icon-lead { padding-inline-start: 16px; }
+.btn.filled { background: var(--primary); color: var(--on-primary); }
+.btn.tonal { background: var(--secondary-container); color: var(--on-secondary-container); }
+.btn.outlined { background: transparent; border: 1px solid var(--outline); color: var(--primary); }
+.btn.text { background: transparent; color: var(--primary); padding: 0 12px; }
+.btn.danger { color: var(--error); border-color: var(--outline); }
+.btn:disabled { background: color-mix(in srgb, var(--on-surface) 12%, transparent); color: color-mix(in srgb, var(--on-surface) 38%, transparent); border-color: transparent; cursor: default; }
+.btn.text:disabled, .btn.outlined:disabled { background: transparent; }
+.btn:disabled::after { display: none; }
+.icon-btn { width: 40px; height: 40px; border-radius: 20px; border: 0; background: transparent; color: var(--on-surface-variant);
+            display: grid; place-items: center; }
+.icon-btn.tonal { background: var(--secondary-container); color: var(--on-secondary-container); }
+.icon-btn.filled { background: var(--primary); color: var(--on-primary); }
+.icon-btn:disabled { color: color-mix(in srgb, var(--on-surface) 38%, transparent); cursor: default; }
+.icon-btn:disabled::after { display: none; }
 
-  /* password */
-  .pw-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  input[type=password] { font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid transparent;
-                         border-radius: 10px; padding: 8px 12px; outline: none; min-width: 200px; }
-  input[type=password]:focus { border-color: var(--accent); background: var(--surface); }
-  .ghost-btn { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 7px 14px; font-size: .9rem; }
-  .ghost-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .ghost-btn.danger:hover { border-color: var(--err); color: var(--err); }
-  .ghost-btn.blocked { opacity: .55; }
-  .ghost-btn.blocked:hover { border-color: var(--line); color: inherit; }
-  code.inline { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; direction: ltr; unicode-bidi: isolate; }
-  dialog { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--text); padding: 20px; width: min(360px, 90vw); }
-  dialog::backdrop { background: rgba(0,0,0,.35); }
-  dialog input[type=password] { width: 100%; margin: 10px 0 14px; }
-  dialog .pw-row { justify-content: flex-end; }
+/* FAB (large) */
+.fab-l { width: 96px; height: 96px; border-radius: 28px; border: 0; background: var(--primary-container); color: var(--on-primary-container);
+         display: grid; place-items: center; box-shadow: 0 1px 3px rgba(0,0,0,.3), 0 4px 8px 3px rgba(0,0,0,.15); transition: border-radius .25s, background .2s; }
+.fab-l.live { border-radius: 48px; background: var(--error-container); color: var(--on-error-container); }
+.fab-l:disabled { box-shadow: none; background: color-mix(in srgb, var(--on-surface) 12%, transparent); color: color-mix(in srgb, var(--on-surface) 38%, transparent); cursor: default; }
 
-  /* details */
-  details.card { padding: 0; }
-  details summary { list-style: none; cursor: pointer; padding: 16px 20px; display: flex; align-items: center;
-                    justify-content: space-between; font-weight: 600; }
-  details summary::-webkit-details-marker { display: none; }
-  details summary::after { content: "⌄"; color: var(--muted); transition: transform .15s; font-size: 1.1rem; }
-  details[open] summary::after { transform: rotate(180deg); }
-  .details-body { padding: 0 20px 18px; color: var(--text); }
-  .details-body ol { padding-inline-start: 20px; margin: 0 0 12px; }
-  .details-body li { margin-bottom: 6px; }
-  pre { direction: ltr; text-align: left; background: var(--surface-2); border-radius: 10px; padding: 12px 14px;
-        overflow-x: auto; margin: 8px 0; }
-  code.inline { background: var(--surface-2); padding: 1px 6px; border-radius: 6px; direction: ltr; unicode-bidi: isolate; }
-  .about { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; font-size: .9rem; }
-  .about dt { color: var(--muted); }
-  .about dd { margin: 0; direction: ltr; text-align: right; unicode-bidi: isolate; }
-  footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 24px; }
+/* tabs (primary) */
+.tabs { display: flex; border-bottom: 1px solid var(--outline-variant); overflow-x: auto; margin: 8px 0 16px; position: sticky; top: 76px;
+        background: var(--surface); z-index: 5; }
+.tab { flex: 1; min-width: 96px; height: 48px; border: 0; background: transparent; color: var(--on-surface-variant); font-weight: 500;
+       display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+.tab span { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 100%; }
+.tab.on { color: var(--primary); }
+.tab.on span::before { content: ""; position: absolute; inset-inline: 2px; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--primary); }
+.pane { display: none; } .pane.on { display: block; animation: fade .2s ease; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* lists */
+.list { margin: 0; padding: 0; list-style: none; }
+.li { display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 8px 0; }
+.li + .li { border-top: 1px solid var(--outline-variant); }
+.li .lead { width: 40px; height: 40px; border-radius: 20px; background: var(--primary-container); color: var(--on-primary-container);
+            display: grid; place-items: center; flex: none; }
+.li .main { flex: 1; min-width: 0; }
+.li .head { font-size: 16px; line-height: 24px; }
+.li .sup { color: var(--on-surface-variant); font-size: 14px; line-height: 20px; }
+.li .trail { color: var(--on-surface-variant); font-size: 11px; line-height: 16px; font-weight: 500; white-space: nowrap; }
+
+/* filter / input chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fchip { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--outline-variant);
+         background: transparent; color: var(--on-surface-variant); font-weight: 500; }
+.fchip.on { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; padding-inline-start: 8px; }
+.ichip { display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 4px 0 12px; border-radius: 8px;
+         border: 1px solid var(--outline-variant); font-weight: 500; color: var(--on-surface-variant); background: var(--surface); }
+.ichip.bad { border-color: var(--error); color: var(--error); }
+.ichip button { width: 24px; height: 24px; border-radius: 12px; border: 0; background: transparent; display: grid; place-items: center; color: inherit; }
+
+/* segmented buttons */
+.seg { display: inline-flex; border: 1px solid var(--outline); border-radius: 20px; overflow: hidden; height: 40px; }
+.seg button { border: 0; background: transparent; padding: 0 16px; display: inline-flex; align-items: center; gap: 8px; font-weight: 500;
+              color: var(--on-surface); min-width: 56px; justify-content: center; }
+.seg button + button { border-inline-start: 1px solid var(--outline); }
+.seg button.on { background: var(--secondary-container); color: var(--on-secondary-container); }
+.seg button .ck { display: none; } .seg button.on .ck { display: block; }
+
+/* switch */
+.switch { position: relative; width: 52px; height: 32px; flex: none; display: inline-block; }
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.switch .track { position: absolute; inset: 0; border-radius: 16px; background: var(--c-highest); border: 2px solid var(--outline); transition: .2s; cursor: pointer; }
+.switch .handle { position: absolute; top: 50%; inset-inline-start: 8px; width: 16px; height: 16px; border-radius: 50%; background: var(--outline);
+                  transform: translateY(-50%); transition: .2s; display: grid; place-items: center; color: var(--on-primary-container); }
+.switch .handle svg { opacity: 0; }
+.switch input:checked + .track { background: var(--primary); border-color: var(--primary); }
+.switch input:checked + .track .handle { width: 24px; height: 24px; inset-inline-start: 24px; background: var(--on-primary); color: var(--on-primary-container); }
+.switch input:checked + .track .handle svg { opacity: 1; }
+
+/* slider */
+.slider { width: 100%; -webkit-appearance: none; appearance: none; height: 44px; background: transparent; cursor: pointer; --p: 50%; }
+.slider::-webkit-slider-runnable-track { height: 16px; border-radius: 8px;
+  background: linear-gradient(to left, var(--primary) 0 var(--p), var(--secondary-container) var(--p) 100%); }
+.slider::-webkit-slider-thumb { -webkit-appearance: none; width: 4px; height: 44px; margin-top: -14px; border-radius: 2px; background: var(--primary);
+  box-shadow: 0 0 0 6px var(--surface); }
+.slider::-moz-range-track { height: 16px; border-radius: 8px; background: var(--secondary-container); }
+.slider::-moz-range-progress { height: 16px; border-radius: 8px; background: var(--primary); }
+.slider::-moz-range-thumb { width: 4px; height: 44px; border-radius: 2px; background: var(--primary); border: 0; }
+
+/* text fields (filled) */
+.field { position: relative; background: var(--c-highest); border-radius: 4px 4px 0 0; border-bottom: 1px solid var(--on-surface-variant); }
+.field:focus-within { border-bottom: 2px solid var(--primary); }
+.field label { position: absolute; top: 8px; inset-inline-start: 16px; font-size: 12px; line-height: 16px; color: var(--on-surface-variant); }
+.field:focus-within label { color: var(--primary); }
+.field textarea, .field input { width: 100%; border: 0; outline: none; background: transparent; color: var(--on-surface);
+                                font: 400 16px/24px var(--font); padding: 28px 16px 8px; resize: vertical; }
+.field textarea { min-height: 112px; }
+.supporting { display: flex; justify-content: space-between; gap: 12px; padding: 4px 16px 0; font-size: 12px; line-height: 16px; color: var(--on-surface-variant); }
+.outlined-field { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; border: 1px solid var(--outline); border-radius: 4px; padding: 8px 12px; min-height: 56px; }
+.outlined-field:focus-within { border: 2px solid var(--primary); padding: 7px 11px; }
+.outlined-field input { flex: 1; min-width: 140px; border: 0; outline: none; background: transparent; color: var(--on-surface); font: 400 16px/24px var(--font); }
+
+/* progress */
+.progress { height: 4px; border-radius: 2px; background: var(--secondary-container); overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--primary); border-radius: 2px; }
+.ring { width: 24px; height: 24px; border-radius: 50%; border: 4px solid var(--secondary-container); border-top-color: var(--primary); animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* banners */
+.banner { display: flex; gap: 12px; align-items: flex-start; border-radius: 12px; padding: 12px 16px; margin-top: 12px; }
+.banner.info { background: var(--c-high); color: var(--on-surface-variant); }
+.banner.warn { background: var(--warn-container); color: var(--on-warn-container); }
+
+/* dialog */
+dialog { border: 0; border-radius: 28px; padding: 0; width: min(420px, 92vw); background: var(--c-high); color: var(--on-surface);
+         box-shadow: 0 4px 4px rgba(0,0,0,.3), 0 8px 12px 6px rgba(0,0,0,.15); }
+dialog::backdrop { background: rgba(0,0,0,.32); }
+.dlg-h { padding: 24px 24px 16px; }
+.dlg-b { max-height: 52vh; overflow-y: auto; padding: 0 8px; }
+.dlg-f { display: flex; justify-content: flex-end; gap: 8px; padding: 16px 24px 24px; }
+.search { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 16px; border-radius: 28px; background: var(--c-highest); margin-top: 16px; color: var(--on-surface-variant); }
+.search input { flex: 1; border: 0; outline: none; background: transparent; color: var(--on-surface); font: 400 16px/24px var(--font); }
+.opt { width: 100%; display: flex; align-items: center; gap: 16px; border: 0; background: transparent; border-radius: 28px; min-height: 56px; padding: 0 16px; text-align: start; }
+.opt .main { flex: 1; } .opt .head { font-size: 16px; line-height: 24px; } .opt .sup { font-size: 12px; color: var(--on-surface-variant); }
+.cbox { width: 18px; height: 18px; border-radius: 2px; border: 2px solid var(--on-surface-variant); display: grid; place-items: center; flex: none; }
+.opt.on .cbox { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+
+/* floating toolbar (save) and snackbar */
+.toolbar { position: fixed; inset-inline: 0; bottom: 24px; display: flex; justify-content: center; pointer-events: none; z-index: 10;
+           transform: translateY(180%); transition: transform .3s cubic-bezier(.2,0,0,1); padding: 0 16px; }
+.toolbar.show { transform: none; }
+.toolbar-in { pointer-events: auto; display: flex; align-items: center; gap: 8px; background: var(--c-high); color: var(--on-surface);
+              border-radius: 28px; padding: 8px 8px 8px 8px; padding-inline-start: 24px; max-width: 600px; width: 100%;
+              box-shadow: 0 2px 6px 2px rgba(0,0,0,.15), 0 1px 2px rgba(0,0,0,.3); }
+.toolbar-in span { flex: 1; }
+.snackbar { position: fixed; bottom: 24px; inset-inline-start: 50%; transform: translate(50%, 140%); background: var(--inverse-surface);
+            color: var(--inverse-on-surface); border-radius: 4px; padding: 14px 16px; min-width: 280px; max-width: 90vw; z-index: 20;
+            box-shadow: 0 2px 6px 2px rgba(0,0,0,.15); transition: transform .25s cubic-bezier(.2,0,0,1), visibility .25s; visibility: hidden; }
+.snackbar.show { transform: translate(50%, 0); bottom: 96px; visibility: visible; }
+
+footer { text-align: center; color: var(--on-surface-variant); font-size: 12px; margin-top: 32px; line-height: 20px; }
+a { color: var(--primary); }
+[hidden] { display: none !important; }
+  .compose { margin-top: 16px; padding: 20px; }
+  .examples { margin: 14px 0 16px; }
+  .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .player { display: none; margin-top: 18px; background: var(--surface); border-radius: 16px; padding: 12px 16px; }
+  .player-row { display: flex; align-items: center; gap: 12px; }
+  .player .progress { flex: 1; height: 6px; border-radius: 3px; cursor: pointer; }
+  .player .time { font-variant-numeric: tabular-nums; color: var(--on-surface-variant); font-size: 12px; min-width: 76px; text-align: center; direction: ltr; }
+  .player .chips { margin-top: 10px; }
+  .player .chip { height: 28px; font-size: 12px; padding: 0 10px; }
+  .hist { margin-top: 8px; }
+  .hist .li { min-height: 48px; padding: 4px 0; gap: 8px; }
+  .hist .head { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hist a { color: var(--primary); font-size: 12px; font-weight: 500; text-decoration: none; }
+  .group { margin: 4px 0 10px; color: var(--on-surface-variant); }
+  .voices { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 20px; }
+  .voice { display: flex; align-items: center; gap: 10px; padding: 8px 6px 8px 8px; border-radius: 16px; border: 1px solid var(--outline-variant);
+           background: var(--surface); text-align: start; cursor: pointer; }
+  .voice:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .voice.on { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; }
+  .avatar { width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; font-weight: 500; font-size: 16px; flex: none;
+            background: var(--secondary-container); color: var(--on-secondary-container); }
+  .voice.on .avatar { background: var(--primary); color: var(--on-primary); }
+  .voice .nm { flex: 1; min-width: 0; }
+  .voice .icon-btn { width: 36px; height: 36px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 32px; }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+  .off { opacity: .38; pointer-events: none; }
+  .sl-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .val { font-variant-numeric: tabular-nums; color: var(--primary); font-weight: 500; }
+  .scale { display: flex; justify-content: space-between; color: var(--on-surface-variant); font-size: 12px; margin-top: -4px; }
+  .engine { border-radius: 16px; padding: 16px; background: var(--c-low); display: flex; gap: 16px; align-items: flex-start; }
+  .engine + .engine { margin-top: 12px; }
+  .engine .main { flex: 1; min-width: 0; }
+  .engine .chips { margin: 8px 0 4px; }
+  .engine .chip { height: 28px; font-size: 12px; padding: 0 10px; }
+  .engine .chip.ok { background: var(--ok-container); border-color: transparent; }
+  .engine .chip.warn { background: var(--warn-container); color: var(--on-warn-container); border-color: transparent; }
+  .engine .btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .engine .err { color: var(--error); margin-top: 6px; }
+  .sec + .sec { margin-top: 28px; }
+  .li .head[dir=auto] { text-align: right; }
+  .about { display: grid; grid-template-columns: auto 1fr; gap: 8px 24px; margin: 0; }
+  .about dt { color: var(--on-surface-variant); } .about dd { margin: 0; text-align: right; }
+  .pw { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .pw .outlined-field { flex: 1; min-width: 220px; min-height: 48px; padding: 4px 12px; }
+  .pw .outlined-field:focus-within { padding: 3px 11px; }
+  .steps { margin: 0; padding-inline-start: 20px; } .steps li + li { margin-top: 6px; }
+  code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13px; background: var(--c-high); border-radius: 4px; padding: 1px 5px; }
+  pre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13px; background: var(--c-high); border-radius: 12px; padding: 12px 16px;
+        direction: ltr; text-align: left; overflow-x: auto; margin: 8px 0 0; }
+  #pwDialog .dlg-b { padding: 0 24px; }
+  #pwDialog .outlined-field { min-height: 48px; margin-top: 12px; }
 </style>
 </head>
-<body>
-<main>
-  <header>
-    <div class="brand">
-      <div class="logo" aria-hidden="true">
-        <svg width="44" height="44" viewBox="8 8 240 240"><defs><linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#14b8a6"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs>
-          <rect x="8" y="8" width="240" height="240" rx="60" fill="url(#logoGrad)"/>
-          <text x="94" y="170" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="128" fill="#fff">א</text><g stroke="#fff" stroke-width="15" stroke-linecap="round" fill="none"><path d="M168 100a40 40 0 0 1 0 56"/><path d="M192 78a72 72 0 0 1 0 100"/></g></svg>
-      </div>
-      <div>
-        <h1>קול עברי</h1>
-        <p class="sub">הקראה בעברית ל-Home Assistant</p>
-      </div>
-    </div>
-    <div class="pill" id="status"><span class="dot"></span><span>מתחבר…</span></div>
-  </header>
+<body data-scheme="tts">
+<header class="appbar"><div class="appbar-in">
+  <svg class="logo" id="logo" viewBox="0 0 256 256" aria-hidden="true"><rect x="20" y="28" width="216" height="164" rx="48" fill="#006a6a"/><path d="M68 184l-10 52 56-52z" fill="#006a6a" stroke="#006a6a" stroke-width="4" stroke-linejoin="round"/><text x="128" y="150" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-weight="700" font-size="112" fill="#fff">א</text></svg>
+  <div class="titles"><h1 class="title-l m0">קול עברי</h1><div class="body-m variant">הקראה בעברית ל-Home Assistant · על המעבד, בלי ענן</div></div>
+  <span class="chip elevated" id="status"><span class="dot"></span><span>מתחבר…</span></span>
+</div></header>
 
-  <!-- Try -->
-  <section class="card">
-    <div class="card-head"><h2>נסו משפט</h2><span class="hint">Ctrl+Enter להקראה</span></div>
-    <textarea id="text" maxlength="3000" aria-label="טקסט להקראה">הדוד דולק כבר שעה וחצי, לכבות אותו?</textarea>
-    <div class="chips" id="examples"></div>
-    <div class="speak-row">
-      <button class="primary" id="speak">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>
-        <span>הקרא</span>
-      </button>
-      <span class="hint" id="speakHint">בקול ובהגדרות שלמטה, גם לפני שמירה</span>
+<main class="page">
+  <section class="card tonal compose">
+    <div class="field"><label for="text">טקסט להקראה</label><textarea id="text" maxlength="3000" dir="auto">הדוד דולק כבר שעה וחצי, לכבות אותו?</textarea></div>
+    <div class="supporting"><span>Ctrl+Enter להקראה</span><span id="count"></span></div>
+    <div class="chips examples" id="examples"></div>
+    <div class="actions">
+      <button class="btn filled icon-lead sl" id="speak"></button>
+      <span class="body-m variant">בקול ובהגדרות שבלשוניות, גם לפני שמירה</span>
     </div>
-    <div class="result" id="result">
-      <audio id="audio" controls></audio>
-      <div class="result-meta">
-        <span id="metaVoice"></span><span id="metaTime"></span>
-        <a class="dl" id="download" download>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-          הורד WAV</a>
+    <div class="player" id="player">
+      <audio id="audio" preload="auto"></audio>
+      <div class="player-row">
+        <button class="icon-btn filled sl" id="pp" aria-label="נגן או עצור"></button>
+        <div class="progress" id="seek"><i id="prog" style="width:0"></i></div>
+        <span class="time" id="time">0:00 / 0:00</span>
+        <a class="icon-btn sl" id="download" title="הורד WAV" aria-label="הורד WAV" download></a>
       </div>
-      <ul class="hist" id="hist"></ul>
+      <div class="chips" id="pmeta"></div>
+      <ul class="list hist" id="hist"></ul>
     </div>
   </section>
 
-  <!-- Voice -->
-  <section class="card">
-    <div class="card-head"><h2>קול</h2><span class="hint">▶ משמיע דוגמה</span></div>
+  <nav class="tabs" id="tabs">
+    <button class="tab sl on" data-p="voice"><span>קול</span></button>
+    <button class="tab sl" data-p="set"><span>הגדרות הקראה</span></button>
+    <button class="tab sl" data-p="eng"><span>מנועים</span></button>
+    <button class="tab sl" data-p="adv"><span>מתקדם</span></button>
+  </nav>
+
+  <section class="pane on card outlined" id="p-voice">
     <div id="voices"></div>
-    <p class="hint" style="margin:0">הקול הזה משמש כשב-Home Assistant נבחר "ברירת מחדל (מדף ההגדרות)".</p>
+    <div class="banner info body-m" style="margin-top:0"><span class="ic-info"></span><div>הקול הזה משמש כשב-Home Assistant נבחר "ברירת מחדל (מדף ההגדרות)". ▶ משמיע דוגמה.</div></div>
   </section>
 
-  <!-- Settings -->
-  <section class="card">
-    <div class="card-head"><h2>הגדרות הקראה</h2><button class="link-btn" id="factory">ערכי ההתקנה</button></div>
-    <div class="grid">
-      <div class="field">
-        <div class="field-top"><label for="speed">מהירות</label><span class="badge" id="speedV"></span></div>
-        <input type="range" id="speed" min="0.5" max="1.5" step="0.05">
-        <div class="scale"><span>איטי <b>×0.5</b></span><span>טבעי <b>×1.0</b></span><span>מהיר <b>×1.5</b></span></div>
-      </div>
-      <div class="field" id="stepsField">
-        <div class="field-top"><span class="field-label">צעדים</span><span class="badge" id="stepsV"></span></div>
-        <div class="seg" id="steps"></div>
-        <div class="hint">יותר צעדים: צליל נקי יותר, עיבוד ארוך יותר. 16 מומלץ. רק ב-BlueTTS.</div>
-      </div>
-      <div class="field">
-        <div class="field-top"><label for="pause">הפסקה בין משפטים</label><span class="badge" id="pauseV"></span></div>
-        <input type="range" id="pause" min="0" max="1" step="0.05">
-        <div class="scale"><span>בלי <b>0</b></span><span><b>0.5 שנ'</b></span><span>ארוכה <b>1 שנ'</b></span></div>
-      </div>
-      <div class="field">
-        <div class="field-top"><label for="volume">עוצמה</label><span class="badge" id="volumeV"></span></div>
-        <input type="range" id="volume" min="0.5" max="1.5" step="0.05">
-        <div class="scale"><span>שקט <b>50%</b></span><span>רגיל <b>100%</b></span><span>חזק <b>150%</b></span></div>
-      </div>
-      <div class="field" id="precisionField">
-        <div class="field-top"><span class="field-label">דיוק המודל</span></div>
-        <div class="seg" id="precision">
-          <button data-v="int8">int8 · חסכוני</button>
-          <button data-v="fp32">fp32 · מלא</button>
-        </div>
-        <div class="hint">נשמעים כמעט אותו דבר. int8 מהיר בערך פי 1.5. החלפה טוענת את המודל מחדש (כ-10 שניות), אחרי שמירה. רק ב-BlueTTS.</div>
-      </div>
+  <section class="pane card outlined" id="p-set">
+    <div class="row">
+      <div><div class="sl-head"><label class="title-s" for="speed">מהירות</label><span class="val" id="speedV"></span></div>
+        <input type="range" class="slider" id="speed" min="0.5" max="1.5" step="0.05"><div class="scale"><span>איטי ×0.5</span><span>טבעי ×1.0</span><span>מהיר ×1.5</span></div></div>
+      <div><div class="sl-head"><label class="title-s" for="pause">הפסקה בין משפטים</label><span class="val" id="pauseV"></span></div>
+        <input type="range" class="slider" id="pause" min="0" max="1" step="0.05"><div class="scale"><span>בלי</span><span>0.5 שנ'</span><span>ארוכה, 1 שנ'</span></div></div>
+      <div><div class="sl-head"><label class="title-s" for="volume">עוצמה</label><span class="val" id="volumeV"></span></div>
+        <input type="range" class="slider" id="volume" min="0.5" max="1.5" step="0.05"><div class="scale"><span>שקט 50%</span><span>רגיל 100%</span><span>חזק 150%</span></div></div>
+      <div style="align-self:end; text-align:end"><button class="btn text sl" id="factory">ערכי ההתקנה</button></div>
+      <div id="stepsField"><div class="title-s" style="margin-bottom:10px">צעדים <span class="body-s variant">· רק ב-BlueTTS</span></div><div class="seg" id="steps"></div>
+        <div class="body-s variant" style="margin-top:8px">יותר צעדים: צליל נקי יותר, עיבוד ארוך יותר. 16 מומלץ.</div></div>
+      <div id="precisionField"><div class="title-s" style="margin-bottom:10px">דיוק המודל <span class="body-s variant">· רק ב-BlueTTS</span></div><div class="seg" id="precision"></div>
+        <div class="body-s variant" style="margin-top:8px">נשמעים כמעט אותו דבר. int8 מהיר בערך פי 1.5. החלפה טוענת את המודל מחדש (כ-10 שניות), אחרי שמירה.</div></div>
     </div>
   </section>
 
-  <section class="card">
-    <div class="card-head"><h2>מנועי הקראה</h2><span class="hint" id="engHint"></span></div>
+  <section class="pane card outlined" id="p-eng">
     <div id="engines"></div>
-    <p class="hint" style="margin:12px 0 0">כמה מנועים יכולים להיות פעילים יחד, וכל אחד נטען לזיכרון רק כשמשתמשים בקול שלו.
+    <div class="banner info body-m"><span class="ic-info"></span><div>כמה מנועים יכולים להיות פעילים יחד, וכל אחד נטען לזיכרון רק כשמשתמשים בקול שלו.
       מנוע כבוי שומר את הקבצים, כך שהפעלה מחדש לא מורידה אותו שוב. מוחקים רק מנוע כבוי.
-      אחרי שינוי, כדי ש-Home Assistant יראה את רשימת הקולות החדשה: מכשירים ושירותים ← Wyoming Protocol ← ⋮ ← <b>טעינה מחדש</b>.</p>
+      אחרי שינוי: מכשירים ושירותים ← Wyoming Protocol ← ⋮ ← <b>טעינה מחדש</b>, כדי ש-Home Assistant יראה את רשימת הקולות.</div></div>
   </section>
 
-  <section class="card">
-    <div class="card-head"><h2>סיסמה לשינויים</h2></div>
-    <p class="hint" style="margin:0 0 10px" id="pwState"></p>
-    <div class="pw-row">
-      <input type="password" id="pwNew" placeholder="סיסמה חדשה" autocomplete="new-password">
-      <button class="ghost-btn" id="pwSet">הגדר סיסמה</button>
-      <button class="ghost-btn danger" id="pwOff">בטל סיסמה</button>
-      <button class="ghost-btn" id="pwLock">נעל</button>
+  <section class="pane card outlined" id="p-adv">
+    <div class="sec">
+      <div class="title-m">סיסמה לשינויים</div>
+      <div class="body-m variant" style="margin-bottom:12px" id="pwState"></div>
+      <div class="pw"><div class="outlined-field"><input type="password" id="pwNew" placeholder="סיסמה חדשה (4 תווים לפחות)" autocomplete="new-password" aria-label="סיסמה חדשה"></div>
+        <button class="btn tonal sl" id="pwSet">הגדר סיסמה</button><button class="btn text danger sl" id="pwOff">בטל סיסמה</button><button class="btn text sl" id="pwLock">נעל</button></div>
+      <div class="body-s variant" style="margin-top:10px" id="pwForgot">שכחתם את הסיסמה? במעטפת של Proxmox: <code class="ltr">pct exec &lt;CTID&gt; -- rm /var/lib/hebrew-tts/web.json</code>
+        ואז לרענן את הדף. הסיסמה נמחקת, וההגדרות נשארות.</div>
     </div>
-    <p class="hint" style="margin:10px 0 0">שכחתם את הסיסמה? במעטפת של Proxmox:
-      <code class="inline">pct exec &lt;מספר הקונטיינר&gt; -- rm /var/lib/hebrew-tts/web.json</code>
-      ואז לרענן את הדף. הסיסמה נמחקת, וההגדרות נשארות.</p>
-  </section>
-
-  <details class="card">
-    <summary>חיבור ל-Home Assistant</summary>
-    <div class="details-body">
-      <ol>
-        <li>הגדרות ← מכשירים ושירותים ← הוספת שילוב ← <b>Wyoming Protocol</b>.
-            כתובת <code class="inline" id="host"></code>, פורט <code class="inline" id="port"></code>.</li>
+    <div class="sec">
+      <div class="title-m" style="margin-bottom:8px">חיבור ל-Home Assistant</div>
+      <ol class="steps body-m">
+        <li>הגדרות ← מכשירים ושירותים ← הוספת שילוב ← <b>Wyoming Protocol</b>. כתובת <code class="ltr" id="host"></code>, פורט <code class="ltr" id="port"></code>.</li>
         <li>הגדרות ← עוזרים קוליים ← העוזר ← המרת טקסט לדיבור: <b>hebrew-tts</b>, שפה עברית.</li>
         <li>קול: <b>ברירת מחדל (מדף ההגדרות)</b>, כדי שהקול ייקבע כאן. או קול מסוים, כדי לקבע אותו לעוזר הזה.</li>
       </ol>
-      <div class="hint">שינוי להודעה אחת מאוטומציה, דרך השדה speaker (אפשר speed, steps, pause, volume):</div>
+      <div class="body-s variant" style="margin-top:12px">שינוי להודעה אחת מאוטומציה, דרך השדה speaker (אפשר speed, steps, pause, volume):</div>
 <pre>action: tts.speak
 target:
   entity_id: tts.hebrew_tts
@@ -319,40 +402,77 @@ data:
     voice: noa
     speaker: "speed=1.3,steps=8"</pre>
     </div>
-  </details>
+    <div class="sec"><div class="title-m" style="margin-bottom:12px">מידע</div><dl class="about body-m" id="about"></dl></div>
+  </section>
 
-  <details class="card">
-    <summary>מידע</summary>
-    <div class="details-body"><dl class="about" id="about"></dl></div>
-  </details>
-
-  <footer>המנועים: <a href="https://github.com/maxmelichov/BlueTTS" target="_blank" rel="noopener">BlueTTS</a> (MIT) ·
-    <a href="https://github.com/thewh1teagle/phonikud" target="_blank" rel="noopener">Phonikud</a> ·
-    <a href="https://huggingface.co/thewh1teagle/kokoro-hebrew-nc" target="_blank" rel="noopener">Kokoro</a> ·
-    <a href="https://github.com/start-life/Home-Assistant" target="_blank" rel="noopener">start-life/Home-Assistant</a></footer>
+  <footer>המנועים: <bdi><a href="https://github.com/maxmelichov/BlueTTS" target="_blank" rel="noopener">BlueTTS</a> (MIT)</bdi> ·
+    <bdi><a href="https://github.com/thewh1teagle/phonikud" target="_blank" rel="noopener">Phonikud</a></bdi> ·
+    <bdi><a href="https://huggingface.co/thewh1teagle/kokoro-hebrew-nc" target="_blank" rel="noopener">Kokoro</a></bdi> ·
+    <bdi><a href="https://github.com/start-life/Home-Assistant" target="_blank" rel="noopener">start-life/Home-Assistant</a></bdi></footer>
 </main>
 
-<div class="savebar" id="savebar">
-  <div class="savebar-inner">
-    <span>יש שינויים שלא נשמרו. הם כבר פעילים בניסוי.</span>
-    <button class="ghost" id="revert">בטל</button>
-    <button class="primary" id="save">שמור כברירת מחדל</button>
-  </div>
-</div>
 <dialog id="pwDialog">
   <form method="dialog">
-    <b>נדרשת סיסמה</b>
-    <div class="hint" id="pwDlgMsg">השינוי הזה מוגן בסיסמה.</div>
-    <input type="password" id="pwInput" autocomplete="current-password" placeholder="סיסמה">
-    <div class="pw-row"><button class="ghost-btn" value="cancel">ביטול</button><button class="primary" value="ok">אישור</button></div>
+    <div class="dlg-h"><div class="headline-s">נדרשת סיסמה</div></div>
+    <div class="dlg-b"><div class="body-m variant" id="pwDlgMsg">השינוי הזה מוגן בסיסמה.</div>
+      <div class="outlined-field"><input type="password" id="pwInput" autocomplete="current-password" placeholder="סיסמה" aria-label="סיסמה"></div></div>
+    <div class="dlg-f"><button class="btn text sl" value="cancel">ביטול</button><button class="btn filled sl" value="ok">אישור</button></div>
   </form>
 </dialog>
-<div class="toast" id="toast"><span class="dot"></span><span id="toastText"></span></div>
+<div class="toolbar" id="toolbar"><div class="toolbar-in"><span class="body-m">יש שינויים שלא נשמרו. הם כבר פעילים בניסוי.</span>
+  <button class="btn text sl" id="revert">בטל</button><button class="btn filled sl" id="save">שמור כברירת מחדל</button></div></div>
+<div class="snackbar body-m" id="snackbar" role="status"></div>
 
 <script>
 "use strict";
-const $ = (id) => document.getElementById(id);
-const PLAY = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l12-7.5z"/></svg>';
+// Material icons (24px paths), so the pages need no icon font from the internet.
+const ICONS = {
+  mic: "M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z",
+  stop: "M6 6h12v12H6z",
+  check: "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
+  close: "M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+  add: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+  del: "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z",
+  play: "M8 5v14l11-7z",
+  pause: "M6 19h4V5H6v14zm8-14v14h4V5h-4z",
+  upload: "M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z",
+  download: "M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z",
+  translate: "M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z",
+  history: "M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z",
+  tune: "M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z",
+  info: "M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z",
+  warn: "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z",
+  eq: "M7 18h2V6H7v12zm4 4h2V2h-2v20zm-8-8h2v-4H3v4zm12 4h2V6h-2v12zm4-8v4h2v-4h-2z",
+  search: "M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
+  lock: "M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z",
+  memory: "M15 9H9v6h6V9zm-2 4h-2v-2h2v2zm8-2V9h-2V7c0-1.1-.9-2-2-2h-2V3h-2v2h-2V3H9v2H7c-1.1 0-2 .9-2 2v2H3v2h2v2H3v2h2v2c0 1.1.9 2 2 2h2v2h2v-2h2v2h2v-2h2c1.1 0 2-.9 2-2v-2h2v-2h-2v-2h2zm-4 6H7V7h10v10z",
+  bolt: "M11 21h-1l1-7H7.5c-.58 0-.57-.32-.38-.66.19-.34.05-.08.07-.12C8.48 10.94 10.42 7.54 13 3h1l-1 7h3.5c.49 0 .56.33.47.51l-.07.15C12.96 17.55 11 21 11 21z",
+  voice: "M9 13c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0-6c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm0 8c-2.67 0-8 1.34-8 4v3h16v-3c0-2.66-5.33-4-8-4zm6 5H3v-.99C3.2 18.29 6.3 17 9 17s5.8 1.29 6 2v1zM15.08 7.05c.84 1.18.84 2.71 0 3.89l1.68 1.69c2.02-2.02 2.02-5.07 0-7.27l-1.68 1.69zM20.42 2l-1.63 1.63c2.77 3.02 2.77 7.56 0 10.74L20.42 16c3.9-3.89 3.91-9.95 0-14z",
+  volume: "M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z",
+  auto: "M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z",
+  pin: "M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z",
+  langs: "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.9-4.33-3.56zm2.95-8H5.08c.96-1.66 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z",
+  text: "M2.5 4v3h5v12h3V7h5V4h-13zm19 5h-9v3h3v7h3v-7h3V9z",
+  speed: "M20.38 8.57l-1.23 1.85a8 8 0 0 1-.22 7.58H5.07A8 8 0 0 1 15.58 6.85l1.85-1.23A10 10 0 0 0 3.35 19a2 2 0 0 0 1.72 1h13.85a2 2 0 0 0 1.74-1 10 10 0 0 0-.27-10.44zm-9.79 6.84a2 2 0 0 0 2.83 0l5.66-8.49-8.49 5.66a2 2 0 0 0 0 2.83z",
+};
+const icon = (n, s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="${ICONS[n]}"/></svg>`;
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// ---- light / dark: follows the system (?theme=light or dark forces one) ----
+let themePref = new URLSearchParams(location.search).get("theme") || "auto";
+const mq = matchMedia("(prefers-color-scheme: dark)");
+function applyTheme() { document.body.classList.toggle("dark", themePref === "dark" || (themePref === "auto" && mq.matches)); }
+mq.addEventListener("change", applyTheme);
+
+function snackbar(msg, ms = Math.max(3200, String(msg).length * 70)) {  // long messages stay longer
+  const s = $("snackbar"); s.textContent = msg; s.classList.add("show");
+  clearTimeout(snackbar.h); snackbar.h = setTimeout(() => s.classList.remove("show"), ms);
+}
+
+// the top app bar gets a tonal background once the page scrolls under it (M3)
+addEventListener("scroll", () => document.querySelector(".appbar")?.classList.toggle("scrolled", scrollY > 4), { passive: true });
 const EXAMPLES = [
   ["פקודה", "הדלקתי את האור בחדר."],
   ["שאלה", "הדוד דולק כבר שעה וחצי, לכבות אותו?"],
@@ -361,191 +481,138 @@ const EXAMPLES = [
   ["עם אנגלית", "את כל זה אפשר לשנות באפליקציה של Home Assistant, תחת אוטומציות."],
 ];
 const KEYS = ["voice", "speed", "steps", "precision", "pause", "volume"];
+const SLIDERS = ["speed", "pause", "volume"];
 let state = null, saved = null, cur = null, history = [], pollTimer = null, restarting = false, busy = false;
 let password = sessionStorage.getItem("ttsPw") || "", leaving = false, voicesSig = "", prevJobs = {};
-
-const fmt = (n) => String(Math.round(n * 100) / 100);
-const voiceName = (id) => (state.voices.find(v => v.id === id) || {}).name || id;
-const engineOf = (id) => (state.voices.find(v => v.id === id) || {}).engine || "blue";
-const engineName = (id) => (state.engines.find(e => e.id === id) || {}).name || id;
+const fmt = n => String(Math.round(n * 100) / 100);
+const voiceOf = id => state.voices.find(v => v.id === id) || {};
+const engineOf = id => voiceOf(id).engine || "blue";
+const engineName = id => (state.engines.find(e => e.id === id) || {}).name || id;
 const dirty = () => saved && cur && KEYS.some(k => cur[k] !== saved[k]);
-
-let toastTimer;
-function toast(text, kind = "ok") {
-  $("toastText").textContent = text;
-  $("toast").querySelector(".dot").className = "dot " + kind;
-  $("toast").classList.add("show");
-  clearTimeout(toastTimer);
-  // long messages stay longer, so there is time to read them
-  toastTimer = setTimeout(() => $("toast").classList.remove("show"), Math.max(3500, text.length * 70));
-}
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
 /* ---------- render ---------- */
 function renderVoices() {
-  const box = $("voices"); box.innerHTML = "";
+  const box = $("voices"); box.replaceChildren();
   const engines = [...new Set(state.voices.map(v => v.engine))];
-  const groups = [];
   for (const e of engines) {
     const prefix = engines.length > 1 ? engineName(e) + " · " : "";
     for (const [g, label] of [["m", "גברים"], ["f", "נשים"], ["", "אחרים"]]) {
       const vs = state.voices.filter(v => v.engine === e && v.gender === g);
-      if (vs.length) groups.push([prefix + label, vs]);
+      if (!vs.length) continue;
+      const grid = el("div", "voices");
+      for (const v of vs) {
+        const b = el("div", "voice sl"); b.dataset.id = v.id; b.tabIndex = 0; b.setAttribute("role", "radio");
+        const t = el("div", "nm"); t.append(el("div", "title-s", v.name), el("div", "body-s variant", v.gender === "f" ? "אישה" : v.gender === "m" ? "גבר" : ""));
+        const play = el("button", "icon-btn sl"); play.innerHTML = icon("play", 20); play.title = "השמע דוגמה"; play.setAttribute("aria-label", "השמע דוגמה");
+        play.onclick = ev => { ev.stopPropagation(); speak(`שלום, אני ${v.name}. ככה ${v.gender === "f" ? "אני נשמעת" : "אני נשמע"} בבית שלך.`, v.id, "דוגמה: " + v.name); };
+        b.append(el("span", "avatar", v.name[0]), t, play);
+        b.onclick = () => { cur.voice = v.id; sync(); };
+        b.onkeydown = ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); b.click(); } };
+        grid.append(b);
+      }
+      box.append(el("div", "label-l group", prefix + label), grid);
     }
   }
-  for (const [label, vs] of groups) {
-    const l = document.createElement("div"); l.className = "group-label"; l.textContent = label;
-    const grid = document.createElement("div"); grid.className = "voices";
-    for (const v of vs) {
-      const b = document.createElement("div");
-      b.className = "voice"; b.dataset.id = v.id; b.tabIndex = 0; b.setAttribute("role", "radio");
-      b.innerHTML = `<span class="name"></span><button class="play" title="השמע דוגמה" aria-label="השמע דוגמה">${PLAY}</button>`;
-      b.querySelector(".name").textContent = v.name;
-      b.onclick = () => { cur.voice = v.id; sync(); };
-      b.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); b.click(); } };
-      b.querySelector(".play").onclick = (e) => {
-        e.stopPropagation();
-        const f = v.gender === "f";
-        speak(`שלום, אני ${v.name}. ככה ${f ? "אני נשמעת" : "אני נשמע"} בבית שלך.`, v.id, "דוגמה: " + v.name);
-      };
-      grid.appendChild(b);
-    }
-    box.append(l, grid);
-  }
 }
-
-function renderSeg(el, values, key, labelFn) {
-  el.innerHTML = "";
-  values.forEach(val => {
-    const b = document.createElement("button"); b.dataset.v = String(val); b.textContent = labelFn ? labelFn(val) : val;
-    el.appendChild(b);
-  });
-  el.querySelectorAll("button").forEach(b => b.onclick = () => {
-    cur[key] = key === "steps" ? parseInt(b.dataset.v, 10) : b.dataset.v; sync();
-  });
+function segment(id, items, key) {
+  $(id).replaceChildren(...items.map(([v, label]) => {
+    const b = el("button", "sl"); b.dataset.v = String(v);
+    b.innerHTML = `<span class="ck">${icon("check", 18)}</span>`; b.append(String(label));
+    b.onclick = () => { cur[key] = v; sync(); }; return b; }));
 }
-
 function sync() {   // cur -> controls
-  document.querySelectorAll(".voice").forEach(b => {
-    const on = b.dataset.id === cur.voice; b.classList.toggle("sel", on); b.setAttribute("aria-checked", on);
-  });
-  // never write into the slider that is being dragged
-  for (const id of SLIDERS) if (document.activeElement !== $(id)) $(id).value = cur[id];
+  document.querySelectorAll(".voice").forEach(b => { const on = b.dataset.id === cur.voice; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+  for (const id of SLIDERS) {
+    const s = $(id);
+    if (document.activeElement !== s) s.value = cur[id];      // never write into the slider being dragged
+    s.style.setProperty("--p", `${100 * (cur[id] - s.min) / (s.max - s.min)}%`);
+  }
   $("steps").querySelectorAll("button").forEach(b => b.classList.toggle("on", parseInt(b.dataset.v, 10) === cur.steps));
   $("precision").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.v === cur.precision));
   const blue = engineOf(cur.voice) === "blue";
   $("stepsField").classList.toggle("off", !blue); $("precisionField").classList.toggle("off", !blue);
   $("speedV").textContent = "×" + fmt(cur.speed);
-  $("stepsV").textContent = cur.steps;
   $("pauseV").textContent = fmt(cur.pause) + " שנ'";
   $("volumeV").textContent = Math.round(cur.volume * 100) + "%";
-  $("savebar").classList.toggle("show", !!dirty());
+  $("toolbar").classList.toggle("show", !!dirty());
 }
-
-const SLIDERS = ["speed", "pause", "volume"];
-
 function showStatus() {
-  const st = $("status"), dot = st.querySelector(".dot"), txt = st.querySelector("span:last-child");
+  const [dot, txt] = $("status").children;
   let cls = "ok", text;
   if (!state) { cls = restarting ? "warn" : "err"; text = restarting ? "השרת עולה מחדש…" : "אין חיבור לשרת"; }
   else if (state.error) { cls = "err"; text = "שגיאה: " + state.error; }
   else if (state.loading) { cls = "warn"; text = "טוען את המודל…"; }
-  else text = `פעיל · ${state.loaded || "ממתין לבקשה"} · ${state.requests} הקראות`;
+  else text = `פעיל · ${state.requests} הקראות`;
   dot.className = "dot " + cls; txt.textContent = text;
+  $("status").title = state && state.loaded ? "בזיכרון: " + state.loaded : "";
   $("speak").disabled = busy || !state || !!state.loading;
 }
-
 function renderAbout() {
   const v = state.versions || {}, h = Math.floor(state.uptime / 3600), m = Math.floor(state.uptime / 60) % 60;
   const rows = [["hebrew-tts", state.version], ["blue-onnx", v["blue-onnx"]], ["renikud-plus", v["renikud-plus"]],
     ...["phonikud", "piper-onnx", "kokoro-onnx"].filter(p => v[p]).map(p => [p, v[p]]),
-    ["onnxruntime", v["onnxruntime"]], ["wyoming", v["wyoming"]], ["Wyoming", state.wyoming],
+    ["onnxruntime", v["onnxruntime"]], ["wyoming", v["wyoming"]], ["Wyoming", state.wyoming], ["בזיכרון", state.loaded || "—"],
     ["איכות שמע", state.sample_rate + " Hz"], ["פעיל", h ? `${h} שעות ${m} דק'` : `${m} דק'`]];
-  $("about").innerHTML = "";
-  rows.forEach(([k, val]) => {
-    const dt = document.createElement("dt"); dt.textContent = k;
-    const dd = document.createElement("dd"); dd.textContent = val || "?";
-    $("about").append(dt, dd);
-  });
+  $("about").replaceChildren(...rows.flatMap(([k, val]) => { const dd = el("dd", null, val || "?"); dd.dir = "auto"; return [el("dt", null, k), dd]; }));
 }
-
 function renderEngines() {
-  const box = $("engines"); box.innerHTML = "";
-  $("engHint").textContent = state.managed ? "מפעילים ומכבים באפשרויות התוסף" : "";
+  const box = $("engines"); box.replaceChildren();
   const busyJob = state.engines.some(e => e.job);
-  const active = state.engines.filter(e => e.active).length;
-  // blocked = [reason]: the button stays clickable and says why instead of doing nothing
-  const button = (text, cls, action, e, blocked) => {
-    const b = document.createElement("button"); b.className = "ghost-btn" + (cls ? " " + cls : "") + (blocked ? " blocked" : "");
-    b.textContent = text; b.disabled = busyJob;
-    if (blocked) { b.title = blocked; b.setAttribute("aria-disabled", "true"); }
-    b.onclick = () => blocked ? toast(blocked, "warn") : engineAction(e, action); return b;
-  };
+  const activeCount = state.engines.filter(e => e.active).length;
   for (const e of state.engines) {
-    const row = document.createElement("div"); row.className = "eng";
-    const body = document.createElement("div"); body.className = "body";
-    const title = document.createElement("div"); title.className = "title";
-    const name = document.createElement("span"); name.textContent = e.name;
-    const tag = document.createElement("span");
-    if (e.job === "download") {
-      tag.className = "tag warn";
-      tag.textContent = `מוריד… ${Math.round(e.bytes / 1e6)}MB מתוך כ-${e.download}`;
-    } else if (e.installed && e.active) {
-      tag.className = "tag ok"; tag.textContent = `פעיל · ${e.voices} קולות` + (e.loaded ? " · בזיכרון" : "");
-    } else if (e.installed) {
-      tag.className = "tag"; tag.textContent = `כבוי · מותקן (${e.voices} קולות)`;
-    } else if (e.partial) {
-      tag.className = "tag warn"; tag.textContent = "ההורדה לא הושלמה";
-    } else {
-      tag.className = "tag"; tag.textContent = "לא מותקן";
-    }
-    title.append(name, tag);
-    const about = document.createElement("div"); about.className = "about"; about.textContent = e.about;
-    const meta = document.createElement("div"); meta.className = "meta";
-    meta.textContent = `הורדה ${e.download} · זיכרון כ-${e.ram} · רישיון: ${e.license}`;
-    body.append(title, about, meta);
-    if (e.error) { const er = document.createElement("div"); er.className = "error"; er.textContent = "ההורדה נכשלה: " + e.error; body.append(er); }
-    const actions = document.createElement("div"); actions.className = "actions";
+    const d = el("div", "engine"), main = el("div", "main"), chips = el("div", "chips");
+    main.append(el("div", "title-m", e.name));
+    let st, cls = "";
+    if (e.job === "download") { st = `מוריד… ${Math.round(e.bytes / 1e6)}MB מתוך כ-${e.download}`; cls = "warn"; }
+    else if (e.installed && e.active) { st = `פעיל · ${e.voices} קולות` + (e.loaded ? " · בזיכרון" : ""); cls = "ok"; }
+    else if (e.installed) st = `כבוי · הקבצים נשמרו (${e.voices} קולות)`;
+    else if (e.partial) { st = "ההורדה לא הושלמה"; cls = "warn"; }
+    else st = "לא הורד";
+    chips.append(el("span", "chip " + cls, st), el("span", "chip", `רישיון: ${e.license}`), el("span", "chip", `הורדה ${e.download}`), el("span", "chip", `ראם ${e.ram}`));
+    main.append(chips, el("div", "body-m variant", e.about));
+    if (e.error) main.append(el("div", "body-s err", "ההורדה נכשלה: " + e.error));
+    const btns = el("div", "btns");
+    const button = (html, cls2, action) => { const b = el("button", "btn icon-lead sl " + cls2); b.innerHTML = html; b.disabled = busyJob; b.onclick = () => engineAction(e, action); return b; };
     if (!e.job) {
-      if (!state.managed) {
-        if (!e.installed) actions.append(button(e.partial ? "הורד שוב" : "הורד", "", "download", e));
-        else if (e.active) actions.append(button("כבה", "", "disable", e,
-          active < 2 ? `אי אפשר לכבות את ${e.name}: זה המנוע היחיד שפעיל, ובלעדיו אין הקראה. מפעילים קודם מנוע אחר, ואז מכבים את זה.` : ""));
-        else actions.append(button("הפעל", "", "enable", e));
-      }
-      // Only an engine that is off can be deleted
-      if ((e.installed && !e.active) || e.partial) actions.append(button("מחק", "danger", "delete", e));
+      if (!state.managed && !e.installed) btns.append(button(icon("download", 18) + (e.partial ? "הורד שוב" : `הורד והפעל (${e.download})`), "tonal", "download"));
+      if ((e.installed && !e.active) || e.partial) btns.append(button(icon("del", 18) + "מחק קבצים", "outlined danger", "delete"));
     }
-    row.append(body, actions); box.appendChild(row);
+    if (btns.children.length) main.append(btns);
+    d.append(main);
+    if (e.installed && !e.job) {
+      const sw = el("label", "switch"); sw.title = state.managed ? "באפשרויות התוסף" : e.active ? "כבה" : "הפעל";
+      sw.innerHTML = `<input type="checkbox" ${e.active ? "checked" : ""}><span class="track"><span class="handle">${icon("check", 16)}</span></span>`;
+      const input = sw.querySelector("input");
+      input.onchange = () => {
+        input.checked = e.active;          // the server's answer decides
+        if (state.managed) return snackbar("בתוסף, מפעילים ומכבים מנועים באפשרויות התוסף (הגדרות ← תוספים ← Hebrew TTS)");
+        if (e.active && activeCount < 2) return snackbar(`אי אפשר לכבות את ${e.name}: זה המנוע היחיד שפעיל. מפעילים קודם מנוע אחר.`);
+        engineAction(e, e.active ? "disable" : "enable");
+      };
+      d.append(sw);
+    }
+    box.append(d);
   }
 }
-
 async function engineAction(e, action) {
-  if (action === "delete" &&
-      !confirm(`למחוק את ${e.name}?
-
-הקבצים שלו יימחקו מהדיסק. כדי להשתמש בו שוב צריך להוריד אותו מחדש (${e.download}).`)) return;
+  if (action === "delete" && !confirm(`למחוק את ${e.name}?\nהקבצים שלו יימחקו מהדיסק. כדי להשתמש בו שוב צריך להוריד אותו מחדש (${e.download}).`)) return;
   try {
     state = await post("api/engine", { id: e.id, action });
-    const done = { download: [`מוריד את ${e.name}…`, "warn"], enable: [`${e.name} פעיל. ב-Home Assistant: טעינה מחדש של Wyoming כדי לראות את הקולות`],
-                   disable: [`${e.name} כבוי. הקבצים נשמרו, ואפשר להפעיל אותו שוב בלי הורדה`], delete: [`${e.name} נמחק`] }[action];
-    toast(...done);
+    snackbar({ download: `מוריד את ${e.name}…`, enable: `${e.name} פעיל. ב-Home Assistant: טעינה מחדש של Wyoming כדי לראות את הקולות`,
+               disable: `${e.name} כבוי. הקבצים נשמרו, ואפשר להפעיל אותו שוב בלי הורדה`, delete: `${e.name} נמחק` }[action]);
     afterState();
-  } catch (err) { if (err.message !== "בוטל") toast(err.message, "err"); }
+  } catch (err) { if (err.message !== "בוטל") snackbar(err.message); }
 }
-
 // A download that ended since the last poll: tell, and show the new voices
 function afterState() {
   for (const e of state.engines) {
-    if (prevJobs[e.id] && !e.job) {
-      if (e.error) toast(`ההורדה של ${e.name} נכשלה`, "err");
-      else toast(`${e.name} הותקן והופעל. ב-Home Assistant: טעינה מחדש של Wyoming כדי לראות את הקולות`);
-    }
+    if (prevJobs[e.id] && !e.job) snackbar(e.error ? `ההורדה של ${e.name} נכשלה` : `${e.name} הותקן והופעל. ב-Home Assistant: טעינה מחדש של Wyoming כדי לראות את הקולות`);
     prevJobs[e.id] = e.job;
   }
   const sig = state.voices.map(v => v.id).join();
   if (saved && sig !== voicesSig) {
-    voicesSig = sig;
-    renderVoices();
+    voicesSig = sig; renderVoices();
     if (!state.voices.some(v => v.id === saved.voice)) saved.voice = state.settings.voice;
     if (!state.voices.some(v => v.id === cur.voice)) cur.voice = state.settings.voice;
     sync();
@@ -558,34 +625,27 @@ function afterState() {
 /* ---------- server ---------- */
 async function load() {
   clearTimeout(pollTimer);
-  try {
-    const r = await fetch("api/state", { cache: "no-store" });
-    state = await r.json();
-  } catch (e) {
-    state = null; showStatus();
-    pollTimer = setTimeout(load, restarting ? 1500 : 10000);
-    return;
-  }
-  if (restarting && !state.loading) { restarting = false; toast("המודל נטען (" + state.loaded + ")"); }
+  try { state = await (await fetch("api/state", { cache: "no-store" })).json(); }
+  catch (e) { state = null; showStatus(); pollTimer = setTimeout(load, restarting ? 1500 : 10000); return; }
+  if (restarting && !state.loading) { restarting = false; snackbar("המודל נטען" + (state.loaded ? ` (${state.loaded})` : "")); }
   if (!saved) {
     voicesSig = state.voices.map(v => v.id).join();
     renderVoices();
-    renderSeg($("steps"), state.steps, "steps");
-    $("precision").querySelectorAll("button").forEach(b => b.onclick = () => { cur.precision = b.dataset.v; sync(); });
+    segment("steps", state.steps.map(v => [v, v]), "steps");
+    segment("precision", [["int8", "int8 · חסכוני"], ["fp32", "fp32 · מלא"]], "precision");
     saved = Object.assign({}, state.settings); cur = Object.assign({}, saved);
-    try { $("port").textContent = new URL(state.wyoming.replace("tcp://", "http://")).port || "10200"; } catch (e) {}
+    try { $("port").textContent = new URL(state.wyoming.replace("tcp://", "http://")).port || "10200"; } catch (e) { $("port").textContent = "10200"; }
     $("host").textContent = state.host || location.hostname;
+    $("pwForgot").hidden = !!state.managed;
     sync();
   }
   afterState();
 }
-
-/* ---------- password ---------- */
 function askPassword(wrong) {
-  return new Promise((resolve) => {
+  return new Promise(resolve => {
     const d = $("pwDialog"); $("pwInput").value = "";
     $("pwDlgMsg").textContent = wrong ? "הסיסמה שגויה. נסו שוב." : "השינוי הזה מוגן בסיסמה.";
-    $("pwDlgMsg").style.color = wrong ? "var(--err)" : "";
+    $("pwDlgMsg").style.color = wrong ? "var(--error)" : "";
     d.returnValue = "";
     d.onclose = () => resolve(d.returnValue === "ok" ? $("pwInput").value : null);
     d.showModal(); $("pwInput").focus();
@@ -594,8 +654,7 @@ function askPassword(wrong) {
 // POST with the password; asks for it when the server says it is needed
 async function post(path, body) {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Password": password },
-                                  body: JSON.stringify(body || {}) });
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Password": password }, body: JSON.stringify(body || {}) });
     const j = await r.json().catch(() => ({}));
     if (r.status === 401 && j.auth) {
       const p = await askPassword(attempt > 0 || !!password);
@@ -611,13 +670,13 @@ async function post(path, body) {
 function renderPw() {
   if (!state) return;
   $("pwState").textContent = !state.password
-    ? "כבויה: כל מי שברשת הביתית יכול לשנות את הקול וההגדרות. אפשר להגדיר סיסמה לשינויים."
-    : password
-      ? "פעילה. הלשונית הזו פתוחה לשינויים, כי הסיסמה כבר הוזנה בה. \"נעל\" יבקש אותה שוב."
-      : "פעילה: שמירת הגדרות מבקשת סיסמה. הניסוי פתוח.";
+    ? (state.managed ? "כבויה. רק מי שמחובר ל-Home Assistant פותח את הדף הזה, כך שהיא לא נחוצה, אבל אפשר להגדיר אותה."
+                     : "כבויה: כל מי שברשת הביתית יכול לשנות את הקול וההגדרות. הניסוי נשאר פתוח לכולם.")
+    : password ? "פעילה. הלשונית הזו פתוחה לשינויים, כי הסיסמה כבר הוזנה בה. \"נעל\" יבקש אותה שוב."
+               : "פעילה: שמירת הגדרות מבקשת סיסמה. הניסוי פתוח.";
   $("pwSet").textContent = state.password ? "שנה סיסמה" : "הגדר סיסמה";
-  $("pwOff").style.display = state.password ? "" : "none";
-  $("pwLock").style.display = state.password && password ? "" : "none";
+  $("pwOff").hidden = !state.password;
+  $("pwLock").hidden = !(state.password && password);
 }
 // After saving or removing the password the page reloads, with a warning first if that loses something
 function okToReload() {
@@ -626,11 +685,7 @@ function okToReload() {
   if (restarting) return confirm("המודל נטען כרגע. הטעינה תמשיך בשרת.\n\nלהמשיך?");
   return true;
 }
-function reloadWith(msg) {
-  sessionStorage.setItem("ttsToast", msg);
-  leaving = true;
-  location.reload();
-}
+function reloadWith(msg) { sessionStorage.setItem("ttsToast", msg); leaving = true; location.reload(); }
 
 async function save() {
   try {
@@ -638,96 +693,102 @@ async function save() {
     state = s; saved = Object.assign({}, s.settings); cur = Object.assign({}, saved);
     restarting = !!s.loading;
     sync(); showStatus(); renderPw();
-    toast(restarting ? "נשמר. השרת עולה מחדש עם המודל החדש…" : "נשמר. Home Assistant משתמש בזה מעכשיו", restarting ? "warn" : "ok");
+    snackbar(restarting ? "נשמר. השרת עולה מחדש עם המודל החדש…" : "נשמר. Home Assistant משתמש בזה מעכשיו");
     pollTimer = setTimeout(load, 2000);
-  } catch (e) { if (e.message !== "בוטל") toast("השמירה נכשלה: " + e.message, "err"); }
+  } catch (e) { if (e.message !== "בוטל") snackbar("השמירה נכשלה: " + e.message); }
 }
 
+/* ---------- speaking and the player ---------- */
 async function speak(text, voice, tag) {
   if (busy) return;
   busy = true; showStatus();
-  const btn = $("speak"), label = btn.innerHTML;
-  btn.innerHTML = '<span class="spin"></span><span>מקריא…</span>';
+  const btn = $("speak");
+  btn.innerHTML = '<div class="ring" style="width:18px;height:18px;border-width:3px"></div>מקריא…';
   const body = Object.assign({}, cur, { text, voice: voice || cur.voice });
   try {
-    const r = await fetch("api/synthesize", { method: "POST", headers: { "Content-Type": "application/json" },
-                                              body: JSON.stringify(body) });
+    const r = await fetch("api/synthesize", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || r.status); }
     const url = URL.createObjectURL(await r.blob());
+    const v = voiceOf(body.voice), blue = engineOf(body.voice) === "blue";
     const item = {
-      url, text: tag || text,
-      voice: `${voiceName(body.voice)} · ×${fmt(cur.speed)}` + (engineOf(body.voice) === "blue" ? ` · ${cur.steps} צעדים` : ""),
-      time: `נוצר ב-${r.headers.get("X-Synth-Seconds")} שנ' · ${r.headers.get("X-Audio-Seconds")} שנ' דיבור`,
+      url, text: tag || text, voice: v.name || body.voice,
+      meta: [`קול: ${v.name || body.voice}` + (engineOf(body.voice) !== "blue" ? ` · ${engineName(engineOf(body.voice))}` : ""), `×${fmt(cur.speed)}` + (blue ? ` · ${cur.steps} צעדים` : ""),
+             `נוצר ב-${r.headers.get("X-Synth-Seconds")} שנ'`, `${r.headers.get("X-Audio-Seconds")} שנ' דיבור`],
       name: `${body.voice}-x${fmt(cur.speed)}-${cur.steps}steps-${new Date().toTimeString().slice(0, 8).replace(/:/g, "")}.wav`,
     };
     history.unshift(item); history = history.slice(0, 8);
     play(item); drawHistory();
-  } catch (e) {
-    toast("ההקראה נכשלה: " + e.message, "err");
-  } finally {
-    busy = false; btn.innerHTML = label; showStatus();
-  }
+  } catch (e) { snackbar("ההקראה נכשלה: " + e.message); }
+  finally { busy = false; btn.innerHTML = icon("play", 18) + "הקרא"; showStatus(); }
 }
-
+const audio = $("audio");
 function play(item) {
-  $("result").style.display = "block";
-  $("audio").src = item.url; $("audio").play().catch(() => {});
-  $("metaVoice").innerHTML = "<b></b>"; $("metaVoice").firstChild.textContent = item.voice;
-  $("metaTime").textContent = item.time;
+  $("player").style.display = "block";
+  audio.src = item.url; audio.play().catch(() => {});
+  $("pmeta").replaceChildren(...item.meta.map(t => el("span", "chip", t)));
   $("download").href = item.url; $("download").download = item.name;
 }
-
 function drawHistory() {
-  const ul = $("hist"); ul.innerHTML = "";
-  history.slice(1).forEach(h => {
-    const li = document.createElement("li");
-    const b = document.createElement("button"); b.className = "icon-btn"; b.innerHTML = PLAY; b.title = "השמע";
-    b.onclick = () => play(h);
-    const t = document.createElement("span"); t.className = "t"; t.textContent = h.text;
-    const v = document.createElement("span"); v.className = "v"; v.textContent = h.voice;
-    const a = document.createElement("a"); a.href = h.url; a.download = h.name; a.textContent = "הורד";
-    li.append(b, t, v, a); ul.appendChild(li);
-  });
+  $("hist").replaceChildren(...history.slice(1).map(h => {
+    const li = el("li", "li"), b = el("button", "icon-btn sl"), main = el("div", "main"), a = el("a", null, "הורד");
+    b.innerHTML = icon("play", 20); b.title = "השמע"; b.onclick = () => play(h);
+    const t = el("div", "head", h.text); t.dir = "auto";
+    main.append(t); a.href = h.url; a.download = h.name;
+    li.append(b, main, el("span", "trail", h.voice), a); return li; }));
 }
+function tick() {
+  const d = isFinite(audio.duration) ? audio.duration : 0;
+  $("prog").style.width = d ? `${100 * audio.currentTime / d}%` : "0";
+  $("time").textContent = `${clock(audio.currentTime)} / ${clock(d)}`;
+  $("pp").innerHTML = icon(audio.paused ? "play" : "pause", 22);
+}
+["timeupdate", "play", "pause", "ended", "loadedmetadata"].forEach(ev => audio.addEventListener(ev, tick));
+$("pp").onclick = () => audio.paused ? audio.play() : audio.pause();
+$("seek").onclick = e => {   // right to left: the start is on the right
+  const r = $("seek").getBoundingClientRect();
+  if (isFinite(audio.duration)) audio.currentTime = audio.duration * Math.min(1, Math.max(0, (r.right - e.clientX) / r.width));
+};
 
 /* ---------- events ---------- */
-EXAMPLES.forEach(([label, text]) => {
-  const c = document.createElement("button"); c.className = "chip"; c.textContent = label;
-  c.onclick = () => { $("text").value = text; $("text").focus(); };
-  $("examples").appendChild(c);
-});
+$("examples").replaceChildren(...EXAMPLES.map(([label, text]) => {
+  const c = el("button", "fchip sl", label); c.title = text; c.onclick = () => { $("text").value = text; count(); $("text").focus(); }; return c; }));
+const count = () => $("count").textContent = `${$("text").value.length} / 3000`;
+$("text").addEventListener("input", count); count();
+$("speak").innerHTML = icon("play", 18) + "הקרא";
+$("pp").innerHTML = icon("play", 22); $("download").innerHTML = icon("download", 22);
+document.querySelectorAll(".ic-info").forEach(x => x.innerHTML = icon("info", 20));
 for (const id of SLIDERS) $(id).addEventListener("input", () => { cur[id] = parseFloat($(id).value); sync(); });
+$("tabs").onclick = e => {
+  const b = e.target.closest(".tab"); if (!b) return;
+  for (const x of $("tabs").children) x.classList.toggle("on", x === b);
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.p));
+};
 $("save").onclick = save;
 $("revert").onclick = () => { cur = Object.assign({}, saved); sync(); };
 $("factory").onclick = () => { cur = Object.assign({}, cur, state.defaults); sync(); };
 $("speak").onclick = () => { const t = $("text").value.trim(); if (t) speak(t); };
-$("text").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("speak").click(); });
-window.addEventListener("beforeunload", (e) => { if (dirty() && !leaving) { e.preventDefault(); e.returnValue = ""; } });
-$("pwInput").addEventListener("keydown", (e) => {   // Enter = OK (the first button of the form is "cancel")
-  if (e.key === "Enter") { e.preventDefault(); $("pwDialog").close("ok"); }
-});
+$("text").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("speak").click(); });
+addEventListener("beforeunload", e => { if (dirty() && !leaving) { e.preventDefault(); e.returnValue = ""; } });
+$("pwInput").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("pwDialog").close("ok"); } });
 $("pwSet").onclick = async () => {
   const n = $("pwNew").value;
-  if (n.length < 4) return toast("סיסמה של 4 תווים לפחות", "err");
+  if (n.length < 4) return snackbar("סיסמה של 4 תווים לפחות");
   if (!okToReload()) return;
-  try {
-    await post("api/password", { new: n });
-    password = ""; sessionStorage.removeItem("ttsPw");
-    reloadWith("הסיסמה נשמרה. מעכשיו שמירת הגדרות תבקש אותה.");
-  } catch (e) { if (e.message !== "בוטל") toast(e.message, "err"); }
+  try { await post("api/password", { new: n }); password = ""; sessionStorage.removeItem("ttsPw"); reloadWith("הסיסמה נשמרה. מעכשיו שמירת הגדרות תבקש אותה."); }
+  catch (e) { if (e.message !== "בוטל") snackbar(e.message); }
 };
 $("pwOff").onclick = async () => {
   if (!okToReload()) return;
-  try {
-    await post("api/password", { new: "" });
-    password = ""; sessionStorage.removeItem("ttsPw");
-    reloadWith("הסיסמה בוטלה.");
-  } catch (e) { if (e.message !== "בוטל") toast(e.message, "err"); }
+  try { await post("api/password", { new: "" }); password = ""; sessionStorage.removeItem("ttsPw"); reloadWith("הסיסמה בוטלה."); }
+  catch (e) { if (e.message !== "בוטל") snackbar(e.message); }
 };
-$("pwLock").onclick = () => { password = ""; sessionStorage.removeItem("ttsPw"); renderPw(); toast("נעול. השמירה הבאה תבקש סיסמה."); };
+$("pwLock").onclick = () => { password = ""; sessionStorage.removeItem("ttsPw"); renderPw(); snackbar("נעול. השמירה הבאה תבקש סיסמה."); };
 const pendingToast = sessionStorage.getItem("ttsToast");
-if (pendingToast) { sessionStorage.removeItem("ttsToast"); setTimeout(() => toast(pendingToast), 300); }
-load();
+if (pendingToast) { sessionStorage.removeItem("ttsToast"); setTimeout(() => snackbar(pendingToast), 300); }
+// a tab by its name in the address (#lang, #terms ...)
+const openTab = () => document.querySelector(`.tab[data-p="${location.hash.slice(1)}"]`)?.click();
+addEventListener("hashchange", openTab); openTab();
+applyTheme(); load();
 </script>
 </body>
 </html>

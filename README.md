@@ -7,7 +7,7 @@
 ## איך זה מתחבר
 
 1. אומרים פקודה למכשיר הקולי.
-2. ‏**Whisper** הופך את הדיבור לטקסט.
+2. ‏**Whisper** הופך את הדיבור לטקסט. או, בלי כרטיס גרפי: ‏**tinyasr** על המעבד, כתוסף ל-Home Assistant.
 3. ‏**Home Assistant** מבין את הפקודה ומבצע אותה. לשיחה חופשית הוא נעזר ב-**Ollama**.
 4. ‏**BlueTTS** מקריא את התשובה בעברית. אפשר להוריד גם את Piper + Phonikud ואת Kokoro ולבחור ביניהם.
 
@@ -20,6 +20,9 @@
 | [הקראה (BlueTTS)](hebrew-tts-lxc.md) | טקסט לדיבור, 15 קולות עבריים, ועוד שני מנועים להורדה | המעבד | ‏10200 (Wyoming) | ‏`http://<IP>:10201` | צליל ראשון אחרי 0.3 שנ' |
 
 ‏Whisper וההקראה עובדים גם בלי Ollama: ‏Home Assistant מבין לבד פקודות בסיסיות ("הדלק את האור בסלון").
+
+בלי Proxmox, למשל על Raspberry Pi, יש שני תוספים ל-Home Assistant: [הקראה](hebrew-tts-addon/DOCS.md) (אותו שרת
+כמו בקונטיינר) ו[זיהוי דיבור](hebrew-stt-addon/DOCS.md) (‏tinyasr על המעבד, עברית ועוד 72 שפות).
 
 ## מה יש במאגר
 
@@ -34,6 +37,7 @@
 | [`hebrew-tts-lxc.md`](hebrew-tts-lxc.md) | **המדריך המלא לסקריפט ההקראה:** השוואת המנועים והקולות שנבדקו, המנועים הנוספים, כל מסך, דף ההגדרות והסיסמה, חיבור ל-Home Assistant ועדכון |
 | [‎`hebrew-tts/`‎](hebrew-tts/) | השרת (`server.py`) ודף ההגדרות (`index.html`) שהסקריפט והתוסף מתקינים, ו-‎`samples/`‎: דוגמאות האזנה מכל מנוע שנבדק |
 | [‎`hebrew-tts-addon/`‎](hebrew-tts-addon/) | **ההקראה כתוסף ל-Home Assistant**, למי שאין לו Proxmox (למשל Raspberry Pi): אותו שרת, אותם שלושה מנועים (מפעילים ומכבים אותם באפשרויות התוסף, ומנוע כבוי שומר את הקבצים), ודף ההגדרות בתפריט הצד של Home Assistant. המדריך: [`DOCS.md`](hebrew-tts-addon/DOCS.md) |
+| [‎`hebrew-stt-addon/`‎](hebrew-stt-addon/) | **זיהוי דיבור כתוסף ל-Home Assistant**, על המעבד ובלי כרטיס גרפי: ‏[tinyasr](https://github.com/dkaraush/tinyasr), עברית ועוד 72 שפות, עם דף הגדרות בתפריט הצד (ניסוי, פקודות אחרונות, שפה, מודלים ומונחים). לצד Whisper, לא במקומו. המדריך: [`DOCS.md`](hebrew-stt-addon/DOCS.md) |
 | `repository.yaml` | מאפשר להוסיף את המאגר לחנות התוספים של Home Assistant |
 | [`respeaker-lite.md`](respeaker-lite.md) | **מדריך ל-ReSpeaker Lite** כמיקרופון ורמקול של העוזר הקולי: בחירת קושחה, התקנה מהדפדפן, חיבור ל-Home Assistant, מילת הפעלה ורגישות, עדכון שבב השמע, ותקלות לפי היומן |
 | [הפרדת רשת IoT ושליטה מלאה מהרשת הראשית בנתב](<הפרדת רשת IoT ושליטה מלאה מהרשת הראשית בנתב.md>) | **מדריך לנתב GL.iNet:** רשת נפרדת למכשירי הבית החכם, חוקי חומת אש מצומצמים ל-Home Assistant, שיקוף גילוי (mDNS), בדיקות וחזרה אחורה |
@@ -143,6 +147,16 @@ BlueTTS נשמע הכי טבעי, קורא מספרים ושעות כמילים,
 הכפתור מוסיף את המאגר לחנות התוספים. אחר כך מתקינים את **Hebrew TTS**. המדריך:
 [hebrew-tts-addon/DOCS.md](hebrew-tts-addon/DOCS.md), ושם גם [ההשוואה לקונטיינר](hebrew-tts-addon/DOCS.md#תוסף-או-קונטיינר).
 
+## התקנה מהירה: זיהוי דיבור כתוסף ל-Home Assistant
+
+מאותו מאגר, בחנות התוספים: ‏**Hebrew STT**. זיהוי דיבור על המעבד עם [tinyasr](https://github.com/dkaraush/tinyasr),
+בלי כרטיס גרפי ובלי Proxmox. המודל העברי שוקל 42MB, והתוסף כולו תופס כ-0.11GB זיכרון. הזיהוי עובד בזמן
+הדיבור, כך שהטקסט מוכן כרבע שנייה אחרי סוף הפקודה (נמדד על מחשב אחר).
+
+**תוסף או Whisper?** ‏Whisper בקונטיינר מדויק יותר: ‏18.5% שגיאות לעומת 20.4% במשפטים כלליים, ו-0.1% לעומת
+1.0% בפקודות. התוסף מהיר יותר, קטן פי 10, ולא צריך כרטיס גרפי. אפשר להתקין את שניהם ולבחור בכל עוזר קולי.
+הפרטים: ‏[hebrew-stt-addon/DOCS.md](hebrew-stt-addon/DOCS.md).
+
 ## דפי ההגדרות
 
 ל-Whisper ולהקראה יש דף בעברית שנפתח בכל דפדפן ברשת הביתית, גם בטלפון. הכתובת מודפסת בסוף ההתקנה.
@@ -198,6 +212,9 @@ BlueTTS נשמע הכי טבעי, קורא מספרים ושעות כמילים,
   אותם, מעדכנים את הכתובת בראש הסקריפט, במדריך שלו ובקובץ הזה.
 - **התוסף מוריד את אותם שני קבצים בזמן הבנייה** (`hebrew-tts-addon/Dockerfile`). ‏Home Assistant בונה אותו מחדש
   רק כשהגרסה ב-`hebrew-tts-addon/config.yaml` עולה, אז אחרי שינוי בשרת מעלים גם אותה.
+- **תוסף זיהוי הדיבור מוריד בזמן הבנייה את tinyasr-cli** מהגרסה שלו ב-[start-life/tinyasr-cli](https://github.com/start-life/tinyasr-cli/releases)
+  (`TINYASR_CLI_VERSION` ב-`hebrew-stt-addon/Dockerfile`). השרת והדף שלו נמצאים בתוך התוסף
+  (‏‎`hebrew-stt-addon/rootfs/opt/stt/`‎), וגם כאן מעלים את הגרסה אחרי שינוי.
 - **אל תמחקו את ‎`.gitattributes`‎.** בלעדיו, העלאה מ-Windows עלולה לשמור את הסקריפט עם סיומות שורה של
   Windows, והוא ייכשל ב-Proxmox עם השגיאה ‎`$'\r': command not found`‎.
 - **בדיקה אחרי שינוי:** לפתוח בדפדפן
@@ -214,3 +231,5 @@ BlueTTS נשמע הכי טבעי, קורא מספרים ושעות כמילים,
 סקריפט ההקראה מתקין את [BlueTTS](https://github.com/maxmelichov/BlueTTS) (MIT) ואת הקולות שלו, גם הם
 מהמקור בזמן ההתקנה. ‏Piper + Phonikud ו-Kokoro (הקוד של [Phonikud](https://github.com/thewh1teagle/phonikud):
 MIT, המודלים: לשימוש לא מסחרי) יורדים מהמקור רק כשבוחרים בהם.
+תוסף זיהוי הדיבור מריץ את [tinyasr](https://github.com/dkaraush/tinyasr) והמודלים שלו (‏GPL-3.0-or-later) דרך
+[tinyasr-cli](https://github.com/start-life/tinyasr-cli) (‏GPL-3.0-or-later), ומוריד אותם בזמן הבנייה ובשימוש.
