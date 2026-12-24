@@ -6,6 +6,9 @@
 יש בו שלושה מנועים עבריים. **BlueTTS** פעיל כברירת מחדל, ו-**Piper + Phonikud** ו-**Kokoro** יורדים רק
 אם מפעילים אותם ([מנועים](#מנועים)).
 
+באותו מאגר יש גם **Hebrew STT**, זיהוי דיבור על המעבד ([המדריך](https://github.com/start-life/Home-Assistant/blob/main/hebrew-stt-addon/DOCS.md)).
+עם שני התוספים, כל העוזר הקולי בעברית רץ בתוך Home Assistant.
+
 ## תוסף או קונטיינר?
 
 | | תוסף | קונטיינר ב-Proxmox |

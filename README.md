@@ -157,6 +157,16 @@ BlueTTS נשמע הכי טבעי, קורא מספרים ושעות כמילים,
 1.0% בפקודות. התוסף מהיר יותר, קטן פי 10, ולא צריך כרטיס גרפי. אפשר להתקין את שניהם ולבחור בכל עוזר קולי.
 הפרטים: ‏[hebrew-stt-addon/DOCS.md](hebrew-stt-addon/DOCS.md).
 
+[![הוספת המאגר ל-Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fstart-life%2FHome-Assistant)
+
+1. הכפתור מוסיף את המאגר לחנות התוספים (מי שהתקין את Hebrew TTS כבר הוסיף אותו). בחנות: **⋮ ← בדיקת
+   עדכונים**.
+2. ‏**Hebrew STT** ← **התקנה**, ואז **הפעלה**. בהפעלה הראשונה יורד המודל העברי.
+3. **הגדרות ← מכשירים ושירותים**: מאשרים את **Wyoming Protocol** שהתגלה.
+4. **הגדרות ← עוזרים קוליים ←** העוזר ← **המרת דיבור לטקסט:** ‏`hebrew-stt`.
+
+המדריך המלא: [התקנה](hebrew-stt-addon/DOCS.md#התקנה) ו-[חיבור לעוזר הקולי](hebrew-stt-addon/DOCS.md#חיבור-לעוזר-הקולי).
+
 ## דפי ההגדרות
 
 ל-Whisper ולהקראה יש דף בעברית שנפתח בכל דפדפן ברשת הביתית, גם בטלפון. הכתובת מודפסת בסוף ההתקנה.
@@ -173,6 +183,9 @@ BlueTTS נשמע הכי טבעי, קורא מספרים ושעות כמילים,
 - **שכחתם את הסיסמה?** מוחקים את קובץ הסיסמה מהמעטפת של Proxmox: הסבר מלא ב-[Whisper](whisper-amd-lxc.md#סיסמה)
   וב-[הקראה](hebrew-tts-lxc.md#סיסמה).
 - **מחוץ לבית** הדפים לא נגישים. הם פתוחים רק ברשת הביתית.
+
+לתוספים אין כתובת משלהם: הדף שלהם נפתח מתפריט הצד של Home Assistant (**קול עברי** ו**זיהוי דיבור**), רק למי
+שמחובר, ובלי סיסמה נפרדת.
 
 ## הרשת: נתב GL.iNet
 
@@ -199,6 +212,7 @@ BlueTTS נשמע הכי טבעי, קורא מספרים ושעות כמילים,
 | Ollama | ‏0.40.19 בקונטיינר LXC עם Ubuntu 24.04 (המדידות). הסקריפט מתקין עכשיו על Ubuntu 26.04 |
 | Whisper | ‏wyoming-vulkan-whisper v0.2.0 עם whisper.cpp 1.9.5, בקונטיינר LXC עם Ubuntu 26.04 |
 | הקראה | ‏BlueTTS v3 (‏blue-onnx 3.1.0), ‏Piper + Phonikud (‏phonikud 0.4.1) ו-Kokoro (‏kokoro-onnx 0.6.1) על המעבד, בקונטיינר LXC עם Ubuntu 26.04 ובתוסף ל-Home Assistant 2026.12 |
+| תוסף זיהוי הדיבור | ‏tinyasr-cli 1.3.1. המדידות עד עכשיו נעשו על מחשב אחר (‏Intel Core Ultra 9 275HX), לא על השרת הזה |
 | נתב | ‏GL.iNet GL-MT3000 (Beryl AX), קושחה 4.x |
 
 כרטיסים מובנים אחרים של AMD עם הדרייבר `amdgpu` אמורים לעבוד באותה צורה, אבל לא נבדקו.

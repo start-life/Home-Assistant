@@ -153,7 +153,9 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/Proxmo
    - ‏`cpu: host`, ‏`cores: 6`, ‏`memory: 7168` ו-`onboot: 1`.
    - בתיקייה רק את תבניות ה-Ubuntu של הקונטיינרים, בלי קובץ `haos_ova`.
 4. **מתקינים את הרכיבים:** ‏[Whisper](whisper-amd-lxc.md), ‏[ההקראה כתוסף](hebrew-tts-addon/DOCS.md),
-   ואם רוצים גם [Ollama](ollama-amd-lxc.md).
+   ואם רוצים גם [Ollama](ollama-amd-lxc.md). לזיהוי דיבור על המעבד, בלי הכרטיס הגרפי, יש
+   [תוסף זיהוי דיבור](hebrew-stt-addon/DOCS.md), לצד Whisper או במקומו. הוא תופס כ-0.11GB, כך שהזיכרון של
+   ה-VM מספיק גם לו.
 
 ### סדר עלייה (אופציונלי)
 אחרי הפעלה מחדש של השרת, כדאי ש-Whisper ו-Ollama יעלו לפני Home Assistant. ככה הוא מוצא אותם כבר
