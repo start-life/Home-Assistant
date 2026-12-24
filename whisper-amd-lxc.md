@@ -632,7 +632,9 @@ FORCE=1 bash whisper-amd-lxc.sh update <CTID>    # התקנה וקומפילצי
 ## מחיקת קונטיינר
 
 כמו ב-Ollama. ראה [מחיקת קונטיינר](ollama-amd-lxc.md#מחיקת-קונטיינר). בקצרה: קודם מחזירים את העוזר
-הקולי לשירות אחר, ואז ‎`pct stop <CTID>`‎ ו-`pct destroy <CTID> --purge`.
+הקולי לשירות אחר, ואז ‎`pct stop <CTID>`‎ ו-`pct destroy <CTID> --purge --destroy-unreferenced-disks`.
+אחר כך מוחקים ב-Home Assistant את השרת מ-Wyoming Protocol, בלי לגעת ב-Hebrew STT וב-Hebrew TTS:
+[ב-Home Assistant: מוחקים את החיבור](ollama-amd-lxc.md#ב-home-assistant-מוחקים-את-החיבור).
 
 המחיקה משאירה בשרת נתוני גרפים וקבצי הפעלה של הקונטיינר. איך מנקים אותם: ראה
 [ניקוי מה שנשאר אחרי המחיקה](ollama-amd-lxc.md#ניקוי-מה-שנשאר-אחרי-המחיקה).

@@ -605,10 +605,11 @@ FORCE=1 bash hebrew-tts-lxc.sh update <CTID>
 ## מחיקת קונטיינר
 
 ```bash
-pct stop <CTID> && pct destroy <CTID> --purge
+pct stop <CTID> && pct destroy <CTID> --purge --destroy-unreferenced-disks
 ```
 
-ואחר כך ב-Home Assistant: הגדרות ← מכשירים ושירותים ← Wyoming Protocol ← השרת ← מחיקה.
+ואחר כך ב-Home Assistant: הגדרות ← מכשירים ושירותים ← Wyoming Protocol ← ⋮ ליד השרת ← מחיקה. אם מותקן גם
+התוסף Hebrew TTS, הוא מופיע באותה אינטגרציה: מוחקים רק את השרת עם הכתובת של הקונטיינר.
 
 המחיקה משאירה בשרת נתוני גרפים וקבצי הפעלה של הקונטיינר. איך מנקים אותם: ראה
 [ניקוי מה שנשאר אחרי המחיקה](ollama-amd-lxc.md#ניקוי-מה-שנשאר-אחרי-המחיקה).
