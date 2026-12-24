@@ -1,5 +1,5 @@
 name: Hebrew STT
-version: 1.0.0
+version: 1.0.1
 slug: hebrew_stt
 description: Local speech-to-text on the CPU (tinyasr) for Hebrew and 72 more languages, over the Wyoming protocol
 url: https://github.com/start-life/Home-Assistant/tree/main/hebrew-stt-addon

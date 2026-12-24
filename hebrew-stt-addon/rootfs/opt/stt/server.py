@@ -21,6 +21,7 @@ No voice activity detection here: Home Assistant (or the satellite) decides when
 import argparse
 import array
 import asyncio
+import contextlib
 import json
 import logging
 import os
@@ -40,7 +41,7 @@ from wyoming.event import Event
 from wyoming.info import AsrModel, AsrProgram, Attribution, Describe, Info
 from wyoming.server import AsyncEventHandler, AsyncServer
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 LOG = logging.getLogger("hebrew-stt")
 
 REPO = "https://huggingface.co/LifeAi-dev/tinyasr/resolve/main/"
@@ -266,8 +267,8 @@ def cpu_name() -> str:
 #  tinyasr-cli
 # =============================================================================
 class Cli:
-    """One tinyasr-cli serve process. Its replies come in order, and the caller holds Engine.lock, so a request
-    simply waits for its reply. The words of the live session arrive on their own (ev "live") and are collected."""
+    """One tinyasr-cli serve process. Its replies come in order, and the caller holds Engine.lock (or, for the
+    audio of the live session, Engine.io), so a request simply waits for its reply. The words of the live session arrive on their own (ev "live") and are collected."""
 
     def __init__(self, exe: str):
         self.exe = exe
@@ -361,6 +362,12 @@ class Engine:
         os.makedirs(self.models_dir, exist_ok=True)
         self.settings = validate(self._read_settings(), DEFAULTS)
         self.lock = asyncio.Lock()          # one recognition (or model change) at a time
+        # A request that is still speaking holds self.lock for its whole live session. If it never ends (a
+        # stream Home Assistant opened and left open), it must not hold up the next one: it is the owner, and
+        # a newer request takes the lock from it (preempt). self.io keeps the owner's audio and the hand-over
+        # from interleaving on the pipe to tinyasr-cli.
+        self.io = asyncio.Lock()
+        self.owner = None                   # the WyomingHandler whose live session holds self.lock
         self.dl_lock = asyncio.Lock()       # one download at a time
         self.cli: Cli = None
         self.loaded = {}                    # model file -> threads it was loaded with
@@ -502,11 +509,42 @@ class Engine:
             await self.cli.call({"op": "unload_lid"}, "lid_unloaded")
             self.lid = False
 
+    async def acquire(self, who=None):
+        """Takes self.lock. A live session that holds it gives way: its handler keeps its audio and is recognized
+        from it, if it ends at all. Any other holder (a request being recognized, a model change) is short and
+        is waited for."""
+        while True:
+            if self.owner is not None and self.owner is not who:
+                await self.preempt()
+            if not self.lock.locked():
+                await self.lock.acquire()   # nobody queues on the lock itself, so this does not wait
+                return
+            await asyncio.sleep(0.02)       # a short holder; or a live session that takes it meanwhile
+
+    async def preempt(self):
+        async with self.io:
+            h = self.owner
+            if h is None:
+                return
+            self.owner = None
+            h.live = False
+            await self.abort()
+        self.lock.release()
+        LOG.info("An open request gave way to a newer one (it is recognized from its audio if it ends)")
+
+    @contextlib.asynccontextmanager
+    async def using(self):
+        await self.acquire()
+        try:
+            yield
+        finally:
+            self.lock.release()
+
     async def prepare(self):
         """Downloads and loads what the settings need, and frees what they no longer do."""
         self.preparing = True
         try:
-            async with self.lock:
+            async with self.using():
                 await self._cli()
                 for file in sorted(self.needed()):
                     await self._load(file)
@@ -645,8 +683,9 @@ def make_info() -> Info:
 
 
 class WyomingHandler(AsyncEventHandler):
-    """Audio is decoded while it comes when the recognizer is free and the language is known; otherwise it is kept
-    and decoded when it ends (another request is running, or the language must be detected first)."""
+    """Audio is decoded while it comes, in a live session that holds Engine.lock. The audio is also kept, so a
+    request can be decoded when it ends instead: when the recognizer was busy as it started, when the language must
+    be detected first, or when a newer request took the recognizer from it (Engine.preempt)."""
 
     def __init__(self, engine: Engine, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -655,16 +694,21 @@ class WyomingHandler(AsyncEventHandler):
         self.language = None
         self.lang = None
         self.detect = None          # several languages: the ones to detect among when the speech ends
-        self.live = False           # holding engine.lock, a session is open
+        self.live = False           # a live session of ours is open (we are Engine.owner)
         self.buf = bytearray()
         self.samples = 0
         self.t_stop = 0.0
 
     async def _release(self):
-        if self.live:
-            self.live = False
-            await self.engine.abort()
-            self.engine.lock.release()
+        e = self.engine
+        async with e.io:
+            mine = self.live and e.owner is self
+            if mine:
+                e.owner = None
+        self.live = False
+        if mine:
+            await e.abort()
+            e.lock.release()
 
     async def disconnect(self):
         await self._release()       # the client went away in the middle
@@ -686,28 +730,38 @@ class WyomingHandler(AsyncEventHandler):
                 # Several languages: decoded as it comes in the first, which is what is kept when the detector
                 # agrees; otherwise decoded again in the detected language, from the audio kept here.
                 self.lang, self.detect = e.plan(self.language)
+                if e.owner is not None:
+                    await e.preempt()       # the newest request speaks now; the older one keeps its audio
                 if not e.lock.locked():
                     await e.lock.acquire()
                     try:
                         s = e.settings
                         await e.begin(self.lang, s["verbs_on"], s["terms"])
-                        self.live = True
                     except Exception:
                         e.lock.release()
                         raise
+                    self.live = True
+                    e.owner = self
             elif AudioChunk.is_type(event.type):
                 chunk = self.converter.convert(AudioChunk.from_event(event))
                 f32 = to_float32(chunk.audio)
                 self.samples += len(f32) // 4
                 if self.live:
-                    await e.push(f32)
-                if (self.detect or not self.live) and len(self.buf) < MAX_AUDIO * 4:
+                    async with e.io:
+                        if self.live and e.owner is self:
+                            await e.push(f32)
+                if len(self.buf) < MAX_AUDIO * 4:
                     self.buf += f32
             elif AudioStop.is_type(event.type):
                 t0 = time.perf_counter()
                 s = e.settings
                 lang = self.lang
-                if self.live:
+                async with e.io:
+                    live = self.live and e.owner is self
+                    if live:
+                        e.owner = None      # finishing: no longer handed over
+                self.live = False
+                if live:
                     try:
                         if self.detect:
                             lang, p = await e.detect(bytes(self.buf), self.detect)
@@ -719,12 +773,14 @@ class WyomingHandler(AsyncEventHandler):
                             text = (await e.recognize(bytes(self.buf), "fixed", lang, [], s["verbs_on"],
                                                       s["terms"]))["text"]
                     finally:
-                        self.live = False
                         e.lock.release()
                 else:
-                    async with e.lock:
+                    await e.acquire(self)
+                    try:
                         r = await e.recognize(bytes(self.buf), "multi" if self.detect else "fixed", self.lang,
                                               self.detect or [], s["verbs_on"], s["terms"])
+                    finally:
+                        e.lock.release()
                     text, lang = r["text"], r["lang"]
                     if r["detected"]:
                         LOG.info("Detected %s (p=%.2f)", LANGS[lang][1], r["detected"]["p"])
@@ -840,7 +896,7 @@ def make_web_handler(engine: Engine, html_path: str, allow=()):
                 raise ValueError("אין שמע")
 
             async def go():
-                async with engine.lock:
+                async with engine.using():
                     return await engine.recognize(f32, s["mode"], lang, s["multi"], s["verbs_on"], s["terms"])
             r = run(go())
             LOG.info("Test on the page: %s, %.1f s: %d ms", LANGS[r["lang"]][1], r["dur"], r["ms"])
